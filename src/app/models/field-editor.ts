@@ -110,6 +110,104 @@ export const FIELD_SIZE_CONSTRAINTS: Record<FieldType, FieldSizeConstraints> = {
   "sender-text":    { defaultWidth: 0.403, defaultHeight: 0.036, minWidth: 0.10,  minHeight: 0.024, maxWidth: 0.85, maxHeight: 0.180, resizable: true  },
 };
 
+// ── Orientation (135) ─────────────────────────────────────────────────────────
+
+/**
+ * Degrees COUNTER-clockwise a field's content is turned — the PDF convention
+ * the server draws with.
+ *
+ *   0   upright
+ *   90  reads from bottom to top, the tops of the letters toward the left
+ *       edge: the signature up the left margin of a multi-page deed
+ *   270 reads from top to bottom
+ *
+ * The rect is always the box ON THE PAGE, so a turned box is tall and narrow.
+ */
+export type FieldRotation = 0 | 90 | 270;
+
+export const FIELD_ROTATIONS: readonly FieldRotation[] = [0, 90, 270];
+
+/**
+ * The types that may be turned: the ones nobody types into. The same set the
+ * server accepts (core `mayRotateFieldType`); a text box is typed into, and
+ * typing sideways is the one experience this must not create.
+ */
+const ROTATABLE_FIELD_TYPES: ReadonlySet<FieldType> = new Set<FieldType>([
+  "signature", "initials", "signature-block",
+  "full-name", "email", "date-signed",
+  "review-block", "approval-block",
+]);
+
+export function mayRotateFieldType(type: FieldType): boolean {
+  return ROTATABLE_FIELD_TYPES.has(type);
+}
+
+/** A field's orientation, reading an absent one as upright. */
+export function rotationOf(field: { readonly rotation?: FieldRotation | null }): FieldRotation {
+  return field.rotation === 90 || field.rotation === 270 ? field.rotation : 0;
+}
+
+/** The Turn action's cycle: upright, then up the side, then down it. */
+export function nextRotation(rotation: FieldRotation): FieldRotation {
+  return rotation === 0 ? 90 : rotation === 90 ? 270 : 0;
+}
+
+export const ROTATION_LABELS: Record<FieldRotation, string> = {
+  0:   "Upright",
+  90:  "Reads bottom to top",
+  270: "Reads top to bottom",
+};
+
+/** A4 portrait, WIDTH / HEIGHT — the page the size table above was tuned on. */
+export const A4_ASPECT_RATIO = 595 / 842;
+
+/**
+ * The size limits of a field's box ON THE PAGE.
+ *
+ * Upright, the table above. Turned, the box is the same field on its side:
+ * its width on the page is the field's height, and its height the field's
+ * width. Each is normalised against its own page axis, so moving a length
+ * from one axis to the other converts it by the page's shape.
+ */
+export function constraintsFor(
+  type: FieldType,
+  rotation: FieldRotation = 0,
+  aspectRatio: number = A4_ASPECT_RATIO,
+): FieldSizeConstraints {
+  const c = FIELD_SIZE_CONSTRAINTS[type];
+  if (rotation === 0) return c;
+  const ar = aspectRatio > 0 ? aspectRatio : A4_ASPECT_RATIO;
+  return {
+    defaultWidth:  c.defaultHeight / ar,
+    defaultHeight: c.defaultWidth * ar,
+    minWidth:      c.minHeight / ar,
+    minHeight:     c.minWidth * ar,
+    maxWidth:      c.maxHeight / ar,
+    maxHeight:     c.maxWidth * ar,
+    resizable:     c.resizable,
+  };
+}
+
+/**
+ * A box turned a quarter turn about its own centre: upright to on its side,
+ * or back. The field keeps its physical size; only which way it lies
+ * changes. The caller clamps the result onto the page.
+ */
+export function quarterTurnRect(
+  rect: NormalizedRect,
+  aspectRatio: number = A4_ASPECT_RATIO,
+): NormalizedRect {
+  const ar = aspectRatio > 0 ? aspectRatio : A4_ASPECT_RATIO;
+  const width  = rect.height / ar;
+  const height = rect.width * ar;
+  return {
+    x: rect.x + rect.width / 2 - width / 2,
+    y: rect.y + rect.height / 2 - height / 2,
+    width,
+    height,
+  };
+}
+
 // ── Field type display metadata ───────────────────────────────────────────────
 
 export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
@@ -335,6 +433,18 @@ export interface FieldDefinition {
    * `participantId`: the backend refuses a field that has both or neither.
    */
   staticValue?: string | null;
+  /**
+   * 135. Which way the field reads — see FieldRotation. Absent means upright,
+   * which is what every field from before 135 is.
+   */
+  rotation?:     FieldRotation;
+  /**
+   * 135. Copies of one field placed on other pages ("Place on other pages")
+   * share this id, and move, resize, turn and change together. Absent or
+   * null: a field on its own. An editing link only — the signing request
+   * never sees it.
+   */
+  copyGroup?:    string | null;
   label:         string;
   required:      boolean;
   layer:         number;          // z-order; higher = on top
@@ -417,6 +527,8 @@ export interface FieldValidationIssue {
   documentId?:   EditorDocumentId;
   pageId?:       EditorPageId;
   participantId?: string;
+  /** FIELD_OVERLAP: the other field of the pair, so both can be shown. */
+  relatedFieldId?: FieldId;
   suggestion?:   string;
 }
 
@@ -455,8 +567,17 @@ export function defaultFieldRect(
   return { x, y, width: c.defaultWidth, height: c.defaultHeight };
 }
 
-export function clampRect(rect: NormalizedRect, type: FieldType): NormalizedRect {
-  const c = FIELD_SIZE_CONSTRAINTS[type];
+/**
+ * A rect held to its type's size limits and onto the page. A turned field is
+ * held to the limits of the box on its side — see `constraintsFor`.
+ */
+export function clampRect(
+  rect: NormalizedRect,
+  type: FieldType,
+  rotation: FieldRotation = 0,
+  aspectRatio: number = A4_ASPECT_RATIO,
+): NormalizedRect {
+  const c = constraintsFor(type, rotation, aspectRatio);
   const width  = Math.max(c.minWidth,  Math.min(c.maxWidth,  rect.width));
   const height = Math.max(c.minHeight, Math.min(c.maxHeight, rect.height));
   const x      = Math.max(0, Math.min(1 - width,  rect.x));
@@ -506,9 +627,11 @@ export function applyResizeDelta(
   dx:       number,   // normalized delta
   dy:       number,
   type:     FieldType,
+  rotation: FieldRotation = 0,
+  aspectRatio: number = A4_ASPECT_RATIO,
 ): NormalizedRect {
   let { x, y, width, height } = origRect;
-  const c = FIELD_SIZE_CONSTRAINTS[type];
+  const c = constraintsFor(type, rotation, aspectRatio);
 
   if (handle.includes("w")) { x += dx; width  -= dx; }
   if (handle.includes("e")) { width  += dx; }
@@ -535,6 +658,7 @@ export interface RecipientFlowField {
   label:         string;
   required:      boolean;
   layer:         number;
+  rotation?:     FieldRotation;
   placeholder?:  string;
   multiline?:    boolean;
   requiredChecked?: boolean;
@@ -586,6 +710,7 @@ export function buildRecipientFlowPreview(
             label:         f.label,
             required:      f.required,
             layer:         f.layer,
+            ...(f.rotation ? { rotation: f.rotation } : {}),
             placeholder:   f.placeholder,
             multiline:     f.multiline,
             requiredChecked: f.requiredChecked,

@@ -391,6 +391,11 @@ export interface ResolvedTemplateField {
   label:         string;
   required:      boolean;
   layer:         number;
+  /** 135. Which way the field reads; absent is upright. */
+  rotation?:     FieldDefinition["rotation"];
+  /** 135. The template's copy link — re-minted when the layout is seeded
+   *  into a document, so two documents never share one. */
+  copyGroup?:    string | null;
 }
 
 // ── Routing configuration ─────────────────────────────────────────────────────
