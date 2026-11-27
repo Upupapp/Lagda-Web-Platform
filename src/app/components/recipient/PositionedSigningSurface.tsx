@@ -77,6 +77,42 @@ const BLOCK_RULE_AT = 0.66;
 /** The printed name's size on the sealed page, in points. */
 const BLOCK_NAME_PT = 11;
 
+/** A field's orientation; anything but a quarter turn is upright. */
+function rotationOfCeremonyField(field: CeremonyField): 0 | 90 | 270 {
+  return field.rotation === 90 || field.rotation === 270 ? field.rotation : 0;
+}
+
+/**
+ * What a box holds, turned the way its field reads (135).
+ *
+ * The box is where the field sits ON THE PAGE — tall and narrow for a
+ * signature up the margin. Its contents are laid out as the field itself
+ * reads (wide, with the rule under the mark) in an inner box of the swapped
+ * size, then turned into place: 90 reads bottom to top, 270 top to bottom.
+ * The sealed page draws the mark the same way. Upright, nothing is wrapped.
+ */
+function TurnedFace({ rotation, boxWidthPx, boxHeightPx, children }: {
+  rotation: 0 | 90 | 270;
+  boxWidthPx: number;
+  boxHeightPx: number;
+  children: React.ReactNode;
+}) {
+  if (rotation === 0) return <>{children}</>;
+  return (
+    <div
+      data-turned-face={rotation}
+      style={{
+        position: "absolute", left: "50%", top: "50%",
+        width: boxHeightPx, height: boxWidthPx,
+        transform: `translate(-50%, -50%) rotate(${rotation === 90 ? -90 : 90}deg)`,
+        display: "flex", alignItems: "center", justifyContent: "center",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** What a field box shows when it has been filled. */
 function FilledMark({ value, prepared }: {
   value: SignatureValue;
@@ -294,6 +330,11 @@ export function PositionedSigningSurface({
                       pointerEvents: "none",
                     }}
                   >
+                    <TurnedFace
+                      rotation={rotationOfCeremonyField(field)}
+                      boxWidthPx={field.width * width}
+                      boxHeightPx={field.height * height}
+                    >
                     <div style={{
                       ...GF, position: "absolute", left: "4%", right: "4%", top: "18%",
                       textAlign: "center", fontWeight: 700, color: SILVER, letterSpacing: "0.02em",
@@ -316,6 +357,7 @@ export function PositionedSigningSurface({
                     }}>
                       {signerName}
                     </div>
+                    </TurnedFace>
                   </div>
                 ))}
 
@@ -354,7 +396,13 @@ export function PositionedSigningSurface({
                       }}
                     >
                       {isMark
-                        ? isBlock
+                        ? (
+                          <TurnedFace
+                            rotation={rotationOfCeremonyField(field)}
+                            boxWidthPx={field.width * width}
+                            boxHeightPx={field.height * height}
+                          >
+                          {isBlock
                           ? (
                             <>
                               <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: `${String(BLOCK_RULE_AT * 100)}%` }}>
@@ -492,6 +540,8 @@ export function PositionedSigningSurface({
                                 />
                               )}
                           </button>
+                        )}
+                          </TurnedFace>
                         )
                         : field.type === "checkbox"
                           ? (

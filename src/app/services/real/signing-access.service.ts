@@ -39,6 +39,13 @@ export interface CeremonyField {
   valueAuthority: "RECIPIENT_SUPPLIED" | "SERVER_DERIVED";
   valueKind: string;
   maxLength: number | null;
+  /**
+   * 135. Which way the field reads, counter-clockwise: 90 runs bottom to top
+   * (a signature up the left margin), 270 top to bottom. Absent from an older
+   * server, and for every upright field: 0. x/y/width/height are always the
+   * box ON THE PAGE, so a turned box is tall and narrow.
+   */
+  rotation?: 0 | 90 | 270;
 }
 
 /**
