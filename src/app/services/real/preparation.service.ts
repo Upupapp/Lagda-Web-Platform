@@ -38,7 +38,15 @@ export interface BackendPreparationField {
   /** 062. Set when the sender supplied the value; null when a recipient
    *  fills it. Exactly one of the two. */
   staticValue: string | null;
+  /** 135. Degrees counter-clockwise the field reads. Absent from an older
+   *  server, which means upright. */
+  rotation?: BackendFieldRotation;
+  /** 135. Copies of one field on several pages share this id. */
+  copyGroup?: string | null;
 }
+
+/** 135. 0 upright, 90 reads bottom to top, 270 top to bottom. */
+export type BackendFieldRotation = 0 | 90 | 270;
 
 export interface BackendPreparationFieldInput {
   fieldId?: string;
@@ -60,6 +68,11 @@ export interface BackendPreparationFieldInput {
    * static values at all, so the column had a destination and no producer.
    */
   staticValue?: string | null;
+  /** 135. Sent only when turned; the server reads an absent one as upright
+   *  and refuses a turn on a field someone types into. */
+  rotation?: BackendFieldRotation;
+  /** 135. Sent only for a field with linked copies. */
+  copyGroup?: string | null;
 }
 
 export interface RealPreparation {

@@ -32,6 +32,20 @@ import {
 import { ApiError } from "./api-client";
 import { realDocumentService } from "./real/document.service";
 import { isBackendFieldType } from "./prepare/field-sync";
+import type { BackendFieldRotation } from "./real/preparation.service";
+import { mayRotateFieldType, rotationOf } from "../models/field-editor";
+
+/**
+ * 135. A wire field's orientation and copy link, kept OFF a field where they
+ * say nothing — an upright, unlinked field reads exactly as it did before
+ * the server knew either.
+ */
+function orientationFromWire(w: { rotation?: BackendFieldRotation; copyGroup?: string | null }) {
+  return {
+    ...(w.rotation === 90 || w.rotation === 270 ? { rotation: w.rotation } : {}),
+    ...(w.copyGroup ? { copyGroup: w.copyGroup } : {}),
+  };
+}
 import {
   asyncListTemplates as mockList,
   asyncGetTemplateById as mockGet,
@@ -186,6 +200,7 @@ async function enrichWithFields(
             label: f.label,
             required: f.required,
             layer: f.layer,
+            ...orientationFromWire(f),
             demonstrationOnly: false,
           };
         }
@@ -203,6 +218,7 @@ async function enrichWithFields(
           label: f.label,
           required: f.required,
           layer: f.layer,
+          ...orientationFromWire(f),
           demonstrationOnly: false,
         };
       })
@@ -531,6 +547,9 @@ export async function saveTemplateFields(
       required: f.required,
       label: f.label,
       layer: f.layer,
+      // 135. Only when it says something; never a turn on a typed box.
+      ...(rotationOf(f) !== 0 && mayRotateFieldType(f.type) ? { rotation: rotationOf(f) } : {}),
+      ...(f.copyGroup ? { copyGroup: f.copyGroup } : {}),
     });
   }
 
@@ -556,6 +575,7 @@ export async function saveTemplateFields(
       label: w.label,
       required: w.required,
       layer: w.layer,
+      ...orientationFromWire(w),
       demonstrationOnly: false,
     })),
   };

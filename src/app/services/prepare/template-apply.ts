@@ -156,6 +156,11 @@ function resolveFields(
   for (const field of templateFields) {
     const pageNumber = pageNumberFromSyntheticId(field.pageId);
     if (pageNumber === undefined) continue;
+    // 135. Kept off a field where they say nothing, as everywhere else.
+    const orientation = {
+      ...(field.rotation === 90 || field.rotation === 270 ? { rotation: field.rotation } : {}),
+      ...(field.copyGroup ? { copyGroup: field.copyGroup } : {}),
+    };
 
     // 064. A variable-bound field carries the sender's typed value instead of
     // a participant. Before this, every field with no placeholder was dropped
@@ -182,6 +187,7 @@ function resolveFields(
         label: field.label,
         required: field.required,
         layer: field.layer,
+        ...orientation,
       });
       continue;
     }
@@ -198,6 +204,7 @@ function resolveFields(
       label: field.label,
       required: field.required,
       layer: field.layer,
+      ...orientation,
     });
   }
   return resolved;

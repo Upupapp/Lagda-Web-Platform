@@ -7,6 +7,7 @@
 // either — see isBackendFieldType() and its callers in FieldsPage.tsx.
 
 import type { FieldDefinition, FieldType } from "../../models/field-editor";
+import { mayRotateFieldType, rotationOf } from "../../models/field-editor";
 import { editorPageId } from "../../data/mock/field-editor";
 import type { BackendFieldType, BackendPreparationField, BackendPreparationFieldInput } from "../real/preparation.service";
 
@@ -68,6 +69,10 @@ export function toBackendFieldInput(
     ...(field.staticValue !== undefined && field.staticValue !== null
       ? { staticValue: field.staticValue, recipientId: null }
       : { recipientId: field.participantId }),
+    // 135. Only when it says something: absent is upright and unlinked, and
+    // a type someone types into is never sent turned (the server refuses it).
+    ...(rotationOf(field) !== 0 && mayRotateFieldType(field.type) ? { rotation: rotationOf(field) } : {}),
+    ...(field.copyGroup ? { copyGroup: field.copyGroup } : {}),
   };
 }
 
@@ -111,6 +116,10 @@ export function fromBackendField(
     label: field.label,
     required: field.required,
     layer: field.layer,
+    // 135. Kept off an upright, unlinked field, so it reads exactly as it did
+    // before the server knew either.
+    ...(field.rotation === 90 || field.rotation === 270 ? { rotation: field.rotation } : {}),
+    ...(field.copyGroup ? { copyGroup: field.copyGroup } : {}),
     demonstrationOnly: false,
   };
 }

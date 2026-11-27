@@ -40,7 +40,7 @@ import type {
 } from "../../models/templates";
 import type { PrepParticipantRole, PrepAuthMethodId } from "../../models/prepare";
 import type { RoutingMode } from "../../models/transaction-detail";
-import type { BackendFieldType, BackendRect } from "./preparation.service";
+import type { BackendFieldRotation, BackendFieldType, BackendRect } from "./preparation.service";
 
 /** The seven fields `WorkflowRoleSlotSchema` returns on a READ. `resolution`
  *  (061) is the identical shape on read and write — there is no
@@ -88,6 +88,10 @@ export interface WireField {
   required: boolean;
   label: string;
   layer: number;
+  /** 135. Absent from an older server: upright. */
+  rotation?: BackendFieldRotation;
+  /** 135. Copies of one field on several pages share this id. */
+  copyGroup?: string | null;
 }
 
 export interface WireFieldInput {
@@ -102,6 +106,10 @@ export interface WireFieldInput {
   required: boolean;
   label: string;
   layer: number;
+  /** 135. Sent only when turned. */
+  rotation?: BackendFieldRotation;
+  /** 135. Sent only for a field with linked copies. */
+  copyGroup?: string | null;
 }
 
 /**
