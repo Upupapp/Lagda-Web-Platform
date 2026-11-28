@@ -13,6 +13,7 @@ import React, {
 import type {
   FieldId,
   FieldDefinition,
+  FieldRotation,
   EditorDocument,
   EditorDocumentId,
   EditorPageId,
@@ -26,17 +27,86 @@ import type {
   ParticipantEditorIdentity,
 } from "../models/field-editor";
 import {
+  A4_ASPECT_RATIO,
   EDITOR_HISTORY_LIMIT,
   buildParticipantIdentity,
   clampRect,
   clampMoveRect,
   applyResizeDelta,
   makeFieldId,
+  mayRotateFieldType,
+  nextRotation,
+  quarterTurnRect,
+  rotationOf,
 } from "../models/field-editor";
-import type { PreparationDraft } from "../models/prepare";
+import type { PreparationDraft, PrepParticipantRole } from "../models/prepare";
 import { editorPageId } from "../data/mock/field-editor";
 import { fieldEditorService } from "../services/mock/field-editor.service";
+import {
+  applyPageCoverage, dissolveLoneGroups, fieldCountsByDocument, idsWithCopies,
+  propagateToCopies, unlinkAllCopies, MAX_FIELDS_PER_DOCUMENT,
+} from "../services/prepare/field-copies";
+import { preferredAssignee } from "../services/prepare/field-autofix";
 // fieldEditorService is used only for initialization and validation (stateless).
+
+/** Who may be given a field: each participant's id and role. */
+type AssignablePeople = readonly { id: string; role: PrepParticipantRole }[];
+
+/**
+ * A new field that nobody fills in goes to the one person who can fill it
+ * (preferredAssignee) — with a single participant, always them. Several who
+ * could: it stays unassigned for the sender to choose. A sender's note and a
+ * field carrying a value from a template variable belong to nobody and are
+ * left alone — even an empty value, which is sent as a value and never to a
+ * person (field-sync), so giving it someone here would only hide that it is
+ * empty.
+ *
+ * Applied wherever a field comes into being — a click on the page, the Add
+ * Field window, paste, duplicate, a template — because an unassigned field
+ * can never be sent, and leaving it unassigned when the answer is obvious
+ * only manufactures an error for the sender to clear.
+ */
+function withDefaultAssignee<T extends Pick<FieldDefinition, "type" | "participantId" | "staticValue">>(
+  field: T, people: AssignablePeople,
+): T {
+  if ((field.participantId !== null && field.participantId !== undefined) || field.type === "sender-text") return field;
+  if (field.staticValue !== undefined && field.staticValue !== null) return field;
+  const assignee = preferredAssignee(field.type, people);
+  return assignee === null ? field : { ...field, participantId: assignee };
+}
+
+/**
+ * What linked copies share in this editor (135): where the box sits and how
+ * big it is, which way it reads, who fills it and what it says. Never the
+ * id, the page or the z-order — those are each copy's own.
+ */
+const SHARED_COPY_KEYS: readonly (keyof FieldDefinition)[] = [
+  "rect", "rotation", "participantId", "staticValue", "senderText",
+  "label", "required", "placeholder", "multiline", "requiredChecked",
+];
+
+/** A page's WIDTH / HEIGHT, or A4's when the page is not known. */
+function pageAspect(
+  documents: readonly EditorDocument[], documentId: EditorDocumentId, pageId: EditorPageId,
+): number {
+  return documents.find(d => d.id === documentId)?.pages.find(p => p.id === pageId)?.aspectRatio
+    ?? A4_ASPECT_RATIO;
+}
+
+/** A field with a given orientation; upright drops the key, as a loaded field has none. */
+function withRotation(field: FieldDefinition, rotation: FieldRotation): FieldDefinition {
+  if (rotation !== 0) return { ...field, rotation };
+  const { rotation: _dropped, ...upright } = field;
+  return upright;
+}
+
+/** What placing copies did, for the dialog and the live region. */
+export interface PlaceOnPagesResult {
+  readonly added: number;
+  readonly removed: number;
+  /** Set when nothing was changed because the result would break a limit. */
+  readonly error?: string;
+}
 
 // ── State ─────────────────────────────────────────────────────────────────────
 
@@ -50,6 +120,11 @@ interface FieldEditorState {
   selectedFieldIds:  FieldId[];
   mode:              EditorMode;
   pendingFieldType:  FieldType | null;
+  /**
+   * Placing a field FOR one participant (a "Place a signature" fix): the
+   * palette offers what they can fill, and the next field placed is theirs.
+   */
+  placingFor:        string | null;
   zoom:              number;                   // 50–200
   showFieldList:     boolean;
   showValidation:    boolean;
@@ -78,6 +153,8 @@ type FieldEditorAction =
   | { type: "SET_PAGE";       pageId: EditorPageId }
   | { type: "SET_MODE";       mode: EditorMode }
   | { type: "SET_PENDING";    fieldType: FieldType | null }
+  | { type: "START_PLACING_FOR"; participantId: string }
+  | { type: "STOP_PLACING_FOR" }
   | { type: "SET_ZOOM";       zoom: number }
   | { type: "SELECT";         fieldIds: FieldId[] }
   | { type: "CLEAR_SELECT" }
@@ -85,7 +162,7 @@ type FieldEditorAction =
   | { type: "UNDO" }
   | { type: "REDO" }
   | { type: "COPY" }
-  | { type: "PASTE";          documentId: EditorDocumentId; pageId: EditorPageId }
+  | { type: "PASTE";          documentId: EditorDocumentId; pageId: EditorPageId; people: AssignablePeople }
   | { type: "SET_VALIDATION"; validation: FieldPlacementValidation }
   | { type: "SET_FILTER";     participantId: string | null }
   | { type: "TOGGLE_LIST" }
@@ -150,6 +227,7 @@ const INITIAL: FieldEditorState = {
   selectedFieldIds:  [],
   mode:              "select",
   pendingFieldType:  null,
+  placingFor:        null,
   zoom:              100,
   showFieldList:     false,
   showValidation:    false,
@@ -222,6 +300,13 @@ function reducer(state: FieldEditorState, action: FieldEditorAction): FieldEdito
         mode:             action.fieldType ? "place-field" : "select",
       };
 
+    case "START_PLACING_FOR":
+      // No type is armed yet: the sender picks the field they want first.
+      return { ...state, placingFor: action.participantId, pendingFieldType: null, mode: "select", selectedFieldIds: [] };
+
+    case "STOP_PLACING_FOR":
+      return { ...state, placingFor: null, pendingFieldType: null, mode: "select" };
+
     case "SET_ZOOM":
       return { ...state, zoom: Math.max(50, Math.min(200, action.zoom)) };
 
@@ -267,7 +352,7 @@ function reducer(state: FieldEditorState, action: FieldEditorAction): FieldEdito
     case "PASTE": {
       if (state.clipboard.length === 0) return state;
       const offset = 0.04;
-      const newFields = state.clipboard.map(f => ({
+      const newFields = state.clipboard.map(f => withDefaultAssignee({
         ...f,
         id:         makeFieldId(),
         documentId: action.documentId,
@@ -276,9 +361,12 @@ function reducer(state: FieldEditorState, action: FieldEditorAction): FieldEdito
           ...f.rect,
           x: Math.min(1 - f.rect.width,  f.rect.x + offset),
           y: Math.min(1 - f.rect.height, f.rect.y + offset),
-        }), f.type),
+        }), f.type, rotationOf(f), pageAspect(state.documents, action.documentId, action.pageId)),
+        // A pasted field is a new field, not one more linked copy: moving it
+        // must not move the field it was copied from.
+        copyGroup:  null,
         demonstrationOnly: true as const,
-      }));
+      }, action.people));
       const hist = pushHistory(state, [...state.fields, ...newFields]);
       return {
         ...state, ...hist,
@@ -428,6 +516,8 @@ interface FieldEditorContextValue {
   currentPageFields:    FieldDefinition[];
   mode:                 EditorMode;
   pendingFieldType:     FieldType | null;
+  /** The participant the next placed field is for, while placing for one. */
+  placingFor:           string | null;
   zoom:                 number;
   showFieldList:        boolean;
   showValidation:       boolean;
@@ -446,6 +536,13 @@ interface FieldEditorContextValue {
   // Mode
   setMode:           (mode: EditorMode)              => void;
   setPendingField:   (type: FieldType | null)         => void;
+  /**
+   * Starts placing a field for one participant: the palette shows what they
+   * can fill, the sender picks a type and clicks the page, and that field is
+   * assigned to them. Ends after one placement, or on stopPlacingFor.
+   */
+  startPlacingFor:   (participantId: string)          => void;
+  stopPlacingFor:    ()                               => void;
   setZoom:           (zoom: number)                   => void;
 
   // Selection
@@ -460,13 +557,40 @@ interface FieldEditorContextValue {
   verifiedDocumentIds: EditorDocumentId[];
   /** Re-derives the document list after the draft's files changed. */
   syncDocuments: (draftId: string, draft: PreparationDraft) => void;
+  // Moving, resizing, updating and aligning a field carries the change onto
+  // its linked copies on other pages (135), in the same undo step.
   moveField:      (fieldId: FieldId, rect: NormalizedRect)         => void;
   resizeField:    (fieldId: FieldId, handle: ResizeHandle, dx: number, dy: number) => void;
   updateField:    (fieldId: FieldId, patch: Partial<FieldDefinition>) => void;
-  deleteFields:   (ids: FieldId[]) => void;
+  /**
+   * Deletes the fields. `withCopies` also deletes their linked copies on
+   * other pages; without it only the given fields go, and the copies stay.
+   */
+  deleteFields:   (ids: FieldId[], opts?: { withCopies?: boolean }) => void;
   duplicateField: (fieldId: FieldId) => FieldDefinition | null;
   reorderLayer:   (fieldId: FieldId, action: "bring-forward" | "send-backward" | "bring-to-front" | "send-to-back") => void;
   alignFields:    (ids: FieldId[], alignment: "left" | "center-h" | "right" | "top" | "center-v" | "bottom") => void;
+  /**
+   * 135. Turns each field to `target`, or without one a quarter turn on:
+   * upright → reads bottom to top → reads top to bottom → upright. Fields
+   * somebody types into stay upright. Linked copies turn with their field.
+   */
+  rotateFields:   (ids: FieldId[], target?: FieldRotation) => void;
+  /**
+   * 135. Makes each field appear on exactly these pages of its document, at
+   * the same position, as linked copies: adds a copy on each chosen page that
+   * has none and removes copies from pages left out. A field's own page keeps
+   * it whether chosen or not. Nothing changes when the result would break the
+   * field limit — `error` then says why.
+   */
+  placeOnPages:   (ids: FieldId[], pageIds: readonly EditorPageId[]) => PlaceOnPagesResult;
+  /** 135. Frees fields from their copy groups; the other copies stay linked. */
+  unlinkCopies:   (ids: FieldId[]) => void;
+  /**
+   * Unlinks every copy of these fields: all the members of their copy groups
+   * become independent fields, each where it is. One undo step.
+   */
+  unlinkAllCopies: (ids: FieldId[]) => void;
 
   // Clipboard
   copySelected: () => void;
@@ -523,6 +647,12 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
   // Derived: participant identities
   const participantIdentities = useMemo(() =>
     participants.map((p, i) => buildParticipantIdentity(p.id, i, p.name, p.role as import("../models/prepare").PrepParticipantRole)),
+    [participants],
+  );
+
+  // Who a new field may go to — see withDefaultAssignee.
+  const people: AssignablePeople = useMemo(() =>
+    participants.map(p => ({ id: p.id, role: p.role as PrepParticipantRole })),
     [participants],
   );
 
@@ -587,6 +717,8 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
   const setPage       = useCallback((id: EditorPageId)       => dispatch({ type: "SET_PAGE",     pageId: id }), []);
   const setMode       = useCallback((mode: EditorMode)       => dispatch({ type: "SET_MODE",     mode }), []);
   const setPendingField = useCallback((ft: FieldType | null) => dispatch({ type: "SET_PENDING",  fieldType: ft }), []);
+  const startPlacingFor = useCallback((participantId: string) => dispatch({ type: "START_PLACING_FOR", participantId }), []);
+  const stopPlacingFor  = useCallback(() => dispatch({ type: "STOP_PLACING_FOR" }), []);
   const setZoom       = useCallback((zoom: number)           => dispatch({ type: "SET_ZOOM",     zoom }), []);
   const selectFields  = useCallback((ids: FieldId[])         => dispatch({ type: "SELECT",       fieldIds: ids }), []);
   const clearSelection = useCallback(()                      => dispatch({ type: "CLEAR_SELECT" }), []);
@@ -599,38 +731,46 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
 
   const paste = useCallback(() => {
     if (!state.currentDocumentId || !state.currentPageId) return;
-    dispatch({ type: "PASTE", documentId: state.currentDocumentId, pageId: state.currentPageId });
-  }, [state.currentDocumentId, state.currentPageId]);
+    dispatch({ type: "PASTE", documentId: state.currentDocumentId, pageId: state.currentPageId, people });
+  }, [state.currentDocumentId, state.currentPageId, people]);
+
+  /** A box clamped to its field's type, orientation and page shape. */
+  const clampForField = useCallback((
+    field: Pick<FieldDefinition, "type" | "documentId" | "pageId" | "rotation">,
+    rect: NormalizedRect,
+  ): NormalizedRect =>
+    clampRect(rect, field.type, rotationOf(field), pageAspect(state.documents, field.documentId, field.pageId)),
+  [state.documents]);
 
   const addField = useCallback((partial: Omit<FieldDefinition, "id" | "layer">): FieldDefinition => {
     const onPage   = state.fields.filter(f => f.documentId === partial.documentId && f.pageId === partial.pageId);
     const maxLayer = onPage.reduce((m, f) => Math.max(m, f.layer), 0);
-    const field: FieldDefinition = {
+    const field: FieldDefinition = withDefaultAssignee({
       ...partial,
       id:    makeFieldId(),
       layer: maxLayer + 1,
-      rect:  clampRect(partial.rect, partial.type),
+      rect:  clampForField(partial, partial.rect),
       demonstrationOnly: true,
-    };
+    }, people);
     commitFields([...state.fields, field], `Add ${field.type} field`);
     dispatch({ type: "SELECT", fieldIds: [field.id] });
     return field;
-  }, [state.fields, commitFields]);
+  }, [state.fields, commitFields, clampForField, people]);
 
   const addFields = useCallback((
     partials: Omit<FieldDefinition, "id" | "layer">[],
     opts?: { select?: boolean },
   ): FieldDefinition[] => {
-    const built: FieldDefinition[] = partials.map(p => ({
+    const built: FieldDefinition[] = partials.map(p => withDefaultAssignee({
       ...p,
       id:    makeFieldId(),
       // Provisional; the reducer layers each one against the live state.
       layer: 0,
-      rect:  clampRect(p.rect, p.type),
-    }));
+      rect:  clampForField(p, p.rect),
+    }, people));
     dispatch({ type: "ADD_FIELDS", fields: built, select: opts?.select ?? false });
     return built;
-  }, []);
+  }, [clampForField, people]);
 
   const syncDocuments = useCallback((draftId: string, draft: PreparationDraft) => {
     try {
@@ -641,36 +781,45 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     }
   }, []);
 
+  /**
+   * The field list with `changed` swapped in, and each change carried onto
+   * the changed field's linked copies — one list, so one undo step.
+   */
+  const withChanges = useCallback((changed: readonly FieldDefinition[]): FieldDefinition[] => {
+    const byId = new Map(changed.map(f => [f.id, f]));
+    const swapped = state.fields.map(f => byId.get(f.id) ?? f);
+    return propagateToCopies(swapped, changed, SHARED_COPY_KEYS);
+  }, [state.fields]);
+
   const moveField = useCallback((fieldId: FieldId, newRect: NormalizedRect) => {
     const field = state.fields.find(f => f.id === fieldId);
     if (!field) return;
-    const updated   = { ...field, rect: clampMoveRect(newRect) };
-    const newFields = state.fields.map(f => f.id === fieldId ? updated : f);
-    commitFields(newFields, "Move field");
-  }, [state.fields, commitFields]);
+    const updated = { ...field, rect: clampMoveRect(newRect) };
+    commitFields(withChanges([updated]), "Move field");
+  }, [state.fields, commitFields, withChanges]);
 
   const resizeField = useCallback((fieldId: FieldId, handle: ResizeHandle, dx: number, dy: number) => {
     const field = state.fields.find(f => f.id === fieldId);
     if (!field) return;
-    const newRect   = applyResizeDelta(field.rect, handle, dx, dy, field.type);
-    const updated   = { ...field, rect: newRect };
-    const newFields = state.fields.map(f => f.id === fieldId ? updated : f);
-    commitFields(newFields, "Resize field");
-  }, [state.fields, commitFields]);
+    const newRect = applyResizeDelta(field.rect, handle, dx, dy, field.type,
+      rotationOf(field), pageAspect(state.documents, field.documentId, field.pageId));
+    commitFields(withChanges([{ ...field, rect: newRect }]), "Resize field");
+  }, [state.fields, state.documents, commitFields, withChanges]);
 
   const updateField = useCallback((fieldId: FieldId, patch: Partial<FieldDefinition>) => {
     const field = state.fields.find(f => f.id === fieldId);
     if (!field) return;
     let updated = { ...field, ...patch, id: fieldId, demonstrationOnly: true as const };
-    if (patch.rect) updated = { ...updated, rect: clampRect(patch.rect, updated.type) };
-    const newFields = state.fields.map(f => f.id === fieldId ? updated : f);
-    commitFields(newFields, "Update field");
-  }, [state.fields, commitFields]);
+    if (patch.rect) updated = { ...updated, rect: clampForField(updated, patch.rect) };
+    commitFields(withChanges([updated]), "Update field");
+  }, [state.fields, commitFields, clampForField, withChanges]);
 
-  const deleteFields = useCallback((ids: FieldId[]) => {
-    const idSet     = new Set(ids);
-    const newFields = state.fields.filter(f => !idSet.has(f.id));
-    commitFields(newFields, `Delete ${ids.length} field${ids.length !== 1 ? "s" : ""}`);
+  const deleteFields = useCallback((ids: FieldId[], opts?: { withCopies?: boolean }) => {
+    // Without `withCopies` a delete takes this page's copy only — the
+    // keyboard's Delete never reaches pages the sender is not looking at.
+    const doomed    = new Set(opts?.withCopies ? idsWithCopies(state.fields, ids) : ids);
+    const newFields = dissolveLoneGroups(state.fields.filter(f => !doomed.has(f.id)));
+    commitFields(newFields, `Delete ${doomed.size} field${doomed.size !== 1 ? "s" : ""}`);
     dispatch({ type: "CLEAR_SELECT" });
   }, [state.fields, commitFields]);
 
@@ -678,16 +827,93 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     const orig = state.fields.find(f => f.id === fieldId);
     if (!orig) return null;
     const offset  = 0.03;
-    const newRect = clampRect({
+    const newRect = clampForField(orig, {
       ...orig.rect,
       x: Math.min(1 - orig.rect.width,  orig.rect.x + offset),
       y: Math.min(1 - orig.rect.height, orig.rect.y + offset),
-    }, orig.type);
-    const dup: FieldDefinition = { ...orig, id: makeFieldId(), rect: newRect, layer: orig.layer + 1 };
+    });
+    // A duplicate is a new field on this page, not another linked copy.
+    const dup: FieldDefinition = withDefaultAssignee(
+      { ...orig, id: makeFieldId(), rect: newRect, layer: orig.layer + 1, copyGroup: null }, people);
     const newFields = [...state.fields, dup];
     commitFields(newFields, "Duplicate field");
     dispatch({ type: "SELECT", fieldIds: [dup.id] });
     return dup;
+  }, [state.fields, commitFields, clampForField, people]);
+
+  const rotateFields = useCallback((ids: FieldId[], target?: FieldRotation) => {
+    const idSet = new Set(ids);
+    // One member per copy group: the others follow it rather than turning
+    // a second time.
+    const groups = new Set<string>();
+    const changed: FieldDefinition[] = [];
+    for (const field of state.fields) {
+      if (!idSet.has(field.id) || !mayRotateFieldType(field.type)) continue;
+      if (field.copyGroup) {
+        const key = `${field.documentId}\u0000${field.copyGroup}`;
+        if (groups.has(key)) continue;
+        groups.add(key);
+      }
+      const from = rotationOf(field);
+      const to   = target ?? nextRotation(from);
+      if (to === from) continue;
+      const ar   = pageAspect(state.documents, field.documentId, field.pageId);
+      // On or off its side, the box swaps width and height about its centre;
+      // from reading up to reading down it stays where it is.
+      const rect = (from === 0) !== (to === 0) ? quarterTurnRect(field.rect, ar) : field.rect;
+      changed.push(withRotation({ ...field, rect: clampRect(rect, field.type, to, ar) }, to));
+    }
+    if (changed.length === 0) return;
+    commitFields(withChanges(changed), changed.length === 1 ? "Turn field" : `Turn ${String(changed.length)} fields`);
+  }, [state.fields, state.documents, commitFields, withChanges]);
+
+  const placeOnPages = useCallback((ids: FieldId[], targetPageIds: readonly EditorPageId[]): PlaceOnPagesResult => {
+    const wanted = new Set(targetPageIds);
+    let list = state.fields;
+    let added = 0;
+    let removed = 0;
+    // Page ids belong to one document; a source only ever gets copies on its own.
+    for (const doc of state.documents) {
+      const sources = ids.filter(id => list.some(f => f.id === id && f.documentId === doc.id));
+      if (sources.length === 0) continue;
+      const pages = new Set(doc.pages.map(p => p.id).filter(id => wanted.has(id)));
+      const result = applyPageCoverage(list, sources, pages, (source, pageId, copyGroup) => ({
+        ...source,
+        id: makeFieldId(),
+        pageId,
+        copyGroup,
+        demonstrationOnly: true,
+      }));
+      list = result.fields;
+      added += result.added;
+      removed += result.removed;
+    }
+    if (added === 0 && removed === 0) return { added: 0, removed: 0 };
+
+    for (const [documentId, count] of fieldCountsByDocument(list)) {
+      if (count <= MAX_FIELDS_PER_DOCUMENT) continue;
+      const name = state.documents.find(d => d.id === documentId)?.displayName ?? "This document";
+      return {
+        added: 0, removed: 0,
+        error: `${name} would have ${String(count)} fields. One document can hold up to ${String(MAX_FIELDS_PER_DOCUMENT)}.`,
+      };
+    }
+    commitFields(list, added > 0 ? "Place on other pages" : "Remove copies from pages");
+    return { added, removed };
+  }, [state.fields, state.documents, commitFields]);
+
+  const unlinkCopies = useCallback((ids: FieldId[]) => {
+    const idSet = new Set(ids);
+    if (!state.fields.some(f => idSet.has(f.id) && f.copyGroup)) return;
+    const freed = state.fields.map(f => (idSet.has(f.id) && f.copyGroup ? { ...f, copyGroup: null } : f));
+    commitFields(dissolveLoneGroups(freed), "Unlink copy");
+  }, [state.fields, commitFields]);
+
+  const unlinkAllCopiesOf = useCallback((ids: FieldId[]) => {
+    const idSet = new Set(ids);
+    const sources = state.fields.filter(f => idSet.has(f.id) && f.copyGroup);
+    if (sources.length === 0) return;
+    commitFields(unlinkAllCopies(state.fields, sources), "Unlink all fields");
   }, [state.fields, commitFields]);
 
   const reorderLayer = useCallback((
@@ -737,9 +963,7 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     const refBottom = Math.max(...targets.map(f => f.rect.y + f.rect.height));
     const refCenterV = (refTop + refBottom) / 2;
 
-    const idSet = new Set(ids);
-    const newFields = state.fields.map(f => {
-      if (!idSet.has(f.id)) return f;
+    const aligned = targets.map(f => {
       let x = f.rect.x, y = f.rect.y;
       if (alignment === "left")     x = refLeft;
       if (alignment === "center-h") x = refCenterH - f.rect.width / 2;
@@ -749,8 +973,8 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
       if (alignment === "bottom")   y = refBottom - f.rect.height;
       return { ...f, rect: clampMoveRect({ ...f.rect, x, y }) };
     });
-    commitFields(newFields, `Align fields (${alignment})`);
-  }, [state.fields, commitFields]);
+    commitFields(withChanges(aligned), `Align fields (${alignment})`);
+  }, [state.fields, commitFields, withChanges]);
 
   const runValidation = useCallback((draft: PreparationDraft): FieldPlacementValidation => {
     // Pass in-memory fields directly so the service validates the live state
@@ -771,6 +995,7 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     currentPageFields,
     mode:                 state.mode,
     pendingFieldType:     state.pendingFieldType,
+    placingFor:           state.placingFor,
     zoom:                 state.zoom,
     showFieldList:        state.showFieldList,
     showValidation:       state.showValidation,
@@ -785,6 +1010,8 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     setPage,
     setMode,
     setPendingField,
+    startPlacingFor,
+    stopPlacingFor,
     setZoom,
     selectFields,
     clearSelection,
@@ -799,6 +1026,10 @@ export function FieldEditorProvider({ children, participants }: ProviderProps) {
     duplicateField,
     reorderLayer,
     alignFields,
+    rotateFields,
+    placeOnPages,
+    unlinkCopies,
+    unlinkAllCopies: unlinkAllCopiesOf,
     copySelected,
     paste,
     undo,

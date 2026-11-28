@@ -45,6 +45,12 @@ export interface FieldShortcutHandlers {
   readonly duplicate: () => void;
   readonly deleteSelected: () => void;
   readonly selectAll: () => void;
+  /**
+   * 135. Turn the selected fields a quarter turn. Optional: an editor that
+   * cannot turn fields leaves R to the browser. It announces its own result,
+   * since what happened depends on which fields may turn.
+   */
+  readonly turn?: () => void;
   /** Cancel a pending placement, or clear the selection. */
   readonly escape: () => void;
   /** True when there is something selected — gates copy/cut/duplicate. */
@@ -90,7 +96,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export type ShortcutAction =
   | "escape" | "deleteSelected" | "copy" | "cut" | "paste"
-  | "undo" | "redo" | "duplicate" | "selectAll";
+  | "undo" | "redo" | "duplicate" | "selectAll" | "turn";
 
 export interface ShortcutBinding {
   /** Stable id, unique across the table. */
@@ -142,6 +148,11 @@ export const FIELD_EDITOR_SHORTCUTS: readonly ShortcutBinding[] = [
     display: ["Ctrl", "D"], description: "Duplicate the selected field", announcement: "Duplicated the selected field." },
   { id: "select-all", action: "selectAll", key: "a", mod: true,
     display: ["Ctrl", "A"], description: "Select every field on this page", announcement: "Selected every field on this page." },
+  // A plain letter, like Figma's and most drawing tools' single-key tools.
+  // Shift is held off so Shift+R stays free; Ctrl+R (reload) never matches
+  // because `mod` is false.
+  { id: "turn", action: "turn", key: "r", mod: false, shift: false, requires: "selection",
+    display: ["R"], description: "Turn the selected fields a quarter turn (signatures, initials, names, dates)" },
 ];
 
 /**
@@ -207,6 +218,7 @@ export function useFieldEditorShortcuts(handlers: FieldShortcutHandlers): void {
       if (binding === null) return;
       if (binding.requires === "selection" && !h.hasSelection) return;
       if (binding.requires === "clipboard" && !h.hasClipboard) return;
+      if (binding.action === "turn" && h.turn === undefined) return;
 
       event.preventDefault();
       switch (binding.action) {
@@ -219,6 +231,7 @@ export function useFieldEditorShortcuts(handlers: FieldShortcutHandlers): void {
         case "redo": h.redo(); break;
         case "duplicate": h.duplicate(); break;
         case "selectAll": h.selectAll(); break;
+        case "turn": h.turn?.(); break;
       }
       if (binding.announcement) h.announce?.(binding.announcement);
     };

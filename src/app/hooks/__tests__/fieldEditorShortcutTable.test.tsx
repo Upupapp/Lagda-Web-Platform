@@ -17,6 +17,7 @@ function handlers(): FieldShortcutHandlers & Record<string, ReturnType<typeof vi
   return {
     copy: vi.fn(), paste: vi.fn(), undo: vi.fn(), redo: vi.fn(),
     duplicate: vi.fn(), deleteSelected: vi.fn(), selectAll: vi.fn(), escape: vi.fn(),
+    turn: vi.fn(),
     hasSelection: true, hasClipboard: true, announce: vi.fn(),
   } as never;
 }
@@ -24,7 +25,7 @@ function handlers(): FieldShortcutHandlers & Record<string, ReturnType<typeof vi
 const EXPECTED: Record<ShortcutAction, (keyof FieldShortcutHandlers)[]> = {
   escape: ["escape"], deleteSelected: ["deleteSelected"], copy: ["copy"],
   cut: ["copy", "deleteSelected"], paste: ["paste"], undo: ["undo"], redo: ["redo"],
-  duplicate: ["duplicate"], selectAll: ["selectAll"],
+  duplicate: ["duplicate"], selectAll: ["selectAll"], turn: ["turn"],
 };
 
 describe("the shortcut table drives the handler", () => {
@@ -43,6 +44,28 @@ describe("the shortcut table drives the handler", () => {
       expect(matchShortcut(event)?.id).toBe(binding.id);
     });
   }
+
+  it("leaves R to the browser when the editor cannot turn fields, or nothing is selected (135)", () => {
+    const noTurn = { ...handlers(), turn: undefined };
+    const { unmount } = renderHook(() => useFieldEditorShortcuts(noTurn));
+    const first = new KeyboardEvent("keydown", { key: "r", bubbles: true, cancelable: true });
+    document.dispatchEvent(first);
+    expect(first.defaultPrevented).toBe(false);
+    unmount();
+
+    const idle = { ...handlers(), hasSelection: false };
+    renderHook(() => useFieldEditorShortcuts(idle));
+    const second = new KeyboardEvent("keydown", { key: "r", bubbles: true, cancelable: true });
+    document.dispatchEvent(second);
+    expect(idle.turn).not.toHaveBeenCalled();
+    expect(second.defaultPrevented).toBe(false);
+  });
+
+  it("never takes Ctrl+R (reload) or Shift+R for turning (135)", () => {
+    expect(matchShortcut({ key: "r", ctrlKey: true, metaKey: false, shiftKey: false })).toBeNull();
+    expect(matchShortcut({ key: "R", ctrlKey: false, metaKey: false, shiftKey: true })).toBeNull();
+    expect(matchShortcut({ key: "r", ctrlKey: false, metaKey: false, shiftKey: false })?.action).toBe("turn");
+  });
 
   it("has unique ids, and every row says what it does", () => {
     const ids = FIELD_EDITOR_SHORTCUTS.map(b => b.id);
@@ -78,7 +101,7 @@ describe("the Help panel lists exactly the table", () => {
     render(<FieldsHelpPanel open onOpenChange={vi.fn()} mode="side" fabStyle={{}} />);
     for (const title of [
       "Adding fields", "Moving & resizing", "Assigning people", "The question-mark badges",
-      "Validate & Auto-fix", "Auto-placement & Undo", "Keyboard shortcuts",
+      "Check fields", "Auto-placement & Undo", "Keyboard shortcuts",
     ]) expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
   });
 });
