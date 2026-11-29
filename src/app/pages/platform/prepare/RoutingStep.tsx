@@ -15,6 +15,8 @@ import { stepEyebrow,
   DEFAULT_ROUTING_CONFIG,
   normalizeRoutingGroups,
   deriveApprovalBasedGroups,
+  buildDefaultRoutingGroups,
+  reconcileArrangedRouting,
 } from "../../../models/prepare";
 import type {
   PrepRoutingGroup,
@@ -44,49 +46,10 @@ function generateGroupId(): string {
   return `grp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-// Approval-based is handled separately by deriveApprovalBasedGroups() in
-// models/prepare.ts — it's system-derived from roles, not a default starting
-// point the user then customizes like the three modes here.
-function buildDefaultGroups(
-  mode: Exclude<RoutingMode, "approval-based">,
-  participants: { id: PrepPaxId; role: PrepParticipantRole; name: string }[],
-): PrepRoutingGroup[] {
-  const blocking = participants.filter(p => PREP_ROLE_IS_BLOCKING[p.role]);
-
-  if (mode === "parallel") {
-    return normalizeRoutingGroups([
-      {
-        id:                     generateGroupId(),
-        stepNumber:             0,
-        label:                  "All participants",
-        participantIds:         blocking.map(p => p.id),
-        requiredCompletionRule: "all",
-      },
-    ]);
-  }
-
-  if (mode === "sequential") {
-    return normalizeRoutingGroups(blocking.map((p, i) => ({
-      id:                     generateGroupId(),
-      stepNumber:             0,
-      label:                  `Step ${i + 1}`,
-      participantIds:         [p.id],
-      requiredCompletionRule: "all",
-    })));
-  }
-
-  // mixed
-  if (blocking.length === 0) return [];
-  return normalizeRoutingGroups([
-    {
-      id:                     generateGroupId(),
-      stepNumber:             0,
-      label:                  "Group 1",
-      participantIds:         blocking.map(p => p.id),
-      requiredCompletionRule: "all",
-    },
-  ]);
-}
+// The starting order of each mode is buildDefaultRoutingGroups() in
+// models/prepare.ts. Approval-based is handled separately by
+// deriveApprovalBasedGroups() — it's system-derived from roles, not a default
+// starting point the user then customizes like the three modes here.
 
 // ── Routing group card ────────────────────────────────────────────────────────
 
@@ -382,14 +345,15 @@ export function RoutingStep() {
   const handleModeChange = useCallback((mode: RoutingMode) => {
     const groups = mode === "approval-based"
       ? deriveApprovalBasedGroups(participants)
-      : buildDefaultGroups(mode, participants);
+      : buildDefaultRoutingGroups(mode, participants);
     updateRouting({ mode, groups });
   }, [participants, updateRouting]);
 
   // ── Participant reconciliation ──────────────────────────────────────────────
-  // Runs whenever who's on the transaction (or their role) changes — not on
-  // every routing edit — so routing groups never retain a stale reference to
-  // a removed participant, and Approval-based stays fully system-derived.
+  // Runs when the step opens and whenever who's on the transaction (or their
+  // role) changes — not on every routing edit — so routing groups never
+  // retain a stale reference to a removed participant, nobody who acts is
+  // left out of the order, and Approval-based stays fully system-derived.
   // routingRef avoids needing `routing` itself in the dependency array, which
   // would re-run this on every routing mutation (including the ones this
   // effect makes) instead of only on participant changes.
@@ -417,14 +381,11 @@ export function RoutingStep() {
         },
       ]);
     } else {
-      // Sequential / Mixed are user-customized structures — only strip
-      // references to participants who no longer exist or no longer hold a
-      // blocking role. Never auto-add; the user assigns new participants
-      // themselves via the checkboxes below.
-      const blockingIds = new Set(participants.map(p => p.id));
-      nextGroups = normalizeRoutingGroups(
-        current.groups.map(g => ({ ...g, participantIds: g.participantIds.filter(id => blockingIds.has(id)) })),
-      );
+      // Sequential / Mixed are arranged by the sender and kept as arranged:
+      // people who left are taken out, an order with nobody in it gets the
+      // mode's starting order (a new document starts Sequential with no
+      // steps), and anyone who acts but is in no step joins at the end.
+      nextGroups = reconcileArrangedRouting(current.mode, current.groups, participants);
     }
 
     // Only routingOrder reaches the current backend. It waits for every

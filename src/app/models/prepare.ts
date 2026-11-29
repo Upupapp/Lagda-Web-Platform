@@ -366,6 +366,101 @@ export function normalizeRoutingGroups(groups: PrepRoutingGroup[]): PrepRoutingG
   return groups.map((g, i) => (g.stepNumber === i + 1 ? g : { ...g, stepNumber: i + 1 }));
 }
 
+function generateRoutingGroupId(): string {
+  return `grp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/**
+ * The order a mode starts with. Sequential: one step per person who acts, in
+ * the order they were added. Parallel: everyone in one step. Mixed: everyone
+ * in one group. Approval-based is derived from roles instead — see
+ * deriveApprovalBasedGroups.
+ */
+export function buildDefaultRoutingGroups(
+  mode: Exclude<RoutingMode, "approval-based">,
+  participants: readonly { id: PrepPaxId; role: PrepParticipantRole }[],
+): PrepRoutingGroup[] {
+  const blocking = participants.filter(p => PREP_ROLE_IS_BLOCKING[p.role]);
+
+  if (mode === "parallel") {
+    return normalizeRoutingGroups([
+      {
+        id:                     generateRoutingGroupId(),
+        stepNumber:             0,
+        label:                  "All participants",
+        participantIds:         blocking.map(p => p.id),
+        requiredCompletionRule: "all",
+      },
+    ]);
+  }
+
+  if (mode === "sequential") {
+    return normalizeRoutingGroups(blocking.map((p, i) => ({
+      id:                     generateRoutingGroupId(),
+      stepNumber:             0,
+      label:                  `Step ${i + 1}`,
+      participantIds:         [p.id],
+      requiredCompletionRule: "all",
+    })));
+  }
+
+  // mixed
+  if (blocking.length === 0) return [];
+  return normalizeRoutingGroups([
+    {
+      id:                     generateRoutingGroupId(),
+      stepNumber:             0,
+      label:                  "Group 1",
+      participantIds:         blocking.map(p => p.id),
+      requiredCompletionRule: "all",
+    },
+  ]);
+}
+
+/**
+ * Brings a Sequential or Mixed order up to date with the people on the
+ * document, keeping whatever the sender arranged.
+ *
+ * - Someone who left, or no longer acts, is taken out of their step.
+ * - Nobody placed in any step yet: the mode's starting order is built. Every
+ *   new document starts as Sequential with no steps, and only a mode CHANGE
+ *   used to build them — so the radio already showing Sequential could not
+ *   build them at all, and Continue stayed blocked until the sender clicked
+ *   another mode and back.
+ * - Someone who acts but is in no step: added at the end. Sequential gives
+ *   each a step of their own; Mixed puts them together in one new group.
+ */
+export function reconcileArrangedRouting(
+  mode: "sequential" | "mixed",
+  groups: readonly PrepRoutingGroup[],
+  participants: readonly { id: PrepPaxId; role: PrepParticipantRole }[],
+): PrepRoutingGroup[] {
+  const blocking = participants.filter(p => PREP_ROLE_IS_BLOCKING[p.role]);
+  const blockingIds = new Set(blocking.map(p => p.id));
+  const kept = groups.map(g => ({ ...g, participantIds: g.participantIds.filter(id => blockingIds.has(id)) }));
+  const placed = new Set(kept.flatMap(g => g.participantIds));
+  if (placed.size === 0) return buildDefaultRoutingGroups(mode, blocking);
+
+  const missing = blocking.filter(p => !placed.has(p.id));
+  if (missing.length === 0) return normalizeRoutingGroups(kept);
+  const added: PrepRoutingGroup[] = mode === "sequential"
+    ? missing.map((p, i) => ({
+        id:                     generateRoutingGroupId(),
+        stepNumber:             0,
+        label:                  `Step ${kept.length + i + 1}`,
+        participantIds:         [p.id],
+        requiredCompletionRule: "all",
+      }))
+    : [{
+        id:                     generateRoutingGroupId(),
+        stepNumber:             0,
+        label:                  `Group ${kept.length + 1}`,
+        participantIds:         missing.map(p => p.id),
+        requiredCompletionRule: "all",
+      }];
+  return normalizeRoutingGroups([...kept, ...added]);
+}
+
 // ── Approval-based routing — system-derived, not user-customizable ───────────
 // The "approval-based" mode description ("An Approver or Reviewer step must
 // complete before later signing... steps begin") and validateDraftState's
