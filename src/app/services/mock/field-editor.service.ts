@@ -17,6 +17,7 @@ import {
   isRoleEligibleForField,
   clampRect,
   buildRecipientFlowPreview,
+  rotationOf,
 } from "../../models/field-editor";
 import type { PreparationDraft } from "../../models/prepare";
 import { PREP_ROLE_IS_BLOCKING } from "../../models/prepare";
@@ -369,6 +370,7 @@ class MockFieldEditorService {
             warnings.push({ id: id(), severity: "warning", code: "FIELD_OVERLAP",
               message: `"${a.label}" and "${b.label}" overlap significantly on the same page.`,
               fieldId: a.id,
+              relatedFieldId: b.id,
               suggestion: "Move one field to avoid overlap." });
           }
         }
@@ -378,6 +380,9 @@ class MockFieldEditorService {
     // Safe-margin warnings
     fields.forEach(f => {
       if (f.type === "sender-text") return;
+      // A field turned on its side is a margin field: it sits by the edge on
+      // purpose (a signature running up the side of every page).
+      if (rotationOf(f) !== 0) return;
       if (isNearPageEdge(f.rect)) {
         warnings.push({ id: id(), severity: "warning", code: "NEAR_PAGE_EDGE",
           message: `"${f.label}" is very close to a page edge. It may not print or display correctly in all viewers.`,
