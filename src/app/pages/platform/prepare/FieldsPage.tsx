@@ -27,10 +27,10 @@ import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { ApiError } from "../../../services/api-client";
 import { realPreparationService } from "../../../services/real/preparation.service";
 import { isBackendFieldType, placeableFieldTypeGroups, toBackendFieldInput, fromBackendField, pageIdsForSavedFields } from "../../../services/prepare/field-sync";
-import {
-  clampRectOntoPage, pushInsideSafeMargin, nudgeOffOverlap,
-  resolveAssignmentFor, computeBackendFieldIssues, preferredAssignee,
-} from "../../../services/prepare/field-autofix";
+import { preferredAssignee } from "../../../services/prepare/field-autofix";
+import { useFieldCheck, useCheckDisplay, useRevealCheckItem } from "../../../hooks/useFieldCheck";
+import { FieldCheckPanel } from "../../../components/prepare/FieldCheckPanel";
+import type { FieldCheck } from "../../../services/prepare/field-check";
 import { isDocumentSynced, markDocumentSynced } from "../../../services/prepare/sync-markers";
 import {
   useFieldEditorShortcuts, CANVAS_NUDGE_STEP, CANVAS_NUDGE_STEP_LARGE,
@@ -42,7 +42,6 @@ import { hasAutoPlaced, markAutoPlaced } from "../../../services/prepare/auto-pl
 import { filesSignature } from "../../../services/mock/field-editor.service";
 import { FieldStatusBadge, fieldBadgeStatus, autoOpenBubbleFor } from "../../../components/prepare/FieldStatusBadge";
 import { FieldsHelpPanel, FIELDS_HELP_SIDE_MIN_WIDTH } from "../../../components/prepare/FieldsHelpPanel";
-import { FIELD_ISSUE_GUIDE } from "../../../components/prepare/field-issue-guide";
 import { ToolbarOverflow, type ToolbarItem } from "../../../components/prepare/ToolbarOverflow";
 import { EditorDrawer, EditorSheet } from "../../../components/prepare/EditorMobileChrome";
 import { useViewport } from "../../../components/system/design-system";
@@ -57,8 +56,6 @@ import type {
   ResizeHandle,
   NormalizedRect,
   ParticipantEditorIdentity,
-  EditorPageId,
-  FieldValidationIssue,
 } from "../../../models/field-editor";
 import {
   FIELD_TYPE_LABELS,
@@ -74,8 +71,18 @@ import {
   defaultRequiredFor,
   fieldRequiredPolicy,
   isNameBlockType,
+  mayRotateFieldType,
+  nextRotation,
+  rotationOf,
+  ROTATION_LABELS,
 } from "../../../models/field-editor";
-import type { PrepParticipant } from "../../../models/prepare";
+import type { PrepParticipant, PrepParticipantRole } from "../../../models/prepare";
+import { PREP_PARTICIPANT_ROLE_LABELS } from "../../../models/prepare";
+import { Check, Files, Link2, ListChecks, RotateCcw, Unlink } from "lucide-react";
+import { copyGroupMembers, describeCoverage, newCopyGroupId } from "../../../services/prepare/field-copies";
+import {
+  OrientationControl, PlaceOnPagesPicker,
+} from "../../../components/prepare/FieldPlacementControls";
 import { Z } from "../../../utils/z-index";
 import { useProcessing } from "../../../services/processing.service";
 
@@ -97,6 +104,10 @@ const CANVAS_Z = {
 // None of these can escape the canvas: its scroll container is an isolated
 // stacking context at Z.editorCanvas, below the editor's floating controls
 // and the properties sheet (Z.drawer). See PageCanvas.
+
+/** Said when R is pressed on fields that cannot turn (135). */
+const TURN_REFUSED_MESSAGE =
+  "Only signatures, initials, names, emails, dates and stamps can be turned. Fields people type into stay upright.";
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const GF     = { fontFamily: "'Geist', sans-serif" };
@@ -238,12 +249,20 @@ interface FieldElementProps {
   overrideRect?: NormalizedRect;
   /** The box's rendered height in CSS px — decides whether a stamp preview fits. */
   heightPx: number;
+  /** The box's rendered width in CSS px — the face of a turned field is laid out in it. */
+  widthPx: number;
+  /** How many pages this field's linked copies cover, itself included (135). */
+  copyPages: number;
 }
 
-function FieldElement({ field, isSelected, identity, isSender, onPointerDown, onResizeDown, overrideRect, heightPx }: FieldElementProps) {
+function FieldElement({ field, isSelected, identity, isSender, onPointerDown, onResizeDown, overrideRect, heightPx, widthPx, copyPages }: FieldElementProps) {
   const rect     = overrideRect ?? field.rect;
   const canResize = FIELD_SIZE_CONSTRAINTS[field.type].resizable;
   const isBlock  = isNameBlockType(field.type);
+  const rotation = rotationOf(field);
+  const turned   = rotation !== 0;
+  // The field's own height, which is the box's width when it lies on its side.
+  const faceHeightPx = turned ? widthPx : heightPx;
 
   const bg = isSender
     ? "#FFF9EC"
@@ -258,53 +277,8 @@ function FieldElement({ field, isSelected, identity, isSender, onPointerDown, on
         ? identity.colorHex
         : SILVER;
 
-  return (
-    <div
-      role="button"
-      data-field-id={field.id}
-      aria-label={`${FIELD_TYPE_LABELS[field.type]} field${identity ? ` assigned to ${identity.displayName}` : ""}${field.required ? ", required" : ", optional"}`}
-      tabIndex={0}
-      style={{
-        position:    "absolute",
-        left:        `${rect.x * 100}%`,
-        top:         `${rect.y * 100}%`,
-        width:       `${rect.width * 100}%`,
-        height:      `${rect.height * 100}%`,
-        background:  bg,
-        border:      `${isSelected ? 2 : 1}px solid ${borderColor}`,
-        borderRadius: 3,
-        // `grab`, not `pointer`: this is a thing you pick up and move, and the
-        // cursor is the only hint that says so before you try. `grabbing`
-        // while it is actually moving — `overrideRect` is set only for the
-        // field currently under the pointer, so it is the honest signal.
-        cursor:      overrideRect ? "grabbing" : "grab",
-        zIndex:      field.layer + (isSelected ? 100 : 0),
-        display:     "flex",
-        // A signature block keeps its label in the signing area, above the rule.
-        alignItems:  isBlock ? "flex-start" : "center",
-        justifyContent: "space-between",
-        padding:     isBlock ? "3% 6% 0" : "0 6%",
-        boxSizing:   "border-box",
-        overflow:    "hidden",
-        userSelect:  "none",
-        // Why a finger could not move a field.
-        //
-        // The drag is built on pointer events, which DO cover touch — but
-        // without this the browser claims a one-finger drag as a pan, fires
-        // `pointercancel`, and the drag dies mid-gesture. The field simply
-        // refused to move, which read as "you cannot grab this".
-        //
-        // `none` says this element handles its own gestures. The cost is that
-        // a swipe STARTING on a field no longer scrolls the canvas — correct,
-        // because touching a field is how you say you mean to move it.
-        touchAction: "none",
-        // The cursor half of the same idea, for a mouse.
-        outline:     isSelected ? `2px solid ${AZURE}` : "none",
-        outlineOffset: isSelected ? "1px" : "0",
-        transition:  "border-color 0.1s",
-      }}
-      onPointerDown={e => onPointerDown(field.id, e)}
-    >
+  const face = (
+    <>
       {/* Icon + label */}
       <span style={{
         ...GF,
@@ -327,7 +301,7 @@ function FieldElement({ field, isSelected, identity, isSender, onPointerDown, on
           color={identity?.colorHex ?? "#4B5E70"}
           // Only where there is room between the label row and the rule; at
           // phone zoom the box is ~50px and the preview would collide.
-          stamp={heightPx < 70 ? undefined
+          stamp={faceHeightPx < 70 ? undefined
             : field.type === "review-block" ? "Reviewed · date"
               : field.type === "approval-block" ? "Approved · date" : undefined}
           fallbackName={field.type === "review-block" ? "Reviewer's full name" : field.type === "approval-block" ? "Approver's full name" : "Signer's full name"}
@@ -360,6 +334,108 @@ function FieldElement({ field, isSelected, identity, isSender, onPointerDown, on
           flexShrink: 0,
           marginLeft: 4,
         }} aria-hidden="true">SENDER</span>
+      )}
+    </>
+  );
+
+  const ariaLabel =
+    `${FIELD_TYPE_LABELS[field.type]} field${identity ? ` assigned to ${identity.displayName}` : ""}`
+    + (field.required ? ", required" : ", optional")
+    + (turned ? `, turned: ${ROTATION_LABELS[rotation].toLowerCase()}` : "")
+    + (copyPages > 1 ? `, on ${String(copyPages)} pages, linked` : "");
+
+  return (
+    <div
+      role="button"
+      data-field-id={field.id}
+      data-rotation={turned ? rotation : undefined}
+      aria-label={ariaLabel}
+      tabIndex={0}
+      style={{
+        position:    "absolute",
+        left:        `${rect.x * 100}%`,
+        top:         `${rect.y * 100}%`,
+        width:       `${rect.width * 100}%`,
+        height:      `${rect.height * 100}%`,
+        background:  bg,
+        border:      `${isSelected ? 2 : 1}px solid ${borderColor}`,
+        borderRadius: 3,
+        // `grab`, not `pointer`: this is a thing you pick up and move, and the
+        // cursor is the only hint that says so before you try. `grabbing`
+        // while it is actually moving — `overrideRect` is set only for the
+        // field currently under the pointer, so it is the honest signal.
+        cursor:      overrideRect ? "grabbing" : "grab",
+        zIndex:      field.layer + (isSelected ? 100 : 0),
+        // Upright, the box lays out its own face. Turned, the face is an inner
+        // box on its side (below) and this one only frames it.
+        display:     turned ? "block" : "flex",
+        // A signature block keeps its label in the signing area, above the rule.
+        alignItems:  isBlock ? "flex-start" : "center",
+        justifyContent: "space-between",
+        padding:     turned ? 0 : isBlock ? "3% 6% 0" : "0 6%",
+        boxSizing:   "border-box",
+        overflow:    "hidden",
+        userSelect:  "none",
+        // Why a finger could not move a field.
+        //
+        // The drag is built on pointer events, which DO cover touch — but
+        // without this the browser claims a one-finger drag as a pan, fires
+        // `pointercancel`, and the drag dies mid-gesture. The field simply
+        // refused to move, which read as "you cannot grab this".
+        //
+        // `none` says this element handles its own gestures. The cost is that
+        // a swipe STARTING on a field no longer scrolls the canvas — correct,
+        // because touching a field is how you say you mean to move it.
+        touchAction: "none",
+        // The cursor half of the same idea, for a mouse.
+        outline:     isSelected ? `2px solid ${AZURE}` : "none",
+        outlineOffset: isSelected ? "1px" : "0",
+        transition:  "border-color 0.1s",
+      }}
+      onPointerDown={e => onPointerDown(field.id, e)}
+    >
+      {turned ? (
+        <div
+          data-testid="field-turned-face"
+          style={{
+            // The field as it reads, laid on its side: its width runs along
+            // the box's height. 90 reads bottom to top (turned
+            // counter-clockwise), 270 top to bottom — the sealed page draws
+            // the mark the same way.
+            position:  "absolute",
+            left:      "50%",
+            top:       "50%",
+            width:     heightPx,
+            height:    widthPx,
+            transform: `translate(-50%, -50%) rotate(${rotation === 90 ? -90 : 90}deg)`,
+            display:   "flex",
+            alignItems: isBlock ? "flex-start" : "center",
+            justifyContent: "space-between",
+            padding:   isBlock ? "3px 8px 0" : "0 8px",
+            boxSizing: "border-box",
+            pointerEvents: "none",
+          }}
+        >
+          {face}
+        </div>
+      ) : face}
+
+      {/* Linked copies on other pages */}
+      {copyPages > 1 && (
+        <span
+          aria-hidden="true"
+          title={`On ${String(copyPages)} pages, linked`}
+          style={{
+            position: "absolute", left: 2, bottom: 2,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            width: 13, height: 13, borderRadius: 3,
+            background: WHITE, color: AZURE,
+            boxShadow: "0 0 0 1px rgba(0,120,212,0.35)",
+            pointerEvents: "none",
+          }}
+        >
+          <Link2 size={9} strokeWidth={2.4} />
+        </span>
       )}
 
       {/* Resize handles */}
@@ -474,10 +550,10 @@ function PageCanvas({
   participants, workspaceId, realDocumentIdByEditorDocId, realDocumentKeyByEditorDocId, scrollRef,
 }: PageCanvasProps) {
   const {
-    currentDocumentId, currentPageId, currentPageFields, documents,
+    currentDocumentId, currentPageId, currentPageFields, documents, fields,
     selectedFieldIds, mode, pendingFieldType, zoom, setZoom,
     addField, moveField, updateField, selectFields, clearSelection,
-    participantIdentities, syncRealPages,
+    participantIdentities, syncRealPages, placingFor, stopPlacingFor,
   } = useFieldEditor();
 
   // ── Status badges ─────────────────────────────────────────────────────
@@ -608,22 +684,28 @@ function PageCanvas({
       const nx = (e.clientX - b.left) / b.width;
       const ny = (e.clientY - b.top)  / b.height;
 
-      // Auto-assign when there is one obvious participant (see preferredAssignee).
-      const autoAssign = preferredAssignee(pendingFieldType, participants);
+      // Placing for someone (Check fields → "Place a signature"): the field
+      // is theirs. Otherwise the one obvious person, if there is one (see
+      // preferredAssignee).
+      const forThem = placingFor !== null
+        && participants.some(p => p.id === placingFor && FIELD_ELIGIBLE_ROLES[pendingFieldType].includes(p.role));
+      const assignee = forThem ? placingFor : preferredAssignee(pendingFieldType, participants);
 
       addField({
         type:          pendingFieldType,
         documentId:    currentDocumentId,
         pageId:        currentPageId,
         rect:          defaultFieldRect(pendingFieldType, nx, ny),
-        participantId: pendingFieldType === "sender-text" ? null : autoAssign,
+        participantId: pendingFieldType === "sender-text" ? null : assignee,
         label:         FIELD_TYPE_LABELS[pendingFieldType],
         required:      defaultRequiredFor(pendingFieldType),
         placeholder:   undefined,
         demonstrationOnly: true,
       });
+      // One field for them, then back to Check fields.
+      if (placingFor !== null) stopPlacingFor();
     }
-  }, [mode, pendingFieldType, currentDocumentId, currentPageId, participants, addField]);
+  }, [mode, pendingFieldType, currentDocumentId, currentPageId, participants, addField, placingFor, stopPlacingFor]);
 
   // Field pointer-down: start move drag
   const handleFieldPointerDown = useCallback((fieldId: FieldId, e: React.PointerEvent<HTMLDivElement>) => {
@@ -686,10 +768,12 @@ function PageCanvas({
     } else if (d.type === "resize" && d.handle) {
       const field = currentPageFields.find(f => f.id === d.fieldId);
       if (!field) return;
-      const newRect = applyResizeDelta(d.origRect, d.handle, dx, dy, field.type);
+      // A turned field's limits are its upright ones on the other axes.
+      const newRect = applyResizeDelta(d.origRect, d.handle, dx, dy, field.type,
+        rotationOf(field), currentPage?.aspectRatio);
       setDragging({ fieldId: d.fieldId, rect: newRect });
     }
-  }, [currentPageFields]);
+  }, [currentPageFields, currentPage?.aspectRatio]);
 
   const handleCanvasPointerUp = useCallback(() => {
     const d = dragRef.current;
@@ -902,6 +986,8 @@ function PageCanvas({
                 onResizeDown={handleResizePointerDown}
                 overrideRect={overrideRect}
                 heightPx={(overrideRect ?? field.rect).height * pageHeight}
+                widthPx={(overrideRect ?? field.rect).width * pageWidth}
+                copyPages={field.copyGroup ? copyGroupMembers(fields, field).length : 1}
               />
             );
           })}
@@ -1076,10 +1162,47 @@ function DocumentPanel() {
 // but never sent, and no fix could resolve it — so it isn't offered at all.
 const PLACEABLE_TYPE_GROUPS = placeableFieldTypeGroups(FIELD_TYPE_GROUPS, USE_REAL_BACKEND);
 
-function FieldPalettePanel() {
-  const { mode, pendingFieldType, setPendingField } = useFieldEditor();
+/**
+ * What each role is placed for first — marked "Suggested" while placing a
+ * field for someone. A signer's signature, a reviewer's review stamp, an
+ * approver's approval stamp, and something an acknowledgment recipient ticks.
+ */
+const SUGGESTED_FOR_ROLE: Partial<Record<PrepParticipantRole, readonly FieldType[]>> = {
+  signer: ["signature-block", "signature"],
+  reviewer: ["review-block"],
+  approver: ["approval-block"],
+  "acknowledgment-recipient": ["checkbox", "acknowledgment"],
+};
+
+function FieldPalettePanel({ participants }: { participants: PrepParticipant[] }) {
+  const { mode, pendingFieldType, setPendingField, placingFor, stopPlacingFor } = useFieldEditor();
+  // Placing for someone (Check fields → "Place a signature"): the field the
+  // sender places next is theirs, so only what they can fill is offered.
+  const placingPerson = placingFor === null ? null : participants.find(p => p.id === placingFor) ?? null;
+  const suggested = placingPerson ? SUGGESTED_FOR_ROLE[placingPerson.role] ?? [] : [];
 
   return (
+    <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+    {placingPerson && (
+      <div
+        role="status"
+        style={{ ...GF, flexShrink: 0, padding: "12px 14px", background: "#EBF4FC", borderBottom: "1px solid #C8E1F5" }}
+      >
+        <div style={{ fontSize: 13, fontWeight: 700, color: NAVY, overflowWrap: "anywhere" }}>
+          Placing for {placingPerson.name} ({PREP_PARTICIPANT_ROLE_LABELS[placingPerson.role]})
+        </div>
+        <div style={{ fontSize: 12, color: "#33414F", marginTop: 3, lineHeight: 1.45 }}>
+          Pick a field, then click where it goes on the page.
+        </div>
+        <button
+          type="button"
+          onClick={stopPlacingFor}
+          style={{ ...GF, marginTop: 9, minHeight: 32, padding: "0 14px", fontSize: 12.5, fontWeight: 600, color: NAVY, background: WHITE, border: "1px solid #D1D9E0", borderRadius: 6, cursor: "pointer" }}
+        >
+          Done
+        </button>
+      </div>
+    )}
     <div style={{ display: "flex", flexDirection: "column", gap: 0, overflowY: "auto", flex: 1 }}>
       <div style={{ ...GF, fontSize: 12, fontWeight: 700, color: SILVER, padding: "10px 14px 6px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
         Field Types
@@ -1092,7 +1215,10 @@ function FieldPalettePanel() {
           {group.types.map(type => {
             const tier      = FIELD_PLAN_TIER[type];
             const isActive  = mode === "place-field" && pendingFieldType === type;
-            const limited   = tier === "enterprise" || tier === "planned";
+            // While placing for someone, a type they can't fill isn't offered.
+            const notTheirs = placingPerson !== null && !FIELD_ELIGIBLE_ROLES[type].includes(placingPerson.role);
+            const limited   = tier === "enterprise" || tier === "planned" || notTheirs;
+            const isSuggested = suggested.includes(type) && !notTheirs;
             // TRUTHFUL PERSISTENCE (P1.5 §3): a field type the backend
             // can't represent (multiline-text, radio-group, acknowledgment,
             // sender-text) is still placeable — it's real, useful work for
@@ -1135,6 +1261,7 @@ function FieldPalettePanel() {
                     {tier === "enterprise" && <span style={{ fontSize: 9, marginLeft: 5, color: SILVER, fontWeight: 700 }}>ENTERPRISE</span>}
                     {tier === "planned"    && <span style={{ fontSize: 9, marginLeft: 5, color: SILVER, fontWeight: 700 }}>COMING SOON</span>}
                     {notPersisted          && <span style={{ fontSize: 9, marginLeft: 5, color: "#B8720A", fontWeight: 700 }}>NOT SAVED</span>}
+                    {isSuggested           && <span style={{ fontSize: 9, marginLeft: 5, color: "#1E7F4F", fontWeight: 700 }}>SUGGESTED</span>}
                   </div>
                   <div style={{ fontSize: 10, color: SILVER, lineHeight: 1.4, marginTop: 1 }}>
                     {FIELD_TYPE_DESCRIPTIONS[type]}
@@ -1147,7 +1274,9 @@ function FieldPalettePanel() {
       ))}
       {mode === "place-field" && pendingFieldType && (
         <div style={{ ...GF, padding: "10px 14px 14px", fontSize: 12, color: ON_LIGHT.azure, background: "#EBF4FC", borderTop: "1px solid #C8E1F5" }}>
-          Click anywhere on the page to place a <strong>{FIELD_TYPE_LABELS[pendingFieldType]}</strong> field.
+          {placingPerson
+            ? <>Click where the <strong>{FIELD_TYPE_LABELS[pendingFieldType]}</strong> goes on the page. It will be {placingPerson.name}&rsquo;s.</>
+            : <>Click anywhere on the page to place a <strong>{FIELD_TYPE_LABELS[pendingFieldType]}</strong> field.</>}
           <button
             onClick={() => setPendingField(null)}
             style={{ ...GF, display: "block", marginTop: 8, fontSize: 12, color: SILVER, background: "none", border: "1px solid #D1D9E0", borderRadius: 6, padding: "4px 10px", cursor: "pointer" }}
@@ -1156,6 +1285,7 @@ function FieldPalettePanel() {
           </button>
         </div>
       )}
+    </div>
     </div>
   );
 }
@@ -1221,9 +1351,20 @@ function NudgePad({ field }: { field: FieldDefinition }) {
 }
 
 function FieldPropertiesPanel({ field, participants }: FieldPropertiesProps) {
-  const { updateField, deleteFields, duplicateField, reorderLayer, participantIdentities } = useFieldEditor();
+  const {
+    updateField, deleteFields, duplicateField, reorderLayer, participantIdentities,
+    fields, documents, rotateFields, placeOnPages, unlinkCopies, unlinkAllCopies,
+  } = useFieldEditor();
   const { isCompact } = useViewport();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pickingPages, setPickingPages] = useState(false);
+  const [pagesStatus, setPagesStatus] = useState<string | null>(null);
+
+  // 135: where this field's linked copies are.
+  const docPages = documents.find(d => d.id === field.documentId)?.pages ?? [];
+  const groupPageIds = copyGroupMembers(fields, field).map(m => m.pageId);
+  const copyCount = groupPageIds.length;
+  const linked = copyCount > 1;
 
   const eligible = participants.filter(p => FIELD_ELIGIBLE_ROLES[field.type].includes(p.role));
   const isSender = field.type === "sender-text";
@@ -1381,6 +1522,87 @@ function FieldPropertiesPanel({ field, participants }: FieldPropertiesProps) {
           </div>
         )}
 
+        {/* Orientation (135): only for fields nobody types into. */}
+        {mayRotateFieldType(field.type) && (
+          <OrientationControl
+            value={rotationOf(field)}
+            onChange={rotation => { rotateFields([field.id], rotation); }}
+            hint={linked ? "Shortcut: R. Its copies on other pages turn too." : "Shortcut: R."}
+          />
+        )}
+
+        {/* Pages (135): the same field, linked, on other pages. */}
+        {docPages.length > 1 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ ...GF, fontSize: 11, fontWeight: 700, color: SILVER, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>
+              Pages
+            </div>
+            <div data-testid="field-coverage" style={{ ...GF, fontSize: 12, color: NAVY, marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+              {linked && <Link2 size={12} strokeWidth={2.2} aria-hidden="true" color={AZURE} />}
+              {describeCoverage(copyCount, docPages.length)}
+            </div>
+            {pickingPages ? (
+              <PlaceOnPagesPicker
+                pages={docPages}
+                coverage={[{ ownPageId: field.pageId, coveredPageIds: new Set(groupPageIds) }]}
+                onCancel={() => { setPickingPages(false); }}
+                onApply={pageIds => {
+                  const result = placeOnPages([field.id], pageIds);
+                  if (result.error === undefined) {
+                    setPickingPages(false);
+                    setPagesStatus(pageIds.length <= 1
+                      ? "Copies removed. It is on this page only."
+                      : result.removed === 0
+                        ? `Placed on ${String(pageIds.length)} pages.`
+                        : `Now on ${String(pageIds.length)} pages.`);
+                  }
+                  return result;
+                }}
+              />
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <button
+                  type="button"
+                  onClick={() => { setPickingPages(true); setPagesStatus(null); }}
+                  style={{ ...GF, display: "flex", alignItems: "center", gap: 7, fontSize: 12, padding: "7px 10px", borderRadius: 6, border: "1px solid #D1D9E0", background: WHITE, cursor: "pointer", color: NAVY, textAlign: "left" }}
+                >
+                  <Files size={14} strokeWidth={2} aria-hidden="true" />
+                  {linked ? "Change pages…" : "Place on other pages…"}
+                </button>
+                {linked && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      unlinkCopies([field.id]);
+                      setPagesStatus("Unlinked. This one now moves on its own.");
+                    }}
+                    style={{ ...GF, display: "flex", alignItems: "center", gap: 7, fontSize: 12, padding: "7px 10px", borderRadius: 6, border: "1px solid #D1D9E0", background: WHITE, cursor: "pointer", color: NAVY, textAlign: "left" }}
+                  >
+                    <Unlink size={14} strokeWidth={2} aria-hidden="true" />
+                    Unlink this copy
+                  </button>
+                )}
+                {linked && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      unlinkAllCopies([field.id]);
+                      setPagesStatus(`Unlinked. The ${String(copyCount)} fields are now independent.`);
+                    }}
+                    style={{ ...GF, display: "flex", alignItems: "center", gap: 7, fontSize: 12, padding: "7px 10px", borderRadius: 6, border: "1px solid #D1D9E0", background: WHITE, cursor: "pointer", color: NAVY, textAlign: "left" }}
+                  >
+                    <Unlink size={14} strokeWidth={2} aria-hidden="true" />
+                    Unlink all fields
+                  </button>
+                )}
+              </div>
+            )}
+            <div aria-live="polite" style={{ ...GF, fontSize: 11, color: "#1E7F4F", marginTop: pagesStatus ? 6 : 0 }}>
+              {pagesStatus}
+            </div>
+          </div>
+        )}
+
         {/* Position & size */}
         <div style={{ marginBottom: 12 }}>
           <div style={{ ...GF, fontSize: 11, fontWeight: 700, color: SILVER, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
@@ -1447,14 +1669,174 @@ function FieldPropertiesPanel({ field, participants }: FieldPropertiesProps) {
             </button>
           ) : (
             <div style={{ padding: "8px", background: "#FFF5F5", borderRadius: 6, border: "1px solid #F5C6CB" }}>
-              <p style={{ ...GF, fontSize: 12, color: "#C0392B", margin: "0 0 8px" }}>Delete this field? This can be undone.</p>
-              <div style={{ display: "flex", gap: 6 }}>
+              <p style={{ ...GF, fontSize: 12, color: "#C0392B", margin: "0 0 8px", lineHeight: 1.45 }}>
+                {linked
+                  ? `This field is on ${String(copyCount)} pages. Delete it from this page only, or from all of them? This can be undone.`
+                  : "Delete this field? This can be undone."}
+              </p>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button
                   onClick={() => { deleteFields([field.id]); setConfirmDelete(false); }}
                   style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "none", background: "#C0392B", color: WHITE, cursor: "pointer" }}
-                >Delete</button>
+                >{linked ? "This page only" : "Delete"}</button>
+                {linked && (
+                  <button
+                    onClick={() => { deleteFields([field.id], { withCopies: true }); setConfirmDelete(false); }}
+                    style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "none", background: "#A93226", color: WHITE, cursor: "pointer" }}
+                  >{`All ${String(copyCount)} pages`}</button>
+                )}
                 <button
                   onClick={() => setConfirmDelete(false)}
+                  style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "1px solid #D1D9E0", background: WHITE, color: NAVY, cursor: "pointer" }}
+                >Cancel</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Several fields selected (135) ─────────────────────────────────────────────
+// Ctrl+A, then turn them all or put them all on other pages at once — the
+// usual way to give every page the same margin signature AND initials.
+function MultiSelectionPanel({ fieldIds }: { fieldIds: readonly FieldId[] }) {
+  const { fields, documents, rotateFields, placeOnPages, deleteFields, unlinkAllCopies } = useFieldEditor();
+  const [pickingPages, setPickingPages] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const selected = fields.filter(f => fieldIds.includes(f.id));
+  const turnable = selected.filter(f => mayRotateFieldType(f.type));
+  const rotations = new Set(turnable.map(f => rotationOf(f)));
+  const firstRotation = [...rotations][0];
+  const first = selected[0];
+  const sameDocument = first !== undefined && selected.every(f => f.documentId === first.documentId);
+  const docPages = sameDocument ? (documents.find(d => d.id === first.documentId)?.pages ?? []) : [];
+  const groupPages = (field: FieldDefinition) => copyGroupMembers(fields, field).map(m => m.pageId);
+  const anyLinked = selected.some(f => groupPages(f).length > 1);
+  // Every field "Unlink all fields" frees: the selected linked fields and all their copies.
+  const linkedCount = new Set(
+    selected.flatMap(f => {
+      const members = copyGroupMembers(fields, f);
+      return members.length > 1 ? members.map(m => m.id) : [];
+    }),
+  ).size;
+
+  const sectionLabel = { ...GF, fontSize: 11, fontWeight: 700, color: SILVER, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 } as const;
+  const actionButton = { ...GF, display: "flex", alignItems: "center", gap: 7, fontSize: 12, padding: "7px 10px", borderRadius: 6, border: "1px solid #D1D9E0", background: WHITE, cursor: "pointer", color: NAVY, textAlign: "left" } as const;
+
+  return (
+    <div data-testid="multi-selection-panel" style={{ display: "flex", flexDirection: "column", overflow: "hidden", flex: 1 }}>
+      <div style={{ padding: "10px 14px 8px", borderBottom: "1px solid #F0F2F5" }}>
+        <div style={{ ...GF, fontSize: 12, fontWeight: 700, color: NAVY }}>
+          {selected.length} fields selected
+        </div>
+        <div style={{ ...GF, fontSize: 10, color: SILVER, marginTop: 2 }}>
+          Changes here apply to every selected field.
+        </div>
+      </div>
+
+      <div style={{ flex: 1, overflowY: "auto", padding: "10px 14px" }}>
+        {turnable.length > 0 ? (
+          <OrientationControl
+            value={rotations.size === 1 && firstRotation !== undefined ? firstRotation : "mixed"}
+            onChange={rotation => { rotateFields(turnable.map(f => f.id), rotation); }}
+            hint={turnable.length < selected.length
+              ? `Turns the ${String(turnable.length)} that can turn. Fields people type into stay upright.`
+              : "Shortcut: R."}
+          />
+        ) : (
+          <p style={{ ...GF, fontSize: 11.5, lineHeight: 1.45, color: SILVER, margin: "0 0 12px" }}>
+            {TURN_REFUSED_MESSAGE}
+          </p>
+        )}
+
+        {docPages.length > 1 && (
+          <div style={{ marginBottom: 14 }}>
+            <div style={sectionLabel}>Pages</div>
+            {pickingPages ? (
+              <PlaceOnPagesPicker
+                pages={docPages}
+                coverage={selected.map(f => ({ ownPageId: f.pageId, coveredPageIds: new Set(groupPages(f)) }))}
+                onCancel={() => { setPickingPages(false); }}
+                onApply={pageIds => {
+                  const result = placeOnPages(selected.map(f => f.id), pageIds);
+                  if (result.error === undefined) {
+                    setPickingPages(false);
+                    setStatus(pageIds.length <= 1
+                      ? "Copies removed. They are on this page only."
+                      : `${String(selected.length)} fields, on ${String(pageIds.length)} pages each.`);
+                  }
+                  return result;
+                }}
+              />
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <button type="button" style={actionButton} onClick={() => { setPickingPages(true); setStatus(null); }}>
+                  <Files size={14} strokeWidth={2} aria-hidden="true" />
+                  {anyLinked ? "Change pages…" : "Place on other pages…"}
+                </button>
+                {anyLinked && (
+                  <button
+                    type="button"
+                    style={actionButton}
+                    onClick={() => {
+                      unlinkAllCopies(selected.map(f => f.id));
+                      setStatus(`Unlinked. The ${String(linkedCount)} fields are now independent.`);
+                    }}
+                  >
+                    <Unlink size={14} strokeWidth={2} aria-hidden="true" />
+                    Unlink all fields
+                  </button>
+                )}
+              </div>
+            )}
+            <div aria-live="polite" style={{ ...GF, fontSize: 11, color: "#1E7F4F", marginTop: status ? 6 : 0 }}>
+              {status}
+            </div>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, borderTop: "1px solid #F0F2F5", paddingTop: 12 }}>
+          {turnable.length > 0 && (
+            <button type="button" style={actionButton} onClick={() => { rotateFields(turnable.map(f => f.id)); }}>
+              <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+              Turn a quarter turn
+            </button>
+          )}
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => { setConfirmDelete(true); }}
+              style={{ ...GF, fontSize: 12, padding: "7px 10px", borderRadius: 6, border: "1px solid #F5C6CB", background: "#FFF5F5", cursor: "pointer", color: "#C0392B", textAlign: "left" }}
+            >
+              Delete {selected.length} fields
+            </button>
+          ) : (
+            <div style={{ padding: "8px", background: "#FFF5F5", borderRadius: 6, border: "1px solid #F5C6CB" }}>
+              <p style={{ ...GF, fontSize: 12, color: "#C0392B", margin: "0 0 8px", lineHeight: 1.45 }}>
+                {anyLinked
+                  ? "Some of these are also on other pages. Delete them from this page only, or with their copies? This can be undone."
+                  : `Delete ${String(selected.length)} fields? This can be undone.`}
+              </p>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => { deleteFields(selected.map(f => f.id)); setConfirmDelete(false); }}
+                  style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "none", background: "#C0392B", color: WHITE, cursor: "pointer" }}
+                >{anyLinked ? "This page only" : "Delete"}</button>
+                {anyLinked && (
+                  <button
+                    type="button"
+                    onClick={() => { deleteFields(selected.map(f => f.id), { withCopies: true }); setConfirmDelete(false); }}
+                    style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "none", background: "#A93226", color: WHITE, cursor: "pointer" }}
+                  >With their copies</button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setConfirmDelete(false); }}
                   style={{ ...GF, fontSize: 12, padding: "5px 10px", borderRadius: 5, border: "1px solid #D1D9E0", background: WHITE, color: NAVY, cursor: "pointer" }}
                 >Cancel</button>
               </div>
@@ -1621,17 +2003,13 @@ function FieldListView({ participants }: FieldListProps) {
   );
 }
 
-// ── Validation panel ──────────────────────────────────────────────────────────
+// ── Automatic placement ───────────────────────────────────────────────────────
 
-// "Fix it for me" below only appears for issue codes with an unambiguous,
-// safe fix (UNASSIGNED_FIELD, FIELD_OVERLAP) — sparing the visitor a manual
-// property-panel trip for the common case. Anything with more than one
-// reasonable fix (which participant? which field moves?) stays manual
-// rather than guessing.
+// The Check fields panel lives in components/prepare/FieldCheckPanel.
 /**
  * Places each listed participant's missing completion block — the one
- * implementation behind first-arrival auto-placement, "Place fields for
- * everyone" and the Validation panel's Auto-Fix. See auto-placement.ts.
+ * implementation behind first-arrival auto-placement and "Place fields for
+ * everyone". See auto-placement.ts.
  */
 export function useAutoPlacer() {
   const { documents, fields, addFields } = useFieldEditor();
@@ -1644,323 +2022,6 @@ export function useAutoPlacer() {
     const plan = planPlacement(requests, target, fields);
     return addFields(toFieldPartials(plan, target.id));
   }, [documents, fields, addFields, draft]);
-}
-
-// Exported for its own behaviour test (the fix-button handlers here are the
-// bulk of the Validation panel's logic).
-export function ValidationPanel({
-  onSaveNow,
-  saving,
-}: {
-  /** Runs the exact same save Continue uses — see saveFieldsToBackend in
-   *  FieldsPageInner. Lets "unsaved edits" be resolved right here instead
-   *  of requiring a full Continue click, which is easy to bypass (e.g. by
-   *  navigating away via the sidebar) and previously left Review showing a
-   *  "not ready" blocker that nothing on THIS page explained how to fix. */
-  onSaveNow: () => Promise<boolean>;
-  saving: boolean;
-}) {
-  const { validation, runValidation, setDocument, setPage, fields, selectFields, updateField, moveField, deleteFields, setParticipantFilter, addField, currentDocumentId, currentPageId } = useFieldEditor();
-  const { draft } = usePrepare();
-  const navigate = useNavigate();
-  const participants = draft?.participants ?? [];
-  const placeBlocks = useAutoPlacer();
-
-  // Keep the panel live. Every field mutation (COMMIT_FIELDS, undo/redo,
-  // paste, a server reload after Save) deliberately resets `validation` to
-  // null so a stale result is never shown — but while THIS panel is open,
-  // null just meant a blank "Run validation to see results." right after
-  // clicking a fix button, so it looked like the fix did nothing until the
-  // visitor pressed Validate again (reported live, and why the Review deep
-  // link landed on an empty panel). This panel only mounts while visible.
-  useEffect(() => {
-    if (validation === null && draft) runValidation(draft);
-  }, [validation, draft, runValidation]);
-
-  // Real-backend-only checks that this page's own "Validate" previously
-  // never ran — FieldPlacementValidation (above) only checks placement
-  // correctness (assignment, overlap, coverage), not backend persistability.
-  // computeSendReadiness (used by Review's banner) DOES check these, which
-  // is exactly why "Ready to continue" here could still be followed by
-  // "not ready to send" on Review with no visible reason on this page. These
-  // are now surfaced here too, so both pages agree.
-  const backendIssues = useMemo(
-    () => (USE_REAL_BACKEND ? computeBackendFieldIssues(fields) : []),
-    [fields],
-  );
-
-  const goToField = (fieldId?: FieldId, documentId?: string, pageId?: EditorPageId) => {
-    const field = fieldId ? fields.find(f => f.id === fieldId) : null;
-    const docId  = documentId ?? field?.documentId;
-    const pgId   = pageId     ?? field?.pageId;
-    if (docId) setDocument(docId);
-    if (pgId)  setPage(pgId);
-    if (fieldId) selectFields([fieldId]);
-  };
-
-  // The auto-fix decision logic lives in ../services/prepare/field-autofix
-  // (pure + unit-tested); these thin handlers just apply the result via the
-  // field editor and reveal the field.
-  const autoFixUnassigned = (fieldId: FieldId) => {
-    const field = fields.find(f => f.id === fieldId);
-    if (!field) return;
-    // Ambiguous (2+ eligible) → don't guess; just reveal the field so the
-    // visitor picks in Field Properties.
-    const assignee = preferredAssignee(field.type, participants);
-    if (assignee === null) { goToField(fieldId); return; }
-    updateField(fieldId, { participantId: assignee });
-    selectFields([fieldId]);
-  };
-
-  const autoFixOverlap = (fieldId: FieldId) => {
-    const field = fields.find(f => f.id === fieldId);
-    if (!field) return;
-    moveField(fieldId, nudgeOffOverlap(field.rect));
-    goToField(fieldId);
-  };
-
-  const autoFixOutOfBounds = (fieldId: FieldId) => {
-    const field = fields.find(f => f.id === fieldId);
-    if (!field) return;
-    moveField(fieldId, clampRectOntoPage(field.rect));
-    goToField(fieldId);
-  };
-
-  const autoFixNearEdge = (fieldId: FieldId) => {
-    const field = fields.find(f => f.id === fieldId);
-    if (!field) return;
-    moveField(fieldId, pushInsideSafeMargin(field.rect));
-    goToField(fieldId);
-  };
-
-  // Assigned to a removed participant or a role-incompatible one: reassign to
-  // a single eligible participant if there is one, else clear it.
-  const autoFixBadAssignment = (fieldId: FieldId) => {
-    const field = fields.find(f => f.id === fieldId);
-    if (!field) return;
-    updateField(fieldId, { participantId: resolveAssignmentFor(field.type, participants) });
-    selectFields([fieldId]);
-  };
-
-  // A required field on a Viewer/Copy Recipient — those roles never take
-  // action, so a required field on them can never actually be completed.
-  // Making it optional is the direct, literal fix the suggestion describes.
-  const autoFixBlockingOnNonBlocking = (fieldId: FieldId) => {
-    updateField(fieldId, { required: false });
-    selectFields([fieldId]);
-  };
-
-  /**
-   * A participant with no completion field.
-   *
-   * A signer without a signature, or a reviewer without a review stamp, gets
-   * their block from the SAME placer first-arrival auto-placement uses: a
-   * Signature over Name / Reviewed over Name in the bottom row of the last
-   * page, beside whatever blocks are already there and clear of every
-   * existing field. It used to be a plain Signature dropped dead-centre on
-   * whatever page was open, which then had to be dragged into the row by
-   * hand. The field is revealed and selected, so the sender sees it land.
-   */
-  const autoFixMissingBlock = (issue: FieldValidationIssue) => {
-    const participantId = issue.participantId;
-    if (!participantId) return;
-    const [created] = placeBlocks({ includeApprovers: false, onlyParticipantIds: [participantId] });
-    if (!created) return;
-    goToField(created.id, created.documentId, created.pageId);
-  };
-
-  /**
-   * An acknowledgment recipient with nothing to tick. No row convention
-   * applies to a checkbox, so it is placed centred on the current page,
-   * assigned and selected, for the sender to position.
-   */
-  const autoFixMissingParticipantField = (issue: FieldValidationIssue) => {
-    const participantId = issue.participantId;
-    if (!participantId || !currentDocumentId || !currentPageId) return;
-    const type: FieldType = "checkbox";
-    const created = addField({
-      type,
-      documentId:    currentDocumentId,
-      pageId:        currentPageId,
-      rect:          defaultFieldRect(type, 0.5, 0.5),
-      participantId,
-      label:         FIELD_TYPE_LABELS[type],
-      required:      true,
-      demonstrationOnly: true,
-    });
-    goToField(created.id, currentDocumentId, currentPageId);
-  };
-
-  // Every issue's action row — one place for both Errors and Warnings, so
-  // adding a fix for a new code never means updating two near-identical JSX
-  // blocks. Every issue that can be fixed offers a fix; the rest still get a
-  // real next step instead of nothing.
-  const renderIssueActions = (issue: FieldValidationIssue) => {
-    const fixButtonStyle = { ...GF, fontSize: 11, fontWeight: 700, color: "#2E7D32", background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline" } as const;
-    const linkButtonStyle = { ...GF, fontSize: 11, color: ON_LIGHT.azure, background: "none", border: "none", cursor: "pointer", padding: 0, textDecoration: "underline" } as const;
-    return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 5 }}>
-        {(issue.fieldId || issue.documentId) && (
-          <button onClick={() => goToField(issue.fieldId, issue.documentId, issue.pageId)} style={linkButtonStyle}>
-            Go to {issue.fieldId ? "field" : "document"}
-          </button>
-        )}
-        {issue.code === "NO_DOCUMENTS" && (
-          <button onClick={() => void navigate("/app/prepare/upload")} style={linkButtonStyle}>
-            {FIELD_ISSUE_GUIDE.NO_DOCUMENTS.fixLabel}
-          </button>
-        )}
-        {(issue.code === "SIGNER_MISSING_SIGNATURE" || issue.code === "REVIEWER_MISSING_REVIEW_BLOCK" || issue.code === "ACK_RECIPIENT_MISSING_ACK_FIELD") && issue.participantId && (
-          <>
-            <button
-              onClick={() => {
-                if (issue.code === "ACK_RECIPIENT_MISSING_ACK_FIELD") autoFixMissingParticipantField(issue);
-                else autoFixMissingBlock(issue);
-              }}
-              title={FIELD_ISSUE_GUIDE[issue.code].fixDoes ?? undefined}
-              style={fixButtonStyle}
-            >
-              {FIELD_ISSUE_GUIDE[issue.code].fixLabel}
-            </button>
-            {/* Only where it has something to reveal. For a participant with
-                no fields at all this was the ONLY action offered, and it
-                opened an empty list. */}
-            {fields.some(f => f.participantId === issue.participantId) && (
-              <button onClick={() => setParticipantFilter(issue.participantId!)} style={linkButtonStyle}>
-                Show their fields
-              </button>
-            )}
-          </>
-        )}
-        {issue.code === "UNASSIGNED_FIELD" && issue.fieldId && (
-          <button onClick={() => autoFixUnassigned(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {issue.code === "FIELD_OUT_OF_BOUNDS" && issue.fieldId && (
-          <button onClick={() => autoFixOutOfBounds(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {issue.code === "NEAR_PAGE_EDGE" && issue.fieldId && (
-          <button onClick={() => autoFixNearEdge(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {issue.code === "FIELD_OVERLAP" && issue.fieldId && (
-          <button onClick={() => autoFixOverlap(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {(issue.code === "UNKNOWN_PARTICIPANT" || issue.code === "INCOMPATIBLE_ROLE") && issue.fieldId && (
-          <button onClick={() => autoFixBadAssignment(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {issue.code === "BLOCKING_FIELD_ON_NON_BLOCKING_ROLE" && issue.fieldId && (
-          <button onClick={() => autoFixBlockingOnNonBlocking(issue.fieldId!)} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE[issue.code].fixLabel}</button>
-        )}
-        {issue.code === "UNSUPPORTED_BACKEND_TYPE" && issue.fieldId && (
-          <button onClick={() => deleteFields([issue.fieldId!])} style={fixButtonStyle}>{FIELD_ISSUE_GUIDE.UNSUPPORTED_BACKEND_TYPE.fixLabel}</button>
-        )}
-        {issue.code === "UNSAVED_EDITS" && (
-          <button onClick={() => void onSaveNow()} disabled={saving} style={{ ...fixButtonStyle, color: saving ? SILVER : "#2E7D32", cursor: saving ? "default" : "pointer" }}>
-            {saving ? "Saving…" : FIELD_ISSUE_GUIDE.UNSAVED_EDITS.fixLabel}
-          </button>
-        )}
-      </div>
-    );
-  };
-
-  if (!validation) {
-    return (
-      <div style={{ ...GF, padding: 16, color: SILVER, fontSize: 12 }}>
-        Run validation to see results.
-      </div>
-    );
-  }
-
-  // Merged for display only — FieldEditorContext's own `validation` object
-  // (placement correctness) is never mutated; backendIssues is layered on
-  // top so this panel's "ready" state matches what Review's send-readiness
-  // banner will actually say, instead of the two silently disagreeing.
-  const allErrors = [...validation.errors, ...backendIssues];
-  const combinedIsValid = validation.isValid && backendIssues.length === 0;
-
-  return (
-    <div style={{ flex: 1, overflowY: "auto", padding: 12 }}>
-      {/* Summary */}
-      <div style={{
-        padding: "10px 12px",
-        borderRadius: 8,
-        background: combinedIsValid ? "#F0FAF4" : "#FFF5F5",
-        border: `1px solid ${combinedIsValid ? "#A8D5B5" : "#F5C6CB"}`,
-        marginBottom: 12,
-      }}>
-        <div style={{ ...GF, fontSize: 13, fontWeight: 700, color: combinedIsValid ? "#2E7D32" : "#C0392B" }}>
-          {combinedIsValid ? "Ready to continue" : `${allErrors.length} error${allErrors.length !== 1 ? "s" : ""} to resolve`}
-        </div>
-        <div style={{ ...GF, fontSize: 11, color: SILVER, marginTop: 3 }}>
-          {validation.totalFieldCount} field{validation.totalFieldCount !== 1 ? "s" : ""} · {validation.warnings.length} warning{validation.warnings.length !== 1 ? "s" : ""}
-        </div>
-        {USE_REAL_BACKEND && (
-          <div style={{ ...GF, fontSize: 10.5, color: SILVER, marginTop: 6, lineHeight: 1.5 }}>
-            Includes server-save checks, so this matches what Review will say.
-          </div>
-        )}
-      </div>
-
-      {/* Errors */}
-      {allErrors.length > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ ...GF, fontSize: 11, fontWeight: 700, color: "#C0392B", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-            Errors ({allErrors.length})
-          </div>
-          {allErrors.map(issue => (
-            <div key={issue.id} style={{ ...GF, padding: "8px 10px", borderRadius: 6, background: "#FFF5F5", border: "1px solid #F5C6CB", marginBottom: 5, fontSize: 12, color: "#C0392B" }}>
-              <div style={{ fontWeight: 600 }}>✕ {issue.message}</div>
-              {issue.suggestion && <div style={{ fontSize: 11, color: "#9B2335", marginTop: 3 }}>{issue.suggestion}</div>}
-              {renderIssueActions(issue)}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Warnings */}
-      {validation.warnings.length > 0 && (
-        <div style={{ marginBottom: 12 }}>
-          <div style={{ ...GF, fontSize: 11, fontWeight: 700, color: ON_LIGHT.gold, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-            Warnings ({validation.warnings.length})
-          </div>
-          {validation.warnings.map(issue => (
-            <div key={issue.id} style={{ ...GF, padding: "8px 10px", borderRadius: 6, background: "#FEF9EC", border: "1px solid #F0D07A", marginBottom: 5, fontSize: 12, color: ON_LIGHT.gold }}>
-              <div style={{ fontWeight: 600 }}>⚠ {issue.message}</div>
-              {issue.suggestion && <div style={{ fontSize: 11, color: "#856404", marginTop: 3 }}>{issue.suggestion}</div>}
-              {renderIssueActions(issue)}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Participant coverage */}
-      {validation.participantCoverage.length > 0 && (
-        <div>
-          <div style={{ ...GF, fontSize: 11, fontWeight: 700, color: SILVER, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-            Participant Coverage
-          </div>
-          {validation.participantCoverage.map(cov => (
-            <div key={cov.participantId} style={{
-              ...GF, fontSize: 11,
-              padding: "7px 10px",
-              borderRadius: 6,
-              background: cov.isSatisfied ? "#F0FAF4" : "#FFF5F5",
-              border: `1px solid ${cov.isSatisfied ? "#A8D5B5" : "#F5C6CB"}`,
-              marginBottom: 5,
-              color: cov.isSatisfied ? "#2E7D32" : "#C0392B",
-            }}>
-              <div style={{ fontWeight: 600 }}>
-                {cov.isSatisfied ? "✓" : "✕"} {cov.name} ({cov.role})
-              </div>
-              <div style={{ color: SILVER, marginTop: 2 }}>
-                {cov.fieldCount} field{cov.fieldCount !== 1 ? "s" : ""} · {cov.requiredFieldCount} required
-                {cov.hasSignature ? " · Has signature" : ""}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 // ── Keyboard placement dialog ─────────────────────────────────────────────────
@@ -1984,23 +2045,36 @@ const PLACEMENT_REGIONS = [
 function KeyboardPlaceDialog({ participants, onClose }: KeyboardPlaceDialogProps) {
   const { currentDocumentId, currentPageId, addField, selectFields } = useFieldEditor();
   const [fieldType,     setFieldType]     = useState<FieldType>("signature");
-  const [participantId, setParticipantId] = useState<string>("");
+  // The one person who can fill it is chosen already — with a single
+  // participant, always them. With several the sender chooses: a field nobody
+  // fills in can't be sent, so "leave unassigned" is no longer offered.
+  const [participantId, setParticipantId] = useState<string>(() => preferredAssignee("signature", participants) ?? "");
   const [region,        setRegion]        = useState("ml");
 
   const keyboardRef = useRef<HTMLDivElement>(null);
   useModalFocus(keyboardRef, onClose);
   const isSender  = fieldType === "sender-text";
   const eligible  = participants.filter(p => FIELD_ELIGIBLE_ROLES[fieldType].includes(p.role));
+  const chosen    = eligible.some(p => p.id === participantId) ? participantId : "";
+  const canPlace  = currentDocumentId !== null && currentPageId !== null && (isSender || chosen !== "");
   const selRegion = PLACEMENT_REGIONS.find(r => r.id === region)!;
 
+  const changeType = (next: FieldType) => {
+    setFieldType(next);
+    // Keep the person if they can fill the new type too; otherwise the one
+    // person who can, if there is exactly one.
+    const stillTheirs = participants.some(p => p.id === participantId && FIELD_ELIGIBLE_ROLES[next].includes(p.role));
+    if (!stillTheirs) setParticipantId(preferredAssignee(next, participants) ?? "");
+  };
+
   const handlePlace = () => {
-    if (!currentDocumentId || !currentPageId) return;
+    if (!canPlace || !currentDocumentId || !currentPageId) return;
     const field = addField({
       type:          fieldType,
       documentId:    currentDocumentId,
       pageId:        currentPageId,
       rect:          defaultFieldRect(fieldType, selRegion.x, selRegion.y),
-      participantId: isSender ? null : (participantId || null),
+      participantId: isSender ? null : chosen,
       label:         FIELD_TYPE_LABELS[fieldType],
       required:      defaultRequiredFor(fieldType),
       demonstrationOnly: true,
@@ -2049,7 +2123,7 @@ function KeyboardPlaceDialog({ participants, onClose }: KeyboardPlaceDialogProps
             <select
               id="kp-type"
               value={fieldType}
-              onChange={e => { setFieldType(e.target.value as FieldType); setParticipantId(""); }}
+              onChange={e => { changeType(e.target.value as FieldType); }}
               style={{ ...GF, width: "100%", padding: "7px 10px", fontSize: 13, border: "1px solid #D1D9E0", borderRadius: 7, color: NAVY }}
             >
               {PLACEABLE_TYPE_GROUPS.flatMap(g => g.types).map(t => (
@@ -2068,16 +2142,17 @@ function KeyboardPlaceDialog({ participants, onClose }: KeyboardPlaceDialogProps
               </label>
               <select
                 id="kp-pax"
-                value={participantId}
+                value={chosen}
                 onChange={e => setParticipantId(e.target.value)}
+                disabled={eligible.length === 0}
                 style={{ ...GF, width: "100%", padding: "7px 10px", fontSize: 13, border: "1px solid #D1D9E0", borderRadius: 7, color: NAVY }}
               >
-                <option value="">— Leave unassigned —</option>
-                {eligible.map(p => <option key={p.id} value={p.id}>{p.name} ({p.role})</option>)}
+                {chosen === "" && <option value="" disabled>Choose who fills it in…</option>}
+                {eligible.map(p => <option key={p.id} value={p.id}>{p.name} ({PREP_PARTICIPANT_ROLE_LABELS[p.role]})</option>)}
               </select>
               {eligible.length === 0 && (
                 <p style={{ ...GF, fontSize: 12, color: "#C0392B", marginTop: 4 }}>
-                  No participants are eligible for this field type. Add eligible participants first.
+                  Nobody on this document can fill this field type. Choose another type, or add someone who can.
                 </p>
               )}
             </div>
@@ -2125,8 +2200,8 @@ function KeyboardPlaceDialog({ participants, onClose }: KeyboardPlaceDialogProps
         <div style={{ padding: "12px 20px 16px", borderTop: "1px solid #E3E8EF", display: "flex", gap: 8 }}>
           <button
             onClick={handlePlace}
-            disabled={!currentDocumentId || !currentPageId}
-            style={{ ...GF, flex: 1, padding: "9px 16px", borderRadius: 7, border: "none", background: AZURE, color: WHITE, fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+            disabled={!canPlace}
+            style={{ ...GF, flex: 1, padding: "9px 16px", borderRadius: 7, border: "none", background: canPlace ? AZURE : "#9FB3C8", color: WHITE, fontSize: 14, fontWeight: 700, cursor: canPlace ? "pointer" : "not-allowed" }}
           >
             Place Field
           </button>
@@ -2260,9 +2335,11 @@ interface ToolbarProps {
   hasSelection:  boolean;
   /** Opens the "Place fields for everyone" confirmation. */
   onPlaceForEveryone: () => void;
+  /** The live Check fields result, for the button's count. */
+  check:         FieldCheck;
 }
 
-function EditorToolbar({ draftTitle, participants: _participants, draft, showKbDialog: _showKbDialog, setShowKbDialog, onContinue, returnTo, returnLabel, onOpenDocuments, onFitWidth, onOpenPanel, hasSelection, onPlaceForEveryone }: ToolbarProps) {
+function EditorToolbar({ draftTitle, participants: _participants, draft, showKbDialog: _showKbDialog, setShowKbDialog, onContinue, returnTo, returnLabel, onOpenDocuments, onFitWidth, onOpenPanel, hasSelection, onPlaceForEveryone, check }: ToolbarProps) {
   const { isCompact, isMobileS } = useViewport();
   const {
     undo, redo, canUndo, canRedo,
@@ -2270,7 +2347,7 @@ function EditorToolbar({ draftTitle, participants: _participants, draft, showKbD
     showFieldList, toggleFieldList,
     showValidation, toggleValidation,
     saveState,
-    validation, runValidation,
+    runValidation,
     pendingFieldType,
     copySelected, paste, clipboard,
     fields,
@@ -2278,10 +2355,13 @@ function EditorToolbar({ draftTitle, participants: _participants, draft, showKbD
 
   const navigate = useNavigate();
 
-  const handleValidate = () => {
-    runValidation(draft);
-    if (!showValidation) toggleValidation();
+  // Opens and closes the Check fields panel. The count on it is live, so it
+  // is right before the panel is ever opened.
+  const handleCheckFields = () => {
+    if (!showValidation) runValidation(draft);
+    toggleValidation();
   };
+  const toFix = check.mustFixCount;
 
   // The validation gate now lives on the PAGE, because the floating Continue
   // on a phone needs the identical check. Two copies of "may this document
@@ -2515,18 +2595,33 @@ function EditorToolbar({ draftTitle, participants: _participants, draft, showKbD
       {separator("s6")}
 
       <button
-        onClick={handleValidate}
+        onClick={handleCheckFields}
         aria-pressed={showValidation}
-        aria-label="Validate field placement"
+        aria-label={toFix > 0 ? `Check fields: ${toFix} to fix` : "Check fields: ready"}
+        title={toFix > 0 ? `${toFix} to fix before sending` : "Fields are ready"}
         style={{
           ...btnBase,
           flexShrink: 0,
           background: showValidation ? "#EBF4FC" : WHITE,
-          color: validation?.isValid === false ? "#C0392B" : validation?.isValid ? "#2E7D32" : NAVY,
-          borderColor: validation?.isValid === false ? "#F5C6CB" : validation?.isValid ? "#A8D5B5" : "#D1D9E0",
+          borderColor: showValidation ? AZURE : "#D1D9E0",
         }}
       >
-        {isCompact ? "✓" : "✓ Validate"}{validation && ` (${validation.errors.length})`}
+        <ListChecks size={15} aria-hidden="true" />
+        {!isCompact && "Check fields"}
+        {toFix > 0 ? (
+          <span
+            aria-hidden="true"
+            style={{
+              minWidth: 18, height: 18, padding: "0 5px", boxSizing: "border-box", borderRadius: 9,
+              background: "#C0392B", color: WHITE, fontSize: 11, fontWeight: 700, lineHeight: 1,
+              display: "inline-flex", alignItems: "center", justifyContent: "center",
+            }}
+          >
+            {toFix}
+          </span>
+        ) : (
+          <Check size={15} color="#1E7F4F" strokeWidth={2.5} aria-hidden="true" />
+        )}
       </button>
 
       {/* Desktop only. On a phone this is a floating control at the bottom
@@ -2604,11 +2699,18 @@ function FieldsPageInner() {
     // useFieldEditorShortcuts for what was and was not wired up before.
     selectedFieldIds, currentPageFields, clipboard, mode,
     copySelected, paste, undo, redo, duplicateField, deleteFields,
-    clearSelection, setPendingField,
+    clearSelection, setPendingField, rotateFields,
     // `setZoom` only: the page SETS zoom (fit, auto-fit) but never reads it.
     // The toolbar and the canvas read it where they need it.
     setZoom,
+    pendingFieldType, placingFor, stopPlacingFor,
   } = useFieldEditor();
+
+  // Check fields: one live result for the toolbar count, the panel and the
+  // Continue gate, so all three always agree. Above every early return.
+  const check = useFieldCheck();
+  const checkDisplay = useCheckDisplay(check, showValidation);
+  const revealCheckItem = useRevealCheckItem();
 
   const fitToWidth = useCallback(() => {
     const width = canvasScrollRef.current?.clientWidth;
@@ -2667,13 +2769,11 @@ function FieldsPageInner() {
 
   // Review's banner (and the Help FAB) send the visitor here with
   // ?showValidation=1 whenever the blocker is something this page's
-  // Validation panel explains — see buildActionUrl(). Selecting a field
+  // Check fields panel explains — see buildActionUrl(). Selecting a field
   // alone (above) opens Field Properties instead, which has no idea why
-  // that field was flagged; this forces the panel that actually has the
-  // "Fix it for me" / "Remove this field" / "Save now" button front and
-  // center, instead of requiring the visitor to already know to click
-  // Validate themselves. Runs once fields have loaded, so the panel isn't
-  // forced open onto an empty/stale validation result.
+  // that field was flagged; this opens the panel that has the fix (or
+  // "Save now") front and center, instead of requiring the visitor to
+  // already know to click Check fields. Runs once fields have loaded.
   const openedValidationRef = useRef(false);
   useEffect(() => {
     if (openedValidationRef.current || loadState !== "ready" || !draft) return;
@@ -2834,6 +2934,16 @@ function FieldsPageInner() {
           // final template field survived.
           const inLayerOrder = [...draft.templateFields].sort((a, b) => a.layer - b.layer);
           const seeded: Omit<FieldDefinition, "id" | "layer">[] = [];
+          // 135. The template's copy groups get fresh ids in this draft, so
+          // a draft's links are its own and never the template's.
+          const draftGroupFor = new Map<string, string>();
+          const draftGroup = (templateGroup: string): string => {
+            const known = draftGroupFor.get(templateGroup);
+            if (known !== undefined) return known;
+            const fresh = newCopyGroupId();
+            draftGroupFor.set(templateGroup, fresh);
+            return fresh;
+          };
           for (const f of inLayerOrder) {
             const pageId = pageIdForNumber(f.pageNumber);
             if (!pageId) continue;
@@ -2848,6 +2958,9 @@ function FieldsPageInner() {
               // already-filled and is excluded from every recipient's
               // obligations, which is exactly what `static_value` means.
               ...(f.staticValue === null ? {} : { staticValue: f.staticValue }),
+              // 135. Turned and linked as the template has it.
+              ...(f.rotation === 90 || f.rotation === 270 ? { rotation: f.rotation } : {}),
+              ...(f.copyGroup ? { copyGroup: draftGroup(f.copyGroup) } : {}),
               label: f.label,
               required: f.required,
               demonstrationOnly: false,
@@ -3041,7 +3154,7 @@ function FieldsPageInner() {
       // Adopt the backend's ids. A save used to leave the editor holding the
       // same locally-generated ids it had before, so "is this saved?" (the
       // `bf_` prefix check in send-readiness.ts and this page's own
-      // Validation panel) stayed false after a confirmed PUT 200 — "Save
+      // Check fields panel) stayed false after a confirmed PUT 200 — "Save
       // now" visibly did nothing (reported live). Fields of a type the
       // backend can't store are kept as-is: they were never sent, so they
       // are still local, and still (correctly) flagged as such.
@@ -3076,12 +3189,26 @@ function FieldsPageInner() {
     selectAll: useCallback(() => {
       selectFields(currentPageFields.map(f => f.id));
     }, [currentPageFields, selectFields]),
+    turn: useCallback(() => {
+      const turnable = currentPageFields.filter(f => selectedFieldIds.includes(f.id) && mayRotateFieldType(f.type));
+      const first = turnable[0];
+      if (first === undefined) {
+        setShortcutMessage(TURN_REFUSED_MESSAGE);
+        return;
+      }
+      rotateFields(turnable.map(f => f.id));
+      setShortcutMessage(turnable.length === 1
+        ? `Turned: ${ROTATION_LABELS[nextRotation(rotationOf(first))].toLowerCase()}.`
+        : `Turned ${String(turnable.length)} fields.`);
+    }, [currentPageFields, selectedFieldIds, rotateFields]),
     escape: useCallback(() => {
-      // A pending placement is the more urgent thing to escape from: the
-      // canvas is armed and the next click would drop a field.
-      if (mode === "place-field") setPendingField(null);
+      // Placing a field for someone ends altogether (back to Check fields).
+      // Otherwise a pending placement is the more urgent thing to escape
+      // from: the canvas is armed and the next click would drop a field.
+      if (placingFor !== null) stopPlacingFor();
+      else if (mode === "place-field") setPendingField(null);
       else clearSelection();
-    }, [mode, setPendingField, clearSelection]),
+    }, [placingFor, stopPlacingFor, mode, setPendingField, clearSelection]),
     hasSelection: selectedFieldIds.length > 0,
     hasClipboard: clipboard.length > 0,
     announce: setShortcutMessage,
@@ -3132,18 +3259,28 @@ function FieldsPageInner() {
   // The right-hand content, declared once and rendered either as the desktop
   // column or inside the phone's bottom sheet. Two copies of this would be
   // two things to keep in step.
-  const sidePanel = showValidation ? (
+  //
+  // Placing a field for someone comes first: Check fields' "Place a
+  // signature" opens the palette for that person, and the panel returns once
+  // the field is placed (or on Done / Esc).
+  const sidePanel = placingFor !== null ? (
+    <FieldPalettePanel participants={participants} />
+  ) : showValidation ? (
     <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px 8px", borderBottom: "1px solid #F0F2F5" }}>
-        <span style={{ ...GF, fontSize: 12, fontWeight: 700, color: NAVY }}>Validation</span>
-        <button onClick={toggleValidation} aria-label="Close validation panel" style={{ ...GF, background: "none", border: "none", cursor: "pointer", color: SILVER, fontSize: 16, lineHeight: 1 }}>×</button>
+        <span style={{ ...GF, fontSize: 12, fontWeight: 700, color: NAVY }}>Check fields</span>
+        <button onClick={toggleValidation} aria-label="Close check fields panel" style={{ ...GF, background: "none", border: "none", cursor: "pointer", color: SILVER, fontSize: 16, lineHeight: 1, minWidth: 28, minHeight: 28 }}>×</button>
       </div>
-      <ValidationPanel onSaveNow={saveFieldsToBackend} saving={savingFields} />
+      <FieldCheckPanel check={check} display={checkDisplay} onSaveNow={saveFieldsToBackend} saving={savingFields} />
     </>
   ) : selectedField ? (
-    <FieldPropertiesPanel field={selectedField} participants={participants} />
+    // Keyed, so a half-finished delete confirmation or page choice belongs to
+    // the field it was started on and is gone when another is selected.
+    <FieldPropertiesPanel key={selectedField.id} field={selectedField} participants={participants} />
+  ) : selectedFieldIds.length > 1 ? (
+    <MultiSelectionPanel key={selectedFieldIds.join(",")} fieldIds={selectedFieldIds} />
   ) : (
-    <FieldPalettePanel />
+    <FieldPalettePanel participants={participants} />
   );
 
   // The sheet is not a thing you open; it is what having a selection or an
@@ -3157,24 +3294,33 @@ function FieldsPageInner() {
   // something to dismiss rather than something to use.
   //
   // Opening it is now an explicit act: the Properties button over the canvas,
-  // or the overflow menu. Validation still summons it on its own, because
+  // or the overflow menu. Check fields still summons it on its own, because
   // that IS a result you asked to see.
-  const sheetOpen = isCompact && (showValidation || panelOpen);
+  //
+  // Placing a field for someone shows the palette for them; once a type is
+  // chosen the sheet steps aside so the page can be tapped, and comes back
+  // with Check fields after the field is placed.
+  const placingArmed = placingFor !== null && pendingFieldType !== null;
+  const sheetOpen = isCompact && !placingArmed && (showValidation || panelOpen || placingFor !== null);
 
 
-  const sheetTitle = showValidation
-    ? "Validation"
-    : selectedField !== null ? "Field properties" : "Field types";
+  const sheetTitle = placingFor !== null
+    ? "Add a field"
+    : showValidation
+      ? "Check fields"
+      : selectedField !== null ? "Field properties" : "Field types";
   // The one definition of "may this document proceed".
   //
-  // Validation first: continuing past an invalid layout is the failure this
-  // guards, and it opens the validation panel so the reason is visible rather
-  // than the button appearing to do nothing.
+  // Only what must be fixed stops it — never an optional suggestion, and
+  // never unsaved changes, which Continue saves. Stopped, it opens Check
+  // fields at the first problem, so the button never appears to do nothing.
   const guardedContinue = () => {
     if (savingFields) return; // already saving — ignore a double press
     const result = runValidation(draft);
-    if (!result.isValid) {
+    if (!result.isValid || check.mustFixCount > 0) {
+      if (placingFor !== null) stopPlacingFor();
       if (!showValidation) toggleValidation();
+      if (check.firstProblem !== null) revealCheckItem(check.firstProblem);
       return;
     }
     void (async () => {
@@ -3194,6 +3340,7 @@ function FieldsPageInner() {
     // Dismiss means dismiss: clear every reason the sheet is showing, or it
     // reappears on the next render from whichever one was left standing.
     setPanelOpen(false);
+    if (placingFor !== null) stopPlacingFor();
     if (showValidation) toggleValidation();
     else clearSelection();
   };
@@ -3290,6 +3437,7 @@ function FieldsPageInner() {
         onOpenPanel={() => { setPanelOpen(true); }}
         hasSelection={selectedField !== null}
         onPlaceForEveryone={() => { setShowPlaceDialog(true); }}
+        check={check}
       />
 
       {/* Body.
@@ -3362,6 +3510,40 @@ function FieldsPageInner() {
                 Continue &rarr;
               </button>
             </>
+          )}
+
+          {/* Phone, placing a field for someone with a type chosen: the sheet
+              has stepped aside so the page can be tapped, so this says what
+              the tap will do and is the way out. */}
+          {isCompact && placingArmed && pendingFieldType !== null && (
+            <div
+              role="status"
+              style={{
+                ...GF,
+                position: "absolute", top: placementNotice !== null ? 64 : 10, left: "50%", transform: "translateX(-50%)",
+                zIndex: Z.editorControls,
+                width: "max-content", maxWidth: "calc(100% - 24px)", boxSizing: "border-box",
+                display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 10px",
+                padding: "8px 8px 8px 14px", borderRadius: 10,
+                background: NAVY, color: WHITE, fontSize: 12.5, lineHeight: 1.4,
+                boxShadow: "0 6px 20px rgba(7,17,31,0.28)",
+              }}
+            >
+              <span style={{ minWidth: 0 }}>
+                Tap where the {FIELD_TYPE_LABELS[pendingFieldType]} goes
+                {(() => {
+                  const person = participants.find(p => p.id === placingFor);
+                  return person ? ` for ${person.name}` : "";
+                })()}
+              </span>
+              <button
+                type="button"
+                onClick={stopPlacingFor}
+                style={{ ...GF, minHeight: 36, padding: "0 12px", borderRadius: 7, border: "1px solid rgba(255,255,255,0.35)", background: "transparent", color: WHITE, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}
+              >
+                Cancel
+              </button>
+            </div>
           )}
 
           {/* Non-blocking: says what auto-placement did and offers to take

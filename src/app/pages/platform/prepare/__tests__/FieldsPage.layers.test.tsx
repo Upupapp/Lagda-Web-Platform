@@ -105,9 +105,11 @@ describe("the question-mark badges", () => {
     // No note opens for green fields.
     expect(document.querySelector("[data-field-bubble]")).toBeNull();
 
-    // An unassigned Signature via the keyboard dialog — it is selected and red.
+    // A Signature via the keyboard dialog goes to the one signer; taken off
+    // them in Field Properties, it is unassigned, selected and red.
     await user.click(screen.getByRole("button", { name: /add field using keyboard placement/i }));
     await user.click(screen.getByRole("button", { name: /^place field$/i }));
+    await user.selectOptions(screen.getByRole("combobox", { name: /assign participant/i }), "");
     const red = [...document.querySelectorAll<HTMLElement>("[data-field-badge]")].find(b => b.dataset.status !== "ok")!;
     expect(red.dataset.status).toBe("unassigned");
     const redId = red.dataset.fieldBadge!;

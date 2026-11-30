@@ -59,16 +59,15 @@ function renderPage() {
 describe("FieldsPage (full editor render)", () => {
   it("renders the editor shell without crashing", () => {
     renderPage();
-    // The toolbar's Validate control is always present.
-    expect(screen.getByRole("button", { name: /validate/i })).toBeInTheDocument();
+    // The toolbar's Check fields control is always present.
+    expect(screen.getByRole("button", { name: /^check fields/i })).toBeInTheDocument();
   });
 
-  it("opens the validation panel from the toolbar", async () => {
+  it("opens the Check fields panel from the toolbar", async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.click(screen.getByRole("button", { name: /validate/i }));
-    // The panel heading appears once validation is shown.
-    expect(await screen.findByText("Validation")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^check fields/i }));
+    expect(await screen.findByRole("button", { name: /close check fields panel/i })).toBeInTheDocument();
   });
 
   it("shows the field-type palette", () => {
