@@ -24,7 +24,7 @@ import {
 } from "../../../models/templates";
 import type { DocumentTemplate } from "../../../models/templates";
 import { PREP_PARTICIPANT_ROLE_LABELS } from "../../../models/prepare";
-import { PARTICIPANT_ACCENT_COLORS } from "../../../models/field-editor";
+import { PARTICIPANT_ACCENT_COLORS, rotationOf } from "../../../models/field-editor";
 import { usePageMeta } from "../../../hooks/usePageMeta";
 import { useDetailTitle } from "../../../hooks/useDetailTitle";
 import { useMediaQuery } from "../../../hooks/useViewport";
@@ -72,10 +72,15 @@ function PreviewFieldOverlay({ template, docId, pageId, placeholderColors, scale
     <>
       {fields.map(f => {
         const color = f.placeholderId ? (placeholderColors[f.placeholderId] ?? AZURE) : "#94A3B8";
+        // 135. A turned field's label runs along the box the way the field
+        // reads: vertical-rl reads top to bottom (270); turned over, bottom
+        // to top (90).
+        const rotation = rotationOf(f);
         return (
           <div
             key={f.id}
             title={`${f.label} (${f.type})`}
+            data-rotation={rotation !== 0 ? rotation : undefined}
             style={{
               position:    "absolute",
               left:        `${f.rect.x * 100}%`,
@@ -89,10 +94,18 @@ function PreviewFieldOverlay({ template, docId, pageId, placeholderColors, scale
               pointerEvents:"none",
               display:     "flex",
               alignItems:  "center",
+              justifyContent: rotation !== 0 ? "center" : undefined,
               overflow:    "hidden",
             }}
           >
-            <span style={{ ...GF, fontSize: Math.max(6, 9 * scale), fontWeight: 700, color, paddingLeft: 3, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+            <span style={{
+              ...GF, fontSize: Math.max(6, 9 * scale), fontWeight: 700, color,
+              padding: rotation !== 0 ? "3px 0" : "0 0 0 3px",
+              overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis",
+              writingMode: rotation !== 0 ? "vertical-rl" : undefined,
+              transform: rotation === 90 ? "rotate(180deg)" : undefined,
+              maxHeight: rotation !== 0 ? "100%" : undefined,
+            }}>
               {f.label}
             </span>
           </div>

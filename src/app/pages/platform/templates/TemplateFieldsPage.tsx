@@ -21,12 +21,22 @@ import {
 import type {
   DocumentTemplate, TemplateField, TemplateRolePlaceholder, TemplateVariable,
 } from "../../../models/templates";
-import type { FieldType, ResizeHandle, NormalizedRect } from "../../../models/field-editor";
+import type { FieldRotation, FieldType, ResizeHandle, NormalizedRect } from "../../../models/field-editor";
 import {
   FIELD_TYPE_LABELS, FIELD_TYPE_ICONS, FIELD_TYPE_GROUPS, isNameBlockType,
   FIELD_SIZE_CONSTRAINTS, RESIZE_HANDLES, defaultFieldRect,
   PARTICIPANT_ACCENT_COLORS, clampRect as clampFieldRect, clampMoveRect,
+  A4_ASPECT_RATIO, mayRotateFieldType, quarterTurnRect, rotationOf,
 } from "../../../models/field-editor";
+import {
+  applyPageCoverage, copyGroupMembers, describeCoverage, dissolveLoneGroups, propagateToCopies, unlinkAllCopies,
+  MAX_FIELDS_PER_DOCUMENT,
+} from "../../../services/prepare/field-copies";
+import {
+  OrientationControl, PlaceOnPagesPicker,
+  type PickerPage, type PlaceOnPagesOutcome,
+} from "../../../components/prepare/FieldPlacementControls";
+import { Files, Link2, Unlink } from "lucide-react";
 import {
   useRealDocument, DocumentPageSurface,
 } from "../../../components/pdf/DocumentPageSurface";
@@ -63,8 +73,12 @@ type EditorAction =
   | { type: "LOAD"; fields: LocalField[] }
   | { type: "ADD_FIELD"; field: LocalField }
   | { type: "SELECT"; id: string | null }
+  /** Also carried onto the field's linked copies on other pages (135). */
   | { type: "UPDATE"; id: string; patch: Partial<LocalField> }
-  | { type: "DELETE"; id: string }
+  /** `withCopies` also deletes the field's linked copies on other pages. */
+  | { type: "DELETE"; id: string; withCopies?: boolean }
+  /** A whole new field list, computed outside — placing copies, unlinking. */
+  | { type: "REPLACE_FIELDS"; fields: LocalField[] }
   | { type: "START_DRAG"; sx: number; sy: number; docId: string; pageId: string }
   | { type: "UPDATE_DRAG"; x: number; y: number }
   | { type: "COMMIT_DRAG"; fieldType: FieldType; placeholderId: string | null; docId: string; pageId: string }
@@ -88,15 +102,40 @@ function clampRect(r: NormalizedRect, type: FieldType): NormalizedRect {
 
 const INITIAL_STATE: EditorState = { fields: [], selected: null, dragging: null, resizing: null, changed: false };
 
+/**
+ * What a template field's linked copies share (135): where it sits, which
+ * way it reads, who fills it and what it says. Never the page, the id or the
+ * z-order — those are each copy's own.
+ */
+const TEMPLATE_SHARED_COPY_KEYS: readonly (keyof LocalField)[] = [
+  "rect", "rotation", "placeholderId", "variableRef", "isSenderText", "label", "required",
+];
+
 function editorReducer(s: EditorState, a: EditorAction): EditorState {
   switch (a.type) {
     case "LOAD":   return { ...INITIAL_STATE, fields: a.fields };
     case "ADD_FIELD": return { ...s, fields: [...s.fields, a.field], selected: a.field._localId, changed: true };
     case "SELECT": return { ...s, selected: a.id };
-    case "UPDATE":
-      return { ...s, changed: true, fields: s.fields.map(f => f._localId === a.id ? { ...f, ...a.patch } : f) };
-    case "DELETE":
-      return { ...s, changed: true, selected: null, fields: s.fields.filter(f => f._localId !== a.id) };
+    case "UPDATE": {
+      const current = s.fields.find(f => f._localId === a.id);
+      if (current === undefined) return s;
+      const updated: LocalField = { ...current, ...a.patch };
+      const fields = s.fields.map(f => (f._localId === a.id ? updated : f));
+      return { ...s, changed: true, fields: propagateToCopies(fields, [updated], TEMPLATE_SHARED_COPY_KEYS) };
+    }
+    case "DELETE": {
+      const target = s.fields.find(f => f._localId === a.id);
+      if (target === undefined) return s;
+      const doomed = new Set(a.withCopies
+        ? copyGroupMembers(s.fields, target).map(f => f._localId)
+        : [a.id]);
+      return {
+        ...s, changed: true, selected: null,
+        fields: dissolveLoneGroups(s.fields.filter(f => !doomed.has(f._localId))),
+      };
+    }
+    case "REPLACE_FIELDS":
+      return { ...s, changed: true, fields: a.fields };
     case "START_DRAG":
       return { ...s, dragging: { startX: a.sx, startY: a.sy, curX: a.sx, curY: a.sy, docId: a.docId, pageId: a.pageId } };
     case "UPDATE_DRAG":
@@ -198,6 +237,8 @@ interface Interaction {
   readonly handle?: ResizeHandle;
   readonly localId: string;
   readonly type: FieldType;
+  /** A turned field's size limits are its upright ones on the other axes. */
+  readonly rotation: FieldRotation;
   readonly startX: number;
   readonly startY: number;
   readonly origRect: NormalizedRect;
@@ -275,7 +316,7 @@ function PageCanvas({
           })
         : clampFieldRect(
             resizeByHandle(interaction.origRect, interaction.handle!, dx, dy),
-            interaction.type);
+            interaction.type, interaction.rotation, 1 / ratio);
       onMoveField(interaction.localId, next);
       return;
     }
@@ -302,7 +343,7 @@ function PageCanvas({
     const surface = ref.current?.querySelector(`[data-page-surface="${pageId}"]`);
     const r = (surface ?? e.currentTarget).getBoundingClientRect();
     setInteraction({
-      kind, handle, localId: f._localId, type: f.type,
+      kind, handle, localId: f._localId, type: f.type, rotation: rotationOf(f),
       startX: (e.clientX - r.left) / canvasW,
       startY: (e.clientY - r.top) / h,
       origRect: f.rect,
@@ -366,9 +407,34 @@ function PageCanvas({
         {pageFields.map(f => {
           const color = phColor(placeholders, f.placeholderId ?? null);
           const sel = selected === f._localId;
+          const rotation = rotationOf(f);
+          const isBlock = isNameBlockType(f.type);
+          const copyPages = f.copyGroup ? copyGroupMembers(fields, f).length : 1;
+          const face = (
+            <>
+              <span style={{ ...GF, fontSize: 10, fontWeight: 700, color: sel ? AZURE : color, paddingLeft: 4, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+                {FIELD_TYPE_ICONS[f.type]} {f.label}
+              </span>
+              {isBlock && (
+                <>
+                  {/* The rule and the printed name, as the sealed page draws them. */}
+                  <span aria-hidden="true" style={{ position: "absolute", left: "6%", right: "6%", top: "66%", borderTop: `1px solid ${color}`, pointerEvents: "none" }} />
+                  <span aria-hidden="true" style={{
+                    position: "absolute", left: "4%", right: "4%", top: "calc(66% + 2px)", textAlign: "center",
+                    fontFamily: "Tinos, 'Times New Roman', Times, serif", fontSize: 11, lineHeight: 1.15, color: NAVY,
+                    whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none",
+                  }}>
+                    {placeholders.find(p => p.id === f.placeholderId)?.label ?? (f.type === "review-block" ? "Reviewer" : f.type === "approval-block" ? "Approver" : "Signer")}&apos;s full name
+                  </span>
+                </>
+              )}
+            </>
+          );
           return (
             <div
               key={f._localId}
+              data-template-field={f._localId}
+              data-rotation={rotation !== 0 ? rotation : undefined}
               onClick={e => { e.stopPropagation(); onSelect(f._localId); }}
               onPointerDown={e => beginInteraction(e, f, "move")}
               style={{
@@ -382,27 +448,39 @@ function PageCanvas({
                 borderRadius: 4,
                 boxSizing:  "border-box",
                 cursor:     pendingType ? "crosshair" : "move",
-                display:    "flex",
-                alignItems: isNameBlockType(f.type) ? "flex-start" : "center",
-                paddingTop: isNameBlockType(f.type) ? 3 : undefined,
+                display:    rotation !== 0 ? "block" : "flex",
+                alignItems: isBlock ? "flex-start" : "center",
+                paddingTop: isBlock && rotation === 0 ? 3 : undefined,
                 overflow:   "visible",
               }}
             >
-              <span style={{ ...GF, fontSize: 10, fontWeight: 700, color: sel ? AZURE : color, paddingLeft: 4, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-                {FIELD_TYPE_ICONS[f.type]} {f.label}
-              </span>
-              {isNameBlockType(f.type) && (
-                <>
-                  {/* The rule and the printed name, as the sealed page draws them. */}
-                  <span aria-hidden="true" style={{ position: "absolute", left: "6%", right: "6%", top: "66%", borderTop: `1px solid ${color}`, pointerEvents: "none" }} />
-                  <span aria-hidden="true" style={{
-                    position: "absolute", left: "4%", right: "4%", top: "calc(66% + 2px)", textAlign: "center",
-                    fontFamily: "Tinos, 'Times New Roman', Times, serif", fontSize: 11, lineHeight: 1.15, color: NAVY,
-                    whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none",
-                  }}>
-                    {placeholders.find(p => p.id === f.placeholderId)?.label ?? (f.type === "review-block" ? "Reviewer" : f.type === "approval-block" ? "Approver" : "Signer")}&apos;s full name
-                  </span>
-                </>
+              {rotation !== 0 ? (
+                // On its side (135): laid out as the field reads, then turned
+                // into the box — 90 reads bottom to top, 270 top to bottom.
+                <div style={{
+                  position: "absolute", left: "50%", top: "50%",
+                  width: f.rect.height * h, height: f.rect.width * canvasW,
+                  transform: `translate(-50%, -50%) rotate(${rotation === 90 ? -90 : 90}deg)`,
+                  display: "flex", alignItems: isBlock ? "flex-start" : "center",
+                  paddingTop: isBlock ? 3 : undefined, boxSizing: "border-box",
+                  overflow: "hidden", pointerEvents: "none",
+                }}>
+                  {face}
+                </div>
+              ) : face}
+              {copyPages > 1 && (
+                <span
+                  aria-hidden="true"
+                  title={`On ${String(copyPages)} pages, linked`}
+                  style={{
+                    position: "absolute", left: 2, bottom: 2, width: 13, height: 13, borderRadius: 3,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    background: "#FFFFFF", color: AZURE, boxShadow: "0 0 0 1px rgba(0,120,212,0.35)",
+                    pointerEvents: "none",
+                  }}
+                >
+                  <Link2 size={9} strokeWidth={2.4} />
+                </span>
               )}
               {sel && RESIZE_HANDLES.map(hdl => (
                 <div
@@ -419,19 +497,141 @@ function PageCanvas({
   );
 }
 
+// ── Orientation, pages and delete for the selected field (135) ───────────────
+// Keyed by the field, so a page choice or delete confirmation that was
+// started belongs to that field and goes when another is selected.
+function TemplateFieldPlacement({ field, fields, pages, onTurn, onPlace, onUnlink, onUnlinkAll, onDelete }: {
+  field: LocalField;
+  fields: LocalField[];
+  pages: readonly PickerPage[];
+  onTurn: (rotation: FieldRotation) => void;
+  onPlace: (pageIds: string[]) => PlaceOnPagesOutcome;
+  onUnlink: () => void;
+  /** Unlinks every copy of this field: each becomes independent. */
+  onUnlinkAll: () => void;
+  onDelete: (withCopies: boolean) => void;
+}) {
+  const [picking, setPicking] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const groupPageIds = copyGroupMembers(fields, field).map(f => f.pageId);
+  const linked = groupPageIds.length > 1;
+  const sectionLabel = { color: "#5B6776", ...GF, fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 4 } as const;
+  const action = { ...GF, display: "flex", alignItems: "center", gap: 6, width: "100%", fontSize: 11, color: NAVY, background: "#FFFFFF", border: "1px solid #CBD5E1", borderRadius: 6, padding: "6px 10px", cursor: "pointer", textAlign: "left", marginBottom: 6 } as const;
+
+  return (
+    <>
+      {mayRotateFieldType(field.type) && (
+        <OrientationControl
+          value={rotationOf(field)}
+          onChange={onTurn}
+          hint={linked ? "Its copies on other pages turn too." : undefined}
+        />
+      )}
+
+      {pages.length > 1 && (
+        <div style={{ marginBottom: 12 }}>
+          <div style={sectionLabel}>Pages</div>
+          <div data-testid="template-field-coverage" style={{ ...GF, fontSize: 11.5, color: NAVY, marginBottom: 6, display: "flex", alignItems: "center", gap: 5 }}>
+            {linked && <Link2 size={12} strokeWidth={2.2} aria-hidden="true" color={AZURE} />}
+            {describeCoverage(groupPageIds.length, pages.length)}
+          </div>
+          {picking ? (
+            <PlaceOnPagesPicker
+              pages={pages}
+              coverage={[{ ownPageId: field.pageId, coveredPageIds: new Set(groupPageIds) }]}
+              onCancel={() => { setPicking(false); }}
+              onApply={pageIds => {
+                const result = onPlace(pageIds);
+                if (result.error === undefined) {
+                  setPicking(false);
+                  setStatus(pageIds.length <= 1 ? "Copies removed. It is on this page only." : `On ${String(pageIds.length)} pages.`);
+                }
+                return result;
+              }}
+            />
+          ) : (
+            <>
+              <button type="button" style={action} onClick={() => { setPicking(true); setStatus(null); }}>
+                <Files size={13} strokeWidth={2} aria-hidden="true" />
+                {linked ? "Change pages…" : "Place on other pages…"}
+              </button>
+              {linked && (
+                <button type="button" style={action} onClick={() => { onUnlink(); setStatus("Unlinked. This one now moves on its own."); }}>
+                  <Unlink size={13} strokeWidth={2} aria-hidden="true" />
+                  Unlink this copy
+                </button>
+              )}
+              {linked && (
+                <button
+                  type="button"
+                  style={action}
+                  onClick={() => {
+                    onUnlinkAll();
+                    setStatus(`Unlinked. The ${String(groupPageIds.length)} fields are now independent.`);
+                  }}
+                >
+                  <Unlink size={13} strokeWidth={2} aria-hidden="true" />
+                  Unlink all fields
+                </button>
+              )}
+            </>
+          )}
+          <div aria-live="polite" style={{ ...GF, fontSize: 10.5, color: "#166534", marginTop: status ? 4 : 0 }}>{status}</div>
+        </div>
+      )}
+
+      {!linked ? (
+        <button
+          onClick={() => { onDelete(false); }}
+          style={{ ...GF, fontSize: 11, color: "#DC2626", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "6px 12px", cursor: "pointer", width: "100%" }}
+        >
+          Delete Field
+        </button>
+      ) : !confirmDelete ? (
+        <button
+          onClick={() => { setConfirmDelete(true); }}
+          style={{ ...GF, fontSize: 11, color: "#DC2626", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "6px 12px", cursor: "pointer", width: "100%" }}
+        >
+          Delete Field…
+        </button>
+      ) : (
+        <div style={{ padding: 8, background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6 }}>
+          <p style={{ ...GF, fontSize: 11, color: "#B91C1C", margin: "0 0 6px", lineHeight: 1.45 }}>
+            {`On ${String(groupPageIds.length)} pages. Delete it from this page only, or from all of them?`}
+          </p>
+          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+            <button onClick={() => { onDelete(false); }} style={{ ...GF, fontSize: 11, padding: "4px 8px", borderRadius: 5, border: "none", background: "#DC2626", color: "#FFFFFF", cursor: "pointer" }}>This page only</button>
+            <button onClick={() => { onDelete(true); }} style={{ ...GF, fontSize: 11, padding: "4px 8px", borderRadius: 5, border: "none", background: "#B91C1C", color: "#FFFFFF", cursor: "pointer" }}>{`All ${String(groupPageIds.length)} pages`}</button>
+            <button onClick={() => { setConfirmDelete(false); }} style={{ ...GF, fontSize: 11, padding: "4px 8px", borderRadius: 5, border: "1px solid #CBD5E1", background: "#FFFFFF", color: NAVY, cursor: "pointer" }}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 // ── Right panel ───────────────────────────────────────────────────────────────
 function RightPanel({
-  placeholders, variables, fields, selected, pendingType, onSetPending, onUpdateField, onDeleteField, onDeselectAll,
+  placeholders, variables, fields, selected, pendingType, pages,
+  onSetPending, onUpdateField, onDeleteField, onDeselectAll, onTurnField, onPlaceOnPages, onUnlinkField,
+  onUnlinkAllCopies,
 }: {
   placeholders:   TemplateRolePlaceholder[];
   variables:      TemplateVariable[];
   fields:         LocalField[];
   selected:       string | null;
   pendingType:    FieldType | null;
+  /** The active document's pages, for placing linked copies (135). */
+  pages:          readonly PickerPage[];
   onSetPending:   (t: FieldType | null) => void;
   onUpdateField:  (id: string, patch: Partial<LocalField>) => void;
-  onDeleteField:  (id: string) => void;
+  onDeleteField:  (id: string, withCopies: boolean) => void;
   onDeselectAll:  () => void;
+  onTurnField:    (id: string, rotation: FieldRotation) => void;
+  onPlaceOnPages: (id: string, pageIds: string[]) => PlaceOnPagesOutcome;
+  onUnlinkField:  (id: string) => void;
+  onUnlinkAllCopies: (id: string) => void;
 }) {
   const sel = selected ? fields.find(f => f._localId === selected) ?? null : null;
   const { isNarrow } = useViewport();
@@ -523,12 +723,17 @@ function RightPanel({
             <input type="checkbox" checked={sel.required} onChange={e => onUpdateField(sel._localId, { required: e.target.checked })} />
             <span style={{ ...GF, fontSize: 11, color: NAVY }}>Required</span>
           </label>
-          <button
-            onClick={() => onDeleteField(sel._localId)}
-            style={{ ...GF, fontSize: 11, color: "#DC2626", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 6, padding: "6px 12px", cursor: "pointer", width: "100%" }}
-          >
-            Delete Field
-          </button>
+          <TemplateFieldPlacement
+            key={sel._localId}
+            field={sel}
+            fields={fields}
+            pages={pages}
+            onTurn={rotation => { onTurnField(sel._localId, rotation); }}
+            onPlace={pageIds => onPlaceOnPages(sel._localId, pageIds)}
+            onUnlink={() => { onUnlinkField(sel._localId); }}
+            onUnlinkAll={() => { onUnlinkAllCopies(sel._localId); }}
+            onDelete={withCopies => { onDeleteField(sel._localId, withCopies); }}
+          />
         </div>
       ) : (
         <div style={{ padding: 12 }}>
@@ -689,6 +894,62 @@ function FieldsEditorInner({ template }: { template: DocumentTemplate }) {
     setPendingType(null);
   };
 
+  // ── Turning and linked copies (135) ───────────────────────────────────────
+  const activePages: PickerPage[] = Array.from({ length: pageCount }, (_, i) => ({ id: `page-${i + 1}`, pageNumber: i + 1 }));
+
+  /** WIDTH / HEIGHT of a page of the active document; A4 until the file is read. */
+  const aspectOfPage = (pageId: string): number => {
+    const pageNumber = Number(/^page-(\d+)$/.exec(pageId)?.[1] ?? "1");
+    const size = realDocument.status === "ready" ? realDocument.pageSizes[pageNumber - 1] : undefined;
+    return size !== undefined && size.height > 0 ? size.width / size.height : A4_ASPECT_RATIO;
+  };
+
+  const turnField = (localId: string, to: FieldRotation) => {
+    const field = edState.fields.find(f => f._localId === localId);
+    if (field === undefined || !mayRotateFieldType(field.type)) return;
+    const from = rotationOf(field);
+    if (from === to) return;
+    const ar = aspectOfPage(field.pageId);
+    // On or off its side the box swaps width and height about its centre;
+    // from reading up to reading down it stays put.
+    const rect = (from === 0) !== (to === 0) ? quarterTurnRect(field.rect, ar) : field.rect;
+    edDispatch({
+      type: "UPDATE", id: localId,
+      patch: { rect: clampFieldRect(rect, field.type, to, ar), rotation: to === 0 ? undefined : to },
+    });
+  };
+
+  const placeOnPages = (localId: string, pageIds: string[]): PlaceOnPagesOutcome => {
+    const source = edState.fields.find(f => f._localId === localId);
+    if (source === undefined) return { added: 0, removed: 0 };
+    const result = applyPageCoverage(edState.fields, [source.id], new Set(pageIds), (src, pageId, copyGroup) => ({
+      ...src, _localId: mkId(), id: mkId(), pageId, copyGroup, demonstrationOnly: true,
+    }));
+    if (result.added === 0 && result.removed === 0) return { added: 0, removed: 0 };
+    // The server takes at most this many fields in one template save.
+    if (result.fields.length > MAX_FIELDS_PER_DOCUMENT) {
+      return {
+        added: 0, removed: 0,
+        error: `This template would have ${String(result.fields.length)} fields. A template can hold up to ${String(MAX_FIELDS_PER_DOCUMENT)}.`,
+      };
+    }
+    edDispatch({ type: "REPLACE_FIELDS", fields: result.fields });
+    return { added: result.added, removed: result.removed };
+  };
+
+  const unlinkField = (localId: string) => {
+    edDispatch({
+      type: "REPLACE_FIELDS",
+      fields: dissolveLoneGroups(edState.fields.map(f => (f._localId === localId ? { ...f, copyGroup: null } : f))),
+    });
+  };
+
+  const unlinkAllOf = (localId: string) => {
+    const source = edState.fields.find(f => f._localId === localId);
+    if (source === undefined || !source.copyGroup) return;
+    edDispatch({ type: "REPLACE_FIELDS", fields: unlinkAllCopies(edState.fields, [source]) });
+  };
+
   return (
     <div className="template-task" style={{ display: "flex", flexDirection: "column", height: "100dvh", background: "#ffffff", ...GF }}>
       {/* Top bar */}
@@ -826,10 +1087,15 @@ function FieldsEditorInner({ template }: { template: DocumentTemplate }) {
           fields={edState.fields}
           selected={edState.selected}
           pendingType={pendingType}
+          pages={activePages}
           onSetPending={canPlaceFields ? setPendingType : () => {}}
           onUpdateField={(id, patch) => edDispatch({ type: "UPDATE", id, patch })}
-          onDeleteField={id => edDispatch({ type: "DELETE", id })}
+          onDeleteField={(id, withCopies) => edDispatch({ type: "DELETE", id, withCopies })}
           onDeselectAll={() => edDispatch({ type: "SELECT", id: null })}
+          onTurnField={turnField}
+          onPlaceOnPages={placeOnPages}
+          onUnlinkField={unlinkField}
+          onUnlinkAllCopies={unlinkAllOf}
         />
       </div>
     </div>
