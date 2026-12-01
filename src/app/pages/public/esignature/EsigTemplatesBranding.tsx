@@ -9,6 +9,7 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { TEMPLATE_FEATURES } from "./content";
+import { IconTile, InlineLineIcon } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -107,7 +108,7 @@ function BrandingMockup() {
     }}>
       {/* Company header */}
       <div style={{ padding: "12px 18px", background: "#0078D4", display: "flex", alignItems: "center", gap: 10 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>🏢</div>
+        <IconTile icon="🏢" size={32} tone="light" />
         <div>
           <p style={{ color: "white", ...GF, fontSize: 12, fontWeight: 700, margin: 0 }}>Mabini Legal Solutions</p>
           <p style={{ color: "rgba(255,255,255,0.7)", ...GF, fontSize: 10, margin: 0 }}>Sent via LAGDA</p>
@@ -117,7 +118,7 @@ function BrandingMockup() {
         <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 4 }}>Professional Services Agreement</p>
         <p style={{ color: "#64748B", ...GF, fontSize: 12, margin: 0, marginBottom: 14 }}>Please review and sign the document below.</p>
         <div style={{ background: "#f8fafb", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 8, padding: "10px 12px", marginBottom: 12 }}>
-          <p style={{ color: "#334155", ...GF, fontSize: 12, margin: 0 }}>📄 Professional Services Agreement.pdf</p>
+          <p style={{ color: "#334155", ...GF, fontSize: 12, margin: 0, display: "flex", alignItems: "center", gap: 6 }}><InlineLineIcon icon="📄" />Professional Services Agreement.pdf</p>
         </div>
         <div style={{ background: "#0078D4", borderRadius: 8, padding: "9px 16px", textAlign: "center", ...GF, fontSize: 13, fontWeight: 700, color: "white" }}>
           Review and Sign

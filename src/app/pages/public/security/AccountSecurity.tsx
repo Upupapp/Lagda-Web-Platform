@@ -2,6 +2,7 @@ import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote, AvailBadge,
 } from "../../../components/esignature/EsigPageShell";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -22,7 +23,7 @@ function AccountSecurityDiagram() {
       {controls.map((c) => (
         <div key={c.label} style={{ padding: "10px 16px", borderBottom: "1px solid rgba(0,0,0,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <span style={{ fontSize: 14 }}>{c.icon}</span>
+            <IconTile icon={c.icon} size={26} />
             <span style={{ color: "#334155", ...GF, fontSize: 12 }}>{c.label}</span>
           </div>
           <span style={{ color: c.color, ...GM, fontSize: 10, fontWeight: 700 }}>{c.state}</span>
@@ -81,7 +82,7 @@ export function AccountSecurity() {
             { icon: "⚠️", title: "Account recovery",   desc: "Identity verification is required for account recovery to prevent unauthorized access through the recovery flow." },
           ].map((m) => (
             <div key={m.title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "14px 14px", display: "flex", gap: 12, boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span aria-hidden style={{ fontSize: 20, flexShrink: 0 }}>{m.icon}</span>
+              <IconTile icon={m.icon} size={36} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 4 }}>{m.title}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{m.desc}</p>

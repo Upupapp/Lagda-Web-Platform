@@ -4,6 +4,7 @@ import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
 } from "../../../components/esignature/EsigPageShell";
 import { AUDIT_EVENTS } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -29,7 +30,7 @@ function AuditTimeline() {
                 display: "flex", alignItems: "center", gap: 10, textAlign: "left",
               }}
             >
-              <span style={{ fontSize: 14, flexShrink: 0 }}>{e.icon}</span>
+              <IconTile icon={e.icon} size={26} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0 }}>{e.event}</p>
                 <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: "1px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e.who}</p>

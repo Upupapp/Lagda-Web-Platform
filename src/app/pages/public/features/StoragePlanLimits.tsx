@@ -4,6 +4,7 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { PLAN_LIMIT_CATEGORIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -23,7 +24,7 @@ export function StoragePlanLimits() {
         <div style={{ display: "grid", gap: 10 }} className="lc-grid">
           {PLAN_LIMIT_CATEGORIES.map((c) => (
             <div key={c.title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "14px 14px", display: "flex", gap: 12 }}>
-              <span aria-hidden style={{ fontSize: 20, flexShrink: 0, marginTop: 1 }}>{c.icon}</span>
+              <IconTile icon={c.icon} size={36} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 3 }}>{c.title}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{c.desc}</p>

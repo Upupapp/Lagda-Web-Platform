@@ -4,6 +4,8 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { SECURITY_LAYERS } from "./content";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { SecurityHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -16,6 +18,7 @@ export function SecurityOverview() {
         headingId="sec-h1"
         heading="LAGDA eSignature is designed in layers — each one purposeful."
         sub="Security in LAGDA is not a single feature. It is the combination of account protection, signing-request access controls, participant authentication, audit evidence, document integrity, and storage controls."
+        visual={<SecurityHeroVisual />}
       />
 
       <PageSection id="layers" light bordered>
@@ -23,7 +26,7 @@ export function SecurityOverview() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 720, margin: "0 auto" }}>
           {SECURITY_LAYERS.map((l, i) => (
             <div key={i} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 12, padding: "14px 16px", display: "flex", gap: 14, alignItems: "flex-start", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <div style={{ width: 32, height: 32, borderRadius: 8, background: "rgba(0,120,212,0.1)", border: "1px solid rgba(0,120,212,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{l.icon}</div>
+              <IconTile icon={l.icon} size={34} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: 0, marginBottom: 3 }}>{l.layer}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 13, lineHeight: 1.55, margin: 0 }}>{l.desc}</p>

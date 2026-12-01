@@ -12,6 +12,9 @@
 // Two places use it, each mounted once by a shared signed-in shell:
 //   "page" (default)  the main area beside the sidebar and under the header,
 //                     on a pale wash. Its content sits above it.
+//   "hero"            the public site's hero band (components/public/PublicHeroBand.tsx):
+//                     the top-right and bottom-left waves on a light wash, in the
+//                     band at the top of the page only.
 //   "side"            the white side panel: the same waves, smaller and with no
 //                     wash, behind the panel's own content (z-index -1 inside
 //                     the panel's stacking context).
@@ -64,7 +67,7 @@ const BOTTOM_RIGHT: Wave = {
 };
 
 export function AppWaveBackdrop({ fixed = false, variant = "page", underHeader = false, enter = false }: {
-  fixed?: boolean; variant?: "page" | "side"; underHeader?: boolean; enter?: boolean;
+  fixed?: boolean; variant?: "page" | "side" | "hero"; underHeader?: boolean; enter?: boolean;
 }) {
   // Each copy names its own gradients, so two on a page never share them.
   const id = `app-wave-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -81,7 +84,7 @@ export function AppWaveBackdrop({ fixed = false, variant = "page", underHeader =
 
   return (
     <div
-      className={variant === "side" ? "app-waves app-waves--side" : "app-waves"}
+      className={variant === "page" ? "app-waves" : `app-waves app-waves--${variant}`}
       aria-hidden="true" data-fixed={fixed ? "" : undefined} data-testid={variant === "side" ? "app-waves-side" : "app-waves"}
       data-under-header={underHeader ? "" : undefined} data-enter={enter ? "" : undefined}
     >

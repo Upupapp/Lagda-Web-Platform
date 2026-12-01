@@ -6,6 +6,9 @@ import {
 import { parseContactCategory, CONTACT_CATEGORY_LABELS, VALID_CONTACT_CATEGORIES, type ContactCategory } from "../../../models/forms";
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { publicInquiriesService, inquiryErrorMessage } from "../../../services/real/public-inquiries.service";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { ContactHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -156,7 +159,7 @@ export function ContactPage() {
       <ResourcesPageShell>
         <ResourcesSection id="success">
           <div style={{ maxWidth: 540, margin: "0 auto", textAlign: "center", padding: "40px 0" }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
+            <IconTile icon="✅" size={56} style={{ marginBottom: 16 }} />
             <h1 style={{ color: "#07111F", ...GF, fontSize: 28, fontWeight: 800, marginBottom: 12 }}>{USE_REAL_BACKEND ? "Message sent." : "Message validated."}</h1>
             {USE_REAL_BACKEND ? (
               <p data-testid="contact-received" role="status" style={{ color: "#64748B", ...GF, fontSize: 15, lineHeight: 1.65, marginBottom: 24 }}>
@@ -182,12 +185,12 @@ export function ContactPage() {
 
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "64px 24px 32px" }}>
-        <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+        <HeroSplit visual={<ContactHeroVisual />}>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>CONTACT</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 16px" }}>Contact LAGDA</h1>
           <p style={{ color: "#64748B", ...GF, fontSize: 15, lineHeight: 1.65 }}>Sales, product questions, account support, and partnership inquiries.</p>
-        </div>
+        </HeroSplit>
       </section>
 
       <ResourcesSection id="form">

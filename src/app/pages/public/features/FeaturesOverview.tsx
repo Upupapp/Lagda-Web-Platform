@@ -6,6 +6,8 @@ import {
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { useAccountCta } from "../../../hooks/useSignedIn";
 import { OVERVIEW_CAPABILITIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { FeaturesHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -28,7 +30,7 @@ function LifecycleStrip() {
         {steps.map((s, i) => (
           <div key={s.label} style={{ display: "flex", alignItems: "center" }}>
             <div style={{ textAlign: "center", padding: "12px 14px" }}>
-              <div style={{ fontSize: 22, marginBottom: 6 }} aria-hidden>{s.icon}</div>
+              <IconTile icon={s.icon} size={40} style={{ marginBottom: 8 }} />
               <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 700, margin: 0 }}>{s.label}</p>
               <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: "2px 0 0" }}>{s.sub}</p>
             </div>
@@ -59,7 +61,7 @@ function CapabilityMap({ group }: { group: string }) {
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(0,120,212,0.35)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(7,17,31,0.10), 0 1px 4px rgba(7,17,31,0.05)"; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)"; e.currentTarget.style.boxShadow = "0 1px 4px rgba(7,17,31,0.07), 0 0 1px rgba(7,17,31,0.04)"; }}
           >
-            <span aria-hidden style={{ fontSize: 20, display: "block", marginBottom: 8 }}>{c.icon}</span>
+            <IconTile icon={c.icon} size={40} style={{ marginBottom: 12 }} />
             <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 4 }}>{c.title}</p>
             <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{c.desc}</p>
           </div>
@@ -79,6 +81,7 @@ export function FeaturesOverview() {
         headingId="feat-h1"
         heading="Everything needed to move a document from preparation to verification."
         sub="LAGDA eSignature combines document preparation, participant management, routing, authentication, audit evidence, verification, templates, and team controls — designed for Philippine professionals and organizations."
+        visual={<FeaturesHeroVisual />}
       >
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <Link to="/esignature/core-workflow" style={{ background: "#0078D4", color: "white", padding: "12px 24px", borderRadius: 10, ...GF, fontSize: 14, fontWeight: 700, textDecoration: "none", display: "inline-flex", alignItems: "center", minHeight: 44 }}>

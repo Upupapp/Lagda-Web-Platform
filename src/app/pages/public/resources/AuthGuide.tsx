@@ -1,6 +1,7 @@
 import {
   ResourcesPageShell, GuideLayout, GuideHero, GuideSection, GuidePara, GuideCallout, GuideList, EduDisclaimer,
 } from "../../../components/resources/ResourceComponents";
+import { InlineLineIcon } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -81,7 +82,7 @@ export function AuthGuide() {
                 <span style={{ color: "#0078D4", ...GM, fontSize: 9, fontWeight: 700, flexShrink: 0 }}>{plans.toUpperCase()}</span>
               </div>
               <p style={{ color: "#64748B", ...GF, fontSize: 13, margin: 0, lineHeight: 1.5 }}>{desc}</p>
-              {caution && <p style={{ color: "#B45309", ...GM, fontSize: 10, marginTop: 8, borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 8 }}>⚠ {caution}</p>}
+              {caution && <p style={{ color: "#B45309", ...GM, fontSize: 10, marginTop: 8, borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 8 }}><InlineLineIcon icon="⚠" size={12} color="#B45309" /> {caution}</p>}
             </div>
           ))}
         </GuideSection>

@@ -9,6 +9,7 @@
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { ADVANCED_CAPS } from "./content";
+import { Check, CircleDashed, Star } from "lucide-react";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -117,7 +118,7 @@ function CapabilitiesTable() {
             borderRadius: 10, padding: "12px 14px",
           }}>
             <span style={{ color: tierColors[cap.tier as keyof typeof tierColors], fontSize: 14, flexShrink: 0, paddingTop: 1 }}>
-              {cap.icon}
+              {(() => { const TierIcon = cap.icon === "★" ? Star : cap.icon === "◐" ? CircleDashed : Check; return <TierIcon size={15} strokeWidth={2.4} aria-hidden />; })()}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 3 }}>

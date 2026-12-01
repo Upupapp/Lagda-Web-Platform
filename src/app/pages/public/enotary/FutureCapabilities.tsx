@@ -4,6 +4,8 @@ import {
 } from "../../../components/enotary/EnotaryComponents";
 import { FUTURE_CAPABILITY_CATEGORIES } from "./content";
 import { Link } from "react-router";
+import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -22,8 +24,8 @@ export function FutureCapabilities() {
     <EnotaryPageShell>
 
       {/* Hero */}
-      <section style={{ padding: "64px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+        <HeroSplit visual={<EnotaryHeroVisual />}>
           <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / FUTURE CAPABILITIES</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
             Future Capabilities
@@ -32,7 +34,7 @@ export function FutureCapabilities() {
             LAGDA is exploring electronic notarization capabilities for a future regulated product. All content on this page describes future concepts that are not currently available.
           </p>
           <EnotaryDisclaimer />
-        </div>
+        </HeroSplit>
       </section>
 
       {/* What notarization requires */}

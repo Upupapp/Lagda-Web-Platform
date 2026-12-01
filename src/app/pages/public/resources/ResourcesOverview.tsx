@@ -3,6 +3,9 @@ import {
   ResourcesPageShell, ResourcesSection, ResourcesHeading, ResourceCard, EduDisclaimer,
 } from "../../../components/resources/ResourceComponents";
 import { RESOURCE_CARDS, GUIDE_CATEGORIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { ResourcesHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -10,8 +13,8 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 export function ResourcesOverview() {
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "72px 24px 56px", background: "radial-gradient(ellipse 70% 40% at 50% 0%, rgba(0,120,212,0.06) 0%, transparent 70%)" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+      <section data-public-hero="" style={{ padding: "72px 24px 56px" }}>
+        <HeroSplit visual={<ResourcesHeroVisual />}>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>LAGDA RESOURCES</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(28px, 5vw, 50px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 18px" }}>
             Guides and resources for secure digital document workflows.
@@ -19,7 +22,7 @@ export function ResourcesOverview() {
           <p style={{ color: "#64748B", ...GF, fontSize: 17, lineHeight: 1.65 }}>
             Product guides, verification and security resources, legal framework context, and support information for LAGDA eSignature.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       {/* Featured resource cards */}
@@ -46,8 +49,8 @@ export function ResourcesOverview() {
                     background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)",
                     transition: "border-color 0.15s ease",
                   }}
-                    onMouseEnter={(e) => (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(0,120,212,0.3)"}
-                    onMouseLeave={(e) => (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(0,0,0,0.08)"}
+                    onMouseEnter={(e) => (e.currentTarget).style.borderColor = "rgba(0,120,212,0.3)"}
+                    onMouseLeave={(e) => (e.currentTarget).style.borderColor = "rgba(0,0,0,0.08)"}
                   >
                     <span style={{ color: "#334155", ...GF, fontSize: 13, fontWeight: g.available ? 500 : 400 }}>{g.title}</span>
                     <span style={{ color: "#94A3B8", fontSize: 12, flexShrink: 0 }}>→</span>
@@ -70,7 +73,7 @@ export function ResourcesOverview() {
             { icon: "📡", title: "Service Status", desc: "Check whether LAGDA is up and answering right now.", path: "/service-status", cta: "View Status" },
           ].map(({ icon, title, desc, path, cta }) => (
             <div key={path} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 12, padding: "20px 22px", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span aria-hidden style={{ fontSize: 24 }}>{icon}</span>
+              <IconTile icon={icon} size={44} />
               <p style={{ color: "#07111F", ...GF, fontSize: 15, fontWeight: 700, margin: 0 }}>{title}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 13, margin: 0, lineHeight: 1.5, flex: 1 }}>{desc}</p>
               <Link to={path} style={{ color: "#0078D4", ...GF, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>{cta} →</Link>

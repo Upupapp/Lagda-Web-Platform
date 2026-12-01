@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -66,7 +67,7 @@ export function TemplatesByPlan() {
               {TEMPLATE_DIMENSIONS.map(({ icon, title, free, personal, business, enterprise }) => (
                 <tr key={title} style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
                   <td style={{ padding: "10px 16px 10px 0", color: "#334155", ...GF, fontSize: 13 }}>
-                    <span aria-hidden style={{ marginRight: 8 }}>{icon}</span>{title}
+                    <IconTile icon={icon} size={26} style={{ marginRight: 10, verticalAlign: "middle" }} />{title}
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 12px" }}>
                     {free ? <span style={{ color: "#16A34A" }}>✓</span> : <span style={{ color: "#94A3B8" }}>—</span>}

@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { WorkflowStep } from "../../pages/public/solutions/content";
 import { LEGAL_NOTE, ENOTARY_NOTE } from "../../pages/public/solutions/content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -72,7 +73,7 @@ export function ChallengeCards({ challenges }: {
           borderRadius: 12, padding: "14px 14px",
           boxShadow: "0 1px 4px rgba(7,17,31,0.07)",
         }}>
-          <span aria-hidden style={{ fontSize: 20, display: "block", marginBottom: 8 }}>{c.icon}</span>
+          <IconTile icon={c.icon} size={40} style={{ marginBottom: 12 }} />
           <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 3 }}>{c.title}</p>
           <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{c.desc}</p>
         </div>
@@ -96,7 +97,7 @@ export function CapabilityLinks({ items }: {
             display: "flex", gap: 12, alignItems: "flex-start",
             boxShadow: "0 1px 4px rgba(7,17,31,0.07)",
           }}>
-            <span aria-hidden style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>{item.icon}</span>
+            <IconTile icon={item.icon} size={32} />
             <div>
               <p style={{ color: "#0078D4", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 2 }}>{item.title}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.45, margin: 0 }}>{item.desc}</p>

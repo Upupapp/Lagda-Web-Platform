@@ -3,6 +3,7 @@ import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
 } from "../../../components/esignature/EsigPageShell";
 import { STORAGE_STAGES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -22,7 +23,7 @@ export function SecureStorage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 680, margin: "0 auto" }}>
           {STORAGE_STAGES.map((s, i) => (
             <div key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-              <div style={{ width: 36, height: 36, borderRadius: 8, background: "rgba(0,120,212,0.1)", border: "1px solid rgba(0,120,212,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{s.icon}</div>
+              <IconTile icon={s.icon} size={36} />
               <div style={{ flex: 1 }}>
                 <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: 0, marginBottom: 3 }}>{s.stage}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 13, lineHeight: 1.5, margin: 0 }}>{s.desc}</p>

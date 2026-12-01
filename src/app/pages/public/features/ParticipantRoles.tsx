@@ -3,6 +3,7 @@ import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
 } from "../../../components/esignature/EsigPageShell";
 import { PARTICIPANT_ROLES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -52,7 +53,7 @@ export function ParticipantRoles() {
         <div style={{ display: "grid", gap: 12 }} className="roles-grid">
           {PARTICIPANT_ROLES.map((r) => (
             <div key={r.role} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 14, padding: "20px 18px", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span aria-hidden style={{ fontSize: 24, display: "block", marginBottom: 10 }}>{r.icon}</span>
+              <IconTile icon={r.icon} size={44} style={{ marginBottom: 12 }} />
               <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: 0, marginBottom: 6 }}>{r.role}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 13, lineHeight: 1.55, margin: 0 }}>{r.desc}</p>
             </div>

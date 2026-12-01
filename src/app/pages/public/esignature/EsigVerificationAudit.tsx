@@ -9,6 +9,8 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { AUDIT_EVENTS, VERIFICATION_STATES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { Hourglass } from "lucide-react";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -76,7 +78,7 @@ function AuditTrailMockup() {
       <div style={{ padding: "6px 0" }}>
         {AUDIT_EVENTS.map((ev, i) => (
           <div key={i} style={{ padding: "9px 18px", display: "flex", gap: 10, alignItems: "flex-start", borderBottom: i < AUDIT_EVENTS.length - 1 ? "1px solid rgba(0,0,0,0.05)" : "none" }}>
-            <span aria-hidden style={{ fontSize: 13, flexShrink: 0, marginTop: 1 }}>{ev.icon}</span>
+            <IconTile icon={ev.icon} size={24} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0 }}>{ev.event}</p>
               <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: "2px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ev.who}</p>
@@ -149,7 +151,7 @@ function VerificationDemo() {
         {/* Status banner */}
         <div style={{ padding: "12px 18px", background: active.bg, display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ width: 24, height: 24, borderRadius: "50%", background: active.color, display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
-            {active.icon}
+            {active.id === "incomplete" ? <Hourglass size={13} strokeWidth={2.4} aria-hidden /> : active.icon}
           </span>
           <span style={{ color: active.color, ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em" }}>
             {active.statusText}

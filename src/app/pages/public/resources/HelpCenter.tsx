@@ -5,6 +5,8 @@ import {
   ResourcesPageShell, ResourcesSection,
 } from "../../../components/resources/ResourceComponents";
 import { HELP_ARTICLES, HELP_CATEGORIES, helpArticlePath } from "../../../content/help-articles";
+import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HelpHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -53,12 +55,12 @@ export function HelpCenter() {
 
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "64px 24px 48px", background: "radial-gradient(ellipse 70% 40% at 50% 0%, rgba(0,120,212,0.06) 0%, transparent 70%)" }}>
-        <div style={{ maxWidth: 680, margin: "0 auto", textAlign: "center" }}>
+      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+        <HeroSplit visual={<HelpHeroVisual />}>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>HELP CENTER</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 24px" }}>How can we help?</h1>
           {/* Search */}
-          <div style={{ position: "relative", maxWidth: 480, margin: "0 auto" }}>
+          <div style={{ position: "relative", maxWidth: 480 }}>
             <label htmlFor="help-search" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>Search guides and pages</label>
             <input
               id="help-search"
@@ -78,7 +80,7 @@ export function HelpCenter() {
               aria-label="Search guides and pages"
             />
           </div>
-        </div>
+        </HeroSplit>
       </section>
 
       <ResourcesSection id="results">

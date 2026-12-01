@@ -8,6 +8,7 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { WORKSPACE_ROLES, TEAM_CAPABILITIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -134,7 +135,7 @@ export function EsigTeamEnterprise() {
         <div style={{ display: "grid", gap: 14 }} className="tc-grid">
           {TEAM_CAPABILITIES.map((c) => (
             <div key={c.title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 14, padding: "20px 18px", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span aria-hidden style={{ fontSize: 22, display: "block", marginBottom: 10 }}>{c.icon}</span>
+              <IconTile icon={c.icon} size={40} style={{ marginBottom: 12 }} />
               <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: 0, marginBottom: 6 }}>{c.title}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 13, lineHeight: 1.55, margin: 0 }}>{c.desc}</p>
             </div>

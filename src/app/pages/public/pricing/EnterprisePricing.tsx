@@ -3,6 +3,7 @@ import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
 import { ENTERPRISE_NEEDS } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -32,7 +33,7 @@ export function EnterprisePricing() {
           {ENTERPRISE_NEEDS.map(({ icon, title, desc }) => (
             <div key={title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 12, padding: "18px 20px", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
               <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                <span aria-hidden style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
+                <IconTile icon={icon} size={40} />
                 <div>
                   <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{title}</p>
                   <p style={{ color: "#64748B", ...GF, fontSize: 13, margin: 0, lineHeight: 1.5 }}>{desc}</p>

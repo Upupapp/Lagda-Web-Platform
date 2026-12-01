@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import {
   EsigPageShell,
   PageHero,
@@ -13,6 +13,7 @@ import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { useSignedIn } from "../../../hooks/useSignedIn";
 import { PARTICIPANT_ROLES, AUTH_METHODS, FIELD_TYPES } from "./content";
 import lagdaLogoFull from "../../../assets/brand/LagdaLogoPrimaryHorizontalFullColor.png";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -90,7 +91,7 @@ function DocumentSetupMockup() {
       boxShadow: "0 4px 16px rgba(7,17,31,0.08)",
     }}>
       <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(0,0,0,0.07)", display: "flex", alignItems: "center", gap: 8 }}>
-        <span style={{ fontSize: 14 }}>📄</span>
+        <IconTile icon="📄" size={26} />
         <span style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 700 }}>Professional Services Agreement.pdf</span>
       </div>
       <div style={{ padding: "14px 16px" }}>
@@ -105,7 +106,7 @@ function DocumentSetupMockup() {
             display: "flex", alignItems: "center", gap: 8,
             padding: "7px 0", borderBottom: "1px solid rgba(0,0,0,0.05)",
           }}>
-            <span style={{ fontSize: 13 }}>{f.icon}</span>
+            <IconTile icon={f.icon} size={24} />
             <span style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 600, flex: 1 }}>{f.field}</span>
             <span style={{ color: "#64748B", ...GM, fontSize: 10 }}>{f.by}</span>
           </div>
@@ -329,7 +330,7 @@ export function EsigCoreWorkflow() {
         <div style={{ display: "grid", gap: 10 }} className="auth-grid">
           {AUTH_METHODS.map((m) => (
             <div key={m.label} style={{ display: "flex", gap: 12, alignItems: "flex-start", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "12px 14px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
-              <span style={{ color: m.available ? "#178A4C" : "#9A7208", fontWeight: 700, flexShrink: 0, fontSize: 13 }}>{m.available ? "✓" : "★"}</span>
+              <span style={{ color: m.available ? "#178A4C" : "#9A7208", fontWeight: 700, flexShrink: 0, fontSize: 13, display: "inline-flex" }}>{m.available ? "✓" : <Star size={13} strokeWidth={2.4} aria-hidden />}</span>
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 2 }}>
                   {m.label}
@@ -351,7 +352,7 @@ export function EsigCoreWorkflow() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
               {FIELD_TYPES.map((f) => (
                 <div key={f.label} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "8px 0" }}>
-                  <span aria-hidden style={{ fontSize: 16, flexShrink: 0 }}>{f.icon}</span>
+                  <IconTile icon={f.icon} size={28} />
                   <div>
                     <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 700, margin: 0 }}>{f.label}</p>
                     <p style={{ color: "#64748B", ...GF, fontSize: 11, margin: 0, lineHeight: 1.4 }}>{f.desc}</p>

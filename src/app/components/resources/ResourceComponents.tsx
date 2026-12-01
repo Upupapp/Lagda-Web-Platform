@@ -7,6 +7,7 @@ import {
 import { SectionTabs } from "../public/SectionTabs";
 import { PublicSection, PublicHeading } from "../public/PublicKit";
 import type { PublicSectionProps, PublicHeadingProps } from "../public/PublicKit";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -128,7 +129,7 @@ export function ResourceCard({ icon, title, desc, path, category, audience }: { 
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)"; e.currentTarget.style.boxShadow = "0 1px 4px rgba(7,17,31,0.07)"; }}
       >
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <span aria-hidden style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
+          <IconTile icon={icon} size={44} />
           <span style={{ color: "#0078D4", ...GM, fontSize: 9, fontWeight: 700, letterSpacing: "0.08em" }}>{category.toUpperCase()}</span>
         </div>
         <p style={{ color: "#07111F", ...GF, fontSize: 15, fontWeight: 700, margin: 0 }}>{title}</p>

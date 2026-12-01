@@ -3,6 +3,8 @@ import { SolPageShell } from "../../../components/solutions/SolutionsSubNav";
 import { PageHero, PageSection, SectionHeading, PageCTA } from "../../../components/esignature/EsigPageShell";
 import { SolLegalNote, EnotaryNotice } from "../../../components/solutions/SolComponents";
 import { AUDIENCE_GROUPS, COMMON_PROBLEMS, SHARED_CAPABILITIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
+import { SolutionsHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -15,7 +17,7 @@ export function SolutionsOverview() {
         headingId="sol-h1"
         heading="Digital document workflows for Philippine legal, business, and institutional teams."
         sub="LAGDA eSignature helps organizations prepare, send, sign, track, verify, and securely manage documents online — across industries and office locations."
-        gradient="radial-gradient(ellipse 90% 60% at 50% 0%, rgba(0,120,212,0.12) 0%, transparent 70%)"
+        visual={<SolutionsHeroVisual />}
       >
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
           <Link to="/esignature" style={{
@@ -52,7 +54,7 @@ export function SolutionsOverview() {
               borderRadius: 12, padding: "14px 14px",
               boxShadow: "0 1px 4px rgba(7,17,31,0.07)",
             }}>
-              <span aria-hidden style={{ fontSize: 20, display: "block", marginBottom: 8 }}>{p.icon}</span>
+              <IconTile icon={p.icon} size={40} style={{ marginBottom: 12 }} />
               <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 3 }}>{p.title}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{p.desc}</p>
             </div>
@@ -78,11 +80,7 @@ export function SolutionsOverview() {
               boxShadow: "0 1px 4px rgba(7,17,31,0.07)",
             }}>
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                <div style={{
-                  width: 40, height: 40, borderRadius: 10,
-                  background: "rgba(0,120,212,0.1)", border: "1px solid rgba(0,120,212,0.2)",
-                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0,
-                }}>{group.icon}</div>
+                <IconTile icon={group.icon} size={40} />
                 <div>
                   <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: 0 }}>{group.group}</p>
                   <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: 0 }}>{group.solutions.length} solution{group.solutions.length > 1 ? "s" : ""}</p>
@@ -124,7 +122,7 @@ export function SolutionsOverview() {
                 borderRadius: 12, padding: "14px 14px", height: "100%",
                 boxShadow: "0 1px 4px rgba(7,17,31,0.07)",
               }}>
-                <span aria-hidden style={{ fontSize: 20, display: "block", marginBottom: 8 }}>{cap.icon}</span>
+                <IconTile icon={cap.icon} size={40} style={{ marginBottom: 12 }} />
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 3 }}>{cap.title}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.45, margin: 0 }}>{cap.desc}</p>
               </div>

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -110,7 +111,7 @@ export function AuthByPlan() {
         <div style={{ display: "grid", gap: 12, maxWidth: 900, margin: "0 auto" }} className="sel-grid">
           {SELECTION_FACTORS.map(({ icon, title, desc }) => (
             <div key={title} style={{ display: "flex", gap: 12, alignItems: "flex-start", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "12px 16px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
-              <span aria-hidden style={{ fontSize: 18, flexShrink: 0 }}>{icon}</span>
+              <IconTile icon={icon} size={36} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 600, margin: "0 0 2px" }}>{title}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, margin: 0, lineHeight: 1.5 }}>{desc}</p>

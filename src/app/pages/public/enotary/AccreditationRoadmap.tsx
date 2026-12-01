@@ -4,6 +4,8 @@ import {
   EnotarySection, EnotaryHeading, AccreditationTimeline,
 } from "../../../components/enotary/EnotaryComponents";
 import { ROADMAP_STAGES } from "./content";
+import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -28,8 +30,8 @@ export function AccreditationRoadmap() {
     <EnotaryPageShell>
 
       {/* Hero */}
-      <section style={{ padding: "64px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+        <HeroSplit visual={<EnotaryHeroVisual />}>
           <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / ACCREDITATION ROADMAP</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
             Accreditation Roadmap
@@ -38,7 +40,7 @@ export function AccreditationRoadmap() {
             LAGDA eNotary requires Supreme Court accreditation and applicable regulatory approvals before it can operate. This page describes our progress and the stages ahead.
           </p>
           <EnotaryDisclaimer />
-        </div>
+        </HeroSplit>
       </section>
 
       {/* Why accreditation */}

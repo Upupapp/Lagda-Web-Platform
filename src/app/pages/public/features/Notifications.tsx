@@ -5,6 +5,7 @@ import {
 } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
 import { NOTIFICATION_EVENTS } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -33,7 +34,7 @@ function NotificationCenter() {
         const originalIdx = NOTIFICATION_EVENTS.indexOf(n);
         return (
           <div key={idx} style={{ padding: "10px 16px", borderBottom: "1px solid rgba(0,0,0,0.05)", display: "flex", gap: 10, alignItems: "flex-start" }}>
-            <span style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }}>{n.icon}</span>
+            <IconTile icon={n.icon} size={30} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0, flex: 1 }}>{n.title}</p>
@@ -83,7 +84,7 @@ export function Notifications() {
                 { label: "Completed document",    icon: "📄", when: "Emailed to participants, unless the sender switches it off" },
               ].map((e) => (
                 <div key={e.label} style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                  <span style={{ fontSize: 14, width: 20, textAlign: "center", flexShrink: 0 }}>{e.icon}</span>
+                  <IconTile icon={e.icon} size={24} />
                   <div>
                     <p style={{ color: "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0 }}>{e.label}</p>
                     <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: 0 }}>{e.when}</p>
@@ -105,7 +106,7 @@ export function Notifications() {
             { icon: "📱", channel: "In-app", desc: "Notices appear in the LAGDA notification center when you are signed in. A participant whose email address belongs to a LAGDA account sees theirs there too." },
           ].map((c) => (
             <div key={c.channel} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 12, padding: "16px 14px", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span aria-hidden style={{ fontSize: 22, display: "block", marginBottom: 8 }}>{c.icon}</span>
+              <IconTile icon={c.icon} size={40} style={{ marginBottom: 12 }} />
               <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 4 }}>{c.channel}</p>
               <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{c.desc}</p>
             </div>

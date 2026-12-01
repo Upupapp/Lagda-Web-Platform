@@ -3,6 +3,7 @@ import {
   PricingPageShell, PricingSection, PricingHeading, PricingNotice,
 } from "../../../components/pricing/PricingComponents";
 import { STORAGE_CATEGORIES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -63,7 +64,7 @@ export function StorageLimits() {
             <div style={{ display: "grid", gap: 10 }} className="cat-grid">
               {STORAGE_CATEGORIES.map(({ icon, label, desc }) => (
                 <div key={label} style={{ display: "flex", gap: 12, alignItems: "flex-start", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "12px 16px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
-                  <span aria-hidden style={{ fontSize: 18, flexShrink: 0 }}>{icon}</span>
+                  <IconTile icon={icon} size={36} />
                   <div>
                     <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 600, margin: "0 0 2px" }}>{label}</p>
                     <p style={{ color: "#64748B", ...GF, fontSize: 12, margin: 0, lineHeight: 1.5 }}>{desc}</p>
@@ -94,7 +95,7 @@ export function StorageLimits() {
             { icon: "🏢", title: "Contact sales",        desc: "Organizations with large storage requirements can discuss custom arrangements." },
           ].map(({ icon, title, desc }) => (
             <div key={title} style={{ display: "flex", gap: 12, alignItems: "flex-start", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "12px 16px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
-              <span aria-hidden style={{ fontSize: 18, flexShrink: 0 }}>{icon}</span>
+              <IconTile icon={icon} size={36} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 600, margin: "0 0 2px" }}>{title}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, margin: 0, lineHeight: 1.5 }}>{desc}</p>

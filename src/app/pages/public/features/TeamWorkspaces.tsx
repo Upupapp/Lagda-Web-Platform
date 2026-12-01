@@ -3,6 +3,7 @@ import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
 } from "../../../components/esignature/EsigPageShell";
 import { WORKSPACE_ROLES } from "./content";
+import { IconTile } from "@/app/components/public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -97,7 +98,7 @@ export function TeamWorkspaces() {
             { icon: "📊", label: "Audit access",    desc: "Auditor-role members can view transaction history and audit records across the workspace." },
           ].map((item) => (
             <div key={item.label} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "14px 14px", display: "flex", gap: 12 }}>
-              <span aria-hidden style={{ fontSize: 22, flexShrink: 0 }}>{item.icon}</span>
+              <IconTile icon={item.icon} size={40} />
               <div>
                 <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: 0, marginBottom: 4 }}>{item.label}</p>
                 <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.5, margin: 0 }}>{item.desc}</p>

@@ -1,7 +1,8 @@
 import { Outlet, useLocation } from "react-router";
-import { useEffect, Suspense } from "react";
+import { useEffect, useRef, Suspense } from "react";
 import { SkipLink } from "@/app/components/shell";
 import { LandingHeader, LandingFooter } from "@/app/pages/public/home/LandingChrome";
+import { PublicHeroBand } from "@/app/components/public/PublicHeroBand";
 import { usePageMeta } from "@/app/hooks/usePageMeta";
 import { useStructuredData } from "@/app/hooks/useStructuredData";
 import { useAppShellTheme } from "@/app/hooks/useAppShellTheme";
@@ -41,6 +42,7 @@ const CHROME: React.CSSProperties = { fontFamily: "'Geist', sans-serif", color: 
 
 export function PublicLayout() {
   const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
 
   usePageMeta();
   useStructuredData();
@@ -66,6 +68,9 @@ export function PublicLayout() {
         display: "flex",
         flexDirection: "column",
         background: "#ffffff",
+        // Its own stacking context, so the hero band (z-index -1) sits above
+        // this white and below every page.
+        isolation: "isolate",
       }}
     >
       <SkipLink />
@@ -74,10 +79,13 @@ export function PublicLayout() {
         <LandingHeader />
       </div>
       <main
+        ref={mainRef}
         id="main-content"
         tabIndex={-1}
         style={{ flex: 1, outline: "none", position: "relative" }}
       >
+        {/* The light, waved band behind the page's opening section only. */}
+        <PublicHeroBand content={mainRef} pathname={pathname} />
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>

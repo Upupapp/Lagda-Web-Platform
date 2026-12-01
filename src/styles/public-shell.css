@@ -132,3 +132,138 @@
 :root[data-lagda-public] #main-content :is(h1, h2, h3)[style*="color: rgb(20, 41, 77)"] {
   color: #0B1730 !important;
 }
+
+/* ── The hero band ────────────────────────────────────────────────────────────
+   Behind each public page's opening section only (components/public/
+   PublicHeroBand.tsx): a light wash with the waves in its top-right and
+   bottom-left corners, ending in a hairline where the hero ends. A very tall
+   opening (a form, a legal text) fades out instead. The page sits above it. */
+.pub-hero-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  border-bottom: 1px solid #E3E8EF;
+}
+.pub-hero-band[data-clipped] {
+  border-bottom: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 180px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 180px), transparent);
+}
+.app-waves--hero {
+  background: linear-gradient(180deg, #F2F6FB 0%, #F7F9FC 55%, #F9FBFD 100%);
+  --app-wave-o-sky-1: 0.42;
+  --app-wave-o-sky-2: 0.34;
+}
+.app-waves--hero .app-wave-tr { width: clamp(220px, 40cqw, 620px); }
+.app-waves--hero .app-wave-bl { width: clamp(120px, 22cqw, 320px); }
+.app-waves--hero .app-wave-br { display: none; }
+@media (max-width: 640px) {
+  .app-waves--hero .app-wave-tr { width: 62cqw; }
+  .app-waves--hero .app-wave-bl { width: 40cqw; }
+}
+
+/* ── Hero picture: photo card and floating pills ──────────────────────────────
+   components/public/HeroVisual.tsx. The pills sit inside .pub-hv's padding,
+   overlapping the card's edges, so nothing reaches outside the picture. */
+.pub-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
+  gap: 40px 64px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: left;
+}
+.pub-hero-split-text { min-width: 0; }
+.pub-hero-split-visual { min-width: 0; display: flex; justify-content: flex-end; }
+@media (max-width: 900px) {
+  .pub-hero-split { grid-template-columns: minmax(0, 1fr); }
+  .pub-hero-split-visual { justify-content: center; }
+}
+
+.pub-hv {
+  --hv-fg: #0B3981;
+  --hv-tint: rgba(11, 57, 129, 0.08);
+  position: relative;
+  box-sizing: border-box;
+  width: 470px;
+  max-width: 100%;
+  padding: 24px 30px 28px;
+}
+.pub-hv[data-tone="purple"] { --hv-fg: #5B2A86; --hv-tint: rgba(91, 42, 134, 0.09); }
+.pub-hv-card {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #EEF2F7;
+  border: 1px solid #E3E8EF;
+  box-shadow: 0 34px 64px -28px rgba(11, 23, 48, 0.34), 0 2px 6px rgba(11, 23, 48, 0.06);
+}
+.pub-hv-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pub-hv-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  background: #ffffff;
+  border: 1px solid #E3E8EF;
+  border-radius: 999px;
+  box-shadow: 0 14px 30px rgba(11, 23, 48, 0.13), 0 2px 6px rgba(11, 23, 48, 0.06);
+  color: #0B1730;
+  font: 600 13px/1.1 "Geist", system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+.pub-hv-chip-ic {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--hv-tint);
+  color: var(--hv-fg);
+}
+.pub-hv-chip--1 { top: 13%; left: 0; }
+.pub-hv-chip--2 { top: 0; right: 12%; }
+.pub-hv-chip--3 { top: 58%; right: 0; }
+.pub-hv-chip--4 { bottom: 0; left: 12%; }
+@media (max-width: 900px) {
+  .pub-hv { width: 440px; }
+}
+@media (max-width: 480px) {
+  .pub-hv { padding: 20px 14px 24px; }
+  .pub-hv-card { aspect-ratio: 4 / 3; border-radius: 20px; }
+  .pub-hv-chip { font-size: 12px; padding: 5px 12px 5px 5px; gap: 7px; }
+  .pub-hv-chip-ic { width: 22px; height: 22px; }
+}
+/* A slow drift, one pill after another; only with motion allowed. */
+@keyframes pub-hv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+:root[data-motion] .pub-hv-chip { animation: pub-hv-float 5.2s ease-in-out infinite; }
+:root[data-motion] .pub-hv-chip--2 { animation-delay: -1.3s; animation-duration: 5.8s; }
+:root[data-motion] .pub-hv-chip--3 { animation-delay: -2.6s; animation-duration: 4.9s; }
+:root[data-motion] .pub-hv-chip--4 { animation-delay: -3.9s; animation-duration: 6.1s; }
+@media (prefers-reduced-motion: reduce) { .pub-hv-chip { animation: none !important; } }
+@media (forced-colors: active) { .pub-hv-chip { border-color: CanvasText; } }
+/* In PageHero's stacked (phone) layout the visual's column must fill the
+   width, not shrink to the picture's 470px, or the pills are cut off. */
+@media (max-width: 860px) {
+  .esig-hero-visual:has(.pub-hv) {
+    justify-self: stretch !important;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+}

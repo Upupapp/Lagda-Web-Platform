@@ -9,6 +9,7 @@ import type {
   PublicSectionProps,
   PublicHeadingProps,
 } from "../public/PublicKit";
+import { IconTile } from "../public/LineIcon";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -319,12 +320,7 @@ export function FeatureCard({
         boxShadow: "0 1px 4px rgba(7,17,31,0.07), 0 0 1px rgba(7,17,31,0.04)",
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{ fontSize: 24, display: "block", marginBottom: 12 }}
-      >
-        {icon}
-      </span>
+      <IconTile icon={icon} size={44} style={{ marginBottom: 14 }} />
       <p
         style={{
           color: "#07111F",
