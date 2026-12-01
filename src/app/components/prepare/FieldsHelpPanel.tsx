@@ -14,8 +14,9 @@
 //
 // The keyboard section is GENERATED from FIELD_EDITOR_SHORTCUTS and
 // CANVAS_NUDGE_SHORTCUTS — the same table the key handler reads — and the
-// Validate section from FIELD_ISSUE_GUIDE, which the Validation panel's fix
-// buttons read. Neither list can drift from what the editor actually does.
+// Check fields section from FIELD_ISSUE_GUIDE, whose button names a test
+// holds to the Check fields panel's own. Neither list can drift from what the
+// editor actually does.
 
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { HelpCircle, X } from "lucide-react";
@@ -76,6 +77,11 @@ function HelpBody() {
         <P>On a phone, open <strong>Properties</strong> for the selected field and use the <strong>Nudge</strong> pad — each press moves the field a fraction of a millimetre, for landing it exactly on a line.</P>
       </Section>
 
+      <Section title="Margins & every page">
+        <P>A signature, initials, name, email, date or stamp can be turned to run up or down the side of the page. Choose an <strong>Orientation</strong> in Field Properties, or press <Kbd>R</Kbd>. Fields people type into stay upright.</P>
+        <P><strong>Place on other pages…</strong> puts the same field at the same spot on every page, every page except the last, or the pages you choose. The copies stay linked: move, resize, turn or reassign one and the others follow. <strong>Unlink this copy</strong> frees one page; <strong>Unlink all fields</strong> makes every copy independent, so each can be changed on its own. Deleting asks whether to remove this page’s copy or all of them.</P>
+      </Section>
+
       <Section title="Assigning people">
         <P>Each field belongs to one participant, chosen under <strong>Participant</strong> in Field Properties. Only roles that can complete a field type are offered — a Signature over Name is for signers, a Reviewed over Name for reviewers, an Approved over Name for approvers.</P>
       </Section>
@@ -85,16 +91,17 @@ function HelpBody() {
         <P>Select a badge to see what the field is for and who completes it. On a red one, <strong>Assign participant</strong> lists the participants who can — choose one to fix it.</P>
       </Section>
 
-      <Section title="Validate & Auto-fix">
-        <P>Press <strong>Validate</strong> to check the placement. Errors stop you continuing; warnings do not. Where a fix is safe, the issue offers one:</P>
+      <Section title="Check fields">
+        <P><strong>Check fields</strong> in the toolbar shows how many things must be fixed before sending, or a green tick when there are none. Open it to see each one in a short sentence, grouped by person and by page, with one button that fixes it; a line ticks off as soon as it is fixed. Only what must be fixed stops Continue; the <strong>Optional</strong> list never does.</P>
         <ul style={{ margin: "4px 0 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 6 }}>
           {FIELD_ISSUE_CODES.map(code => {
             const g = FIELD_ISSUE_GUIDE[code];
-            const tone = g.severity === "error" ? TONE.danger : TONE.warn;
+            const tone = g.severity === "error" ? TONE.danger : g.severity === "warning" ? TONE.warn : TONE.info;
+            const kind = g.severity === "error" ? "must fix" : g.severity === "warning" ? "optional" : "note";
             return (
               <li key={code} data-issue-code={code} style={{ padding: "7px 9px", borderRadius: 8, background: tone.wash, border: `1px solid ${tone.edge}` }}>
                 <div style={{ fontWeight: 700, color: T.ink, fontSize: 12.25 }}>
-                  {g.title} <span style={{ fontWeight: 600, fontSize: 10.5, color: tone.fg, textTransform: "uppercase", letterSpacing: "0.04em" }}>· {g.severity}</span>
+                  {g.title} <span style={{ fontWeight: 600, fontSize: 10.5, color: tone.fg, textTransform: "uppercase", letterSpacing: "0.04em" }}>· {kind}</span>
                 </div>
                 <div style={{ fontSize: 12 }}>{g.meaning}</div>
                 {g.fixLabel !== null && g.fixDoes !== null && (
