@@ -3,6 +3,7 @@ import {
   ResourcesPageShell, ResourcesSection, ResourcesHeading, ResourceCard,
 } from "../../../components/resources/ResourceComponents";
 import { RESOURCE_CARDS, GUIDE_CATEGORIES } from "./content";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -10,8 +11,8 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 export function GuidesOverview() {
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>GUIDES</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
             LAGDA product guides.
@@ -19,7 +20,7 @@ export function GuidesOverview() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             Practical guidance on using LAGDA eSignature — from preparing documents to verifying completed transactions and managing your workspace.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <ResourcesSection id="featured">

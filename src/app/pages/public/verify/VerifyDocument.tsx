@@ -5,6 +5,7 @@ import { publicVerificationService, VER_ID_RE, conversionTracker } from "../../.
 import { useProcessing } from "../../../services/processing.service";
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { RealVerifyDocument } from "./RealVerifyDocument";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -194,8 +195,8 @@ function DemoVerifyDocument() {
 
   return (
     <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
-      <section style={{ padding: "64px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-        <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>DOCUMENT VERIFICATION</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 14px" }}>
             Verify a LAGDA Document
@@ -203,7 +204,7 @@ function DemoVerifyDocument() {
           <p style={{ color: "#334155", ...GF, fontSize: 15, lineHeight: 1.7, maxWidth: 520, margin: 0 }}>
             Enter a Verification ID to check the status of a LAGDA-signed transaction. Completed transactions display a Verification ID on the signed document.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "48px 24px 80px" }}>

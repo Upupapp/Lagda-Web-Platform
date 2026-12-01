@@ -4,7 +4,7 @@ import {
 } from "../../../components/enotary/EnotaryComponents";
 import { FUTURE_CAPABILITY_CATEGORIES } from "./content";
 import { Link } from "react-router";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
@@ -39,7 +39,7 @@ export function FutureCapabilities() {
 
       {/* What notarization requires */}
       <EnotarySection id="what-notarization-requires">
-        <div style={{ maxWidth: 920, margin: "0 auto" }}>
+        <div style={{ maxWidth: 920, margin: 0 }}>
           <EnotaryHeading sub="Electronic notarization is more than a signature. It involves a commissioned Notary Public performing specific legally defined acts.">What notarization requires</EnotaryHeading>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {WHAT_NOTARY_DOES.map(({ label, body }, i) => (
@@ -62,7 +62,7 @@ export function FutureCapabilities() {
 
       {/* Capability categories */}
       <EnotarySection id="capability-categories" light bordered>
-        <div style={{ maxWidth: 920, margin: "0 auto" }}>
+        <div style={{ maxWidth: 920, margin: 0 }}>
           <EnotaryHeading sub="Capability areas being designed for a future regulated product. All subject to Supreme Court accreditation and applicable rules.">Capability areas under exploration</EnotaryHeading>
           <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             {FUTURE_CAPABILITY_CATEGORIES.map(({ id, label, status, capabilities }) => (
@@ -89,7 +89,7 @@ export function FutureCapabilities() {
 
       {/* Future concept illustrations */}
       <EnotarySection id="session-concept" bordered>
-        <div style={{ maxWidth: 920, margin: "0 auto" }}>
+        <div style={{ maxWidth: 920, margin: 0 }}>
           <EnotaryHeading sub="Concepts for how an electronic notarization session might work — future concept only.">Session concept</EnotaryHeading>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
             <FutureConceptCard label="Identity and appearance verification">
@@ -107,7 +107,7 @@ export function FutureCapabilities() {
 
       {/* What this is not */}
       <EnotarySection id="what-this-is-not" light bordered>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+        <div style={{ maxWidth: 820, margin: 0 }}>
           <EnotaryHeading>What LAGDA eNotary is not</EnotaryHeading>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {[

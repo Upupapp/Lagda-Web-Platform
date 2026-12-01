@@ -10,6 +10,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 export const GF: CSSProperties = { fontFamily: "'Geist', sans-serif" };
 export const GM: CSSProperties = { fontFamily: "'Geist Mono', monospace" };
@@ -37,8 +38,8 @@ export interface TocEntry { readonly id: string; readonly title: string }
 export function LegalShell({ meta, toc, children }: { meta: LegalMeta; toc: readonly TocEntry[]; children: ReactNode }) {
   return (
     <div style={{ background: "#ffffff", minHeight: "100vh", color: NAVY, ...GF }}>
-      <section style={{ padding: "64px 24px 40px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
-        <div style={{ maxWidth: 780, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: AZURE, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>LEGAL</p>
           <h1 style={{ color: NAVY, ...GF, fontSize: "clamp(26px, 4vw, 40px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 12px" }}>{meta.title}</h1>
           <p style={{ color: SLATE, ...GF, fontSize: 15, margin: "0 0 14px" }}>{COMPANY} — the LAGDA platform</p>
@@ -47,10 +48,12 @@ export function LegalShell({ meta, toc, children }: { meta: LegalMeta; toc: read
             <span style={{ color: SLATE, ...GM, fontSize: 11, padding: "4px 9px", borderRadius: 4, background: "#F1F5F9", border: "1px solid #E2E8F0" }}>Version {meta.version}</span>
             <span style={{ color: SLATE, ...GM, fontSize: 11, padding: "4px 9px", borderRadius: 4, background: "#F1F5F9", border: "1px solid #E2E8F0" }}>Dated {meta.date}</span>
           </div>
-        </div>
+        </HeroSplit>
       </section>
 
-      <div style={{ maxWidth: 780, margin: "0 auto", padding: "0 24px 80px" }}>
+      {/* The reading column starts at the hero's left edge (.pub-wrap). */}
+      <div className="pub-wrap" style={{ paddingBottom: 80 }}>
+      <div style={{ maxWidth: 780 }}>
         <nav aria-label="Contents" style={{ margin: "28px 0 8px", padding: "16px 20px", background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10 }}>
           <p style={{ color: SLATE, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", margin: "0 0 10px" }}>CONTENTS</p>
           <ol style={{ margin: 0, padding: "0 0 0 20px", columns: 2, columnGap: 24 }}>
@@ -68,6 +71,7 @@ export function LegalShell({ meta, toc, children }: { meta: LegalMeta; toc: read
             The <Link to="/legal/privacy" style={{ color: AZURE, textDecoration: "underline" }}>Privacy Policy</Link>, <Link to="/legal/terms" style={{ color: AZURE, textDecoration: "underline" }}>Terms of Service</Link> and <Link to="/legal/accessibility" style={{ color: AZURE, textDecoration: "underline" }}>Accessibility Statement</Link> are published together.
           </p>
         </div>
+      </div>
       </div>
       <style>{`
         @media (max-width: 560px) { nav[aria-label="Contents"] ol { columns: 1; } }

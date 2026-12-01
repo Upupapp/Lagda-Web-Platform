@@ -10,6 +10,7 @@ import { demoRequestService, conversionTracker } from "../../../services/public"
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { publicInquiriesService, inquiryErrorMessage } from "../../../services/real/public-inquiries.service";
 import { ENOTARY_STATUS, ENOTARY_QUALIFIER } from "../../../config/enotary-disclaimer";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -161,8 +162,8 @@ export function BookADemo() {
 
   return (
     <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
-      <section style={{ padding: "64px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-        <div style={{ maxWidth: 680, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>BOOK A DEMO</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 14px" }}>
             See LAGDA in action
@@ -177,7 +178,7 @@ export function BookADemo() {
               <Link to="/book-a-demo" style={{ color: "#64748B", ...GF, fontSize: 11, textDecoration: "none" }}>Clear</Link>
             </div>
           )}
-        </div>
+        </HeroSplit>
       </section>
 
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "48px 24px 80px" }}>

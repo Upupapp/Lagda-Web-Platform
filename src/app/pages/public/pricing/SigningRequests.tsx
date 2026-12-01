@@ -4,6 +4,7 @@ import {
 } from "../../../components/pricing/PricingComponents";
 import { SIGNING_REQUEST_NOTES } from "./content";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -49,8 +50,8 @@ function SigningRequestMockup() {
 export function SigningRequests() {
   return (
     <PricingPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>SIGNING REQUESTS</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
             How signing requests are counted.
@@ -58,7 +59,7 @@ export function SigningRequests() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             Understanding what counts toward your plan allowance helps you manage your LAGDA workspace effectively.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="notes">

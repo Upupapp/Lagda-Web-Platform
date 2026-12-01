@@ -10,6 +10,7 @@ import type {
   PublicHeadingProps,
 } from "../public/PublicKit";
 import { IconTile } from "../public/LineIcon";
+import { useSectionHeroVisual } from "../public/useSectionHeroVisual";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -364,20 +365,20 @@ export function PageHero({
   sub: string;
   children?: React.ReactNode;
   gradient?: string;
-  // Optional right-column visual (e.g. an interactive logo/mockup). When
-  // present the hero becomes a two-column layout on desktop and stacks the
-  // visual below the copy on narrow screens; omitted, the hero is unchanged
-  // single-column text as every other page already renders it.
+  // Right-column picture; stacked under the words on narrow screens.
+  // Omitted, the page's section picture (useSectionHeroVisual); null, none.
   visual?: React.ReactNode;
 }) {
+  // No picture passed: the page's own section picture, if it has one.
+  const auto = useSectionHeroVisual();
+  const picture = visual === undefined ? auto : visual;
   return (
     <section
       aria-labelledby={headingId}
       data-public-hero=""
       style={{ position: "relative", overflow: "hidden" }}
     >
-      {/* The page's waves show through the hero at full strength; a soft
-          white glow sits behind the words so they read cleanly over them. */}
+      {/* A soft white glow behind the words, over the hero band's waves. */}
       <div
         aria-hidden
         style={{
@@ -390,26 +391,14 @@ export function PageHero({
             "radial-gradient(ellipse 62% 78% at 24% 42%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.35) 46%, rgba(255,255,255,0) 72%)",
         }}
       />
+      {/* The public content width, words left and picture right
+          (.pub-wrap, .pub-hero-split in styles/public-shell.css). */}
       <div
-        className={visual ? "esig-hero-grid" : undefined}
-        style={{
-          position: "relative",
-          zIndex: 1,
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "76px 24px 60px",
-          ...(visual
-            // minmax(0, 1fr), never a bare 1fr: a 1fr track's minimum is auto,
-            // so it floors at the content's min-content width and the hero
-            // overflows. The section sets overflow:hidden, so that surplus is
-            // CLIPPED rather than scrollable — which is how a 153px-wide
-            // "Verify a Document" link ended up at x 210..363 on a 320px
-            // viewport, visible to the tab order and to nobody else.
-            ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "40px 56px", alignItems: "center" }
-            : {}),
-        }}
+        className="pub-wrap pub-hero-split"
+        data-single={picture ? undefined : ""}
+        style={{ position: "relative", zIndex: 1 }}
       >
-        <div style={{ minWidth: 0 }}>
+        <div className="pub-hero-split-text">
           <p
             style={{
               color: NAVY,
@@ -418,7 +407,7 @@ export function PageHero({
               fontWeight: 600,
               letterSpacing: "0.14em",
               textTransform: "uppercase",
-              marginBottom: 18,
+              marginBottom: 16,
             }}
           >
             {eyebrow}
@@ -428,25 +417,24 @@ export function PageHero({
             style={{
               color: INK,
               ...SERIF,
-              fontSize: "clamp(34px, 5.2vw, 62px)",
+              fontSize: "clamp(32px, 3.4vw, 52px)",
               fontWeight: 400,
               lineHeight: 1.08,
               margin: 0,
-              marginBottom: 20,
+              marginBottom: 18,
               letterSpacing: "-0.015em",
-              maxWidth: 820,
             }}
           >
             {heading}
           </h1>
           <p
             style={{
-              color: "#475569",
+              color: "#3D4A63",
               ...GF,
-              fontSize: "clamp(16px, 2vw, 19px)",
-              lineHeight: 1.7,
+              fontSize: "clamp(16px, 1.25vw, 18px)",
+              lineHeight: 1.65,
               margin: 0,
-              marginBottom: children ? 34 : 0,
+              marginBottom: children ? 30 : 0,
               maxWidth: 620,
             }}
           >
@@ -454,22 +442,8 @@ export function PageHero({
           </p>
           {children}
         </div>
-        {visual && (
-          <div className="esig-hero-visual" style={{ flexShrink: 0 }}>
-            {visual}
-          </div>
-        )}
+        {picture ? <div className="pub-hero-split-visual">{picture}</div> : null}
       </div>
-      {visual && (
-        <style>{`
-          @media (max-width: 860px) {
-            /* Same rule as above: the single stacked column must also be
-               allowed to shrink below its content. */
-            .esig-hero-grid { grid-template-columns: minmax(0, 1fr) !important; }
-            .esig-hero-visual { justify-self: center; }
-          }
-        `}</style>
-      )}
     </section>
   );
 }

@@ -17,6 +17,7 @@ import {
 } from "../../../components/resources/ResourceComponents";
 import { API_BASE_URL, USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { ENOTARY_DISCLAIMER } from "../../../config/enotary-disclaimer";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -106,8 +107,8 @@ export function ServiceStatus() {
 
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "64px 24px 32px" }}>
-        <div style={{ maxWidth: 780, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>SERVICE STATUS</p>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
             <div>
@@ -132,7 +133,7 @@ export function ServiceStatus() {
               )}
             </div>
           </div>
-        </div>
+        </HeroSplit>
       </section>
 
       <div style={{ maxWidth: 780, margin: "0 auto", padding: "0 24px 24px" }}>

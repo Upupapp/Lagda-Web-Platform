@@ -7,7 +7,7 @@ import { parseContactCategory, CONTACT_CATEGORY_LABELS, VALID_CONTACT_CATEGORIES
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { publicInquiriesService, inquiryErrorMessage } from "../../../services/real/public-inquiries.service";
 import { IconTile } from "@/app/components/public/LineIcon";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { ContactHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };

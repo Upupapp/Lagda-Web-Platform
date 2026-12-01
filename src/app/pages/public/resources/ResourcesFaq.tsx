@@ -2,6 +2,7 @@ import {
   ResourcesPageShell, ResourcesSection, ResourcesHeading, FaqAccordion, EduDisclaimer,
 } from "../../../components/resources/ResourceComponents";
 import { GENERAL_FAQ_GROUPS } from "./content";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -9,21 +10,21 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 export function ResourcesFaq() {
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
-          <p style={{ color: "#38bdf8", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>FREQUENTLY ASKED QUESTIONS</p>
-          <h1 style={{ color: "white", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
+          <p style={{ color: "#0B3981", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>FREQUENTLY ASKED QUESTIONS</p>
+          <h1 style={{ color: "#0B1730", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
             LAGDA FAQ
           </h1>
-          <p style={{ color: "#94A3B8", ...GF, fontSize: 16, lineHeight: 1.65 }}>
+          <p style={{ color: "#3D4A63", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             Common questions about LAGDA eSignature, Document Verification, security, plans, and legal considerations.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       {GENERAL_FAQ_GROUPS.map((group, idx) => (
         <ResourcesSection key={group.id} id={group.id} light={idx % 2 === 1} bordered={idx % 2 === 1}>
-          <div style={{ maxWidth: 720, margin: "0 auto" }}>
+          <div style={{ maxWidth: 720, margin: 0 }}>
             <ResourcesHeading eyebrow="FAQ" id={`${group.id}-h`} heading={group.title} />
             <FaqAccordion items={group.items} />
           </div>
@@ -31,7 +32,7 @@ export function ResourcesFaq() {
       ))}
 
       <ResourcesSection id="disclaimer">
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <div style={{ maxWidth: 720, margin: 0 }}>
           <EduDisclaimer />
           <p style={{ color: "#7C8DA4", ...GF, fontSize: 12, lineHeight: 1.65, marginTop: 12 }}>
             Some documents may still require wet signatures, notarization, personal appearance, witnesses, or other legal formalities. Users remain responsible for determining the requirements that apply to each transaction.

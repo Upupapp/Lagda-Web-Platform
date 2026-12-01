@@ -8,6 +8,7 @@ import { SectionTabs } from "../public/SectionTabs";
 import { PublicSection, PublicHeading } from "../public/PublicKit";
 import type { PublicSectionProps, PublicHeadingProps } from "../public/PublicKit";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "../public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -53,8 +54,11 @@ export function GuideLayout({ hero, children }: { hero: React.ReactNode; childre
   return (
     <>
       {hero}
-      <div style={{ maxWidth: 780, margin: "0 auto", padding: "0 24px 80px" }}>
-        {children}
+      {/* The reading column starts at the hero's left edge (.pub-wrap). */}
+      <div className="pub-wrap" style={{ paddingBottom: 80 }}>
+        <div style={{ maxWidth: 780 }}>
+          {children}
+        </div>
       </div>
     </>
   );
@@ -62,12 +66,12 @@ export function GuideLayout({ hero, children }: { hero: React.ReactNode; childre
 
 export function GuideHero({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) {
   return (
-    <section style={{ padding: "64px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-      <div style={{ maxWidth: 780, margin: "0 auto" }}>
-        <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{eyebrow}</p>
-        <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4.5vw, 42px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 16px" }}>{title}</h1>
-        <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65, margin: 0 }}>{sub}</p>
-      </div>
+    <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+      <HeroSplit>
+        <p style={{ color: "#0B3981", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{eyebrow}</p>
+        <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(32px, 3.4vw, 52px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>{title}</h1>
+        <p style={{ color: "#3D4A63", ...GF, fontSize: 17, lineHeight: 1.65, margin: 0, maxWidth: 620 }}>{sub}</p>
+      </HeroSplit>
     </section>
   );
 }

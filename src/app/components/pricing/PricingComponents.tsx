@@ -12,7 +12,7 @@ import { PublicSection, PublicHeading } from "../public/PublicKit";
 import type { PublicSectionProps, PublicHeadingProps } from "../public/PublicKit";
 import { ON_LIGHT } from "../../utils/on-light";
 import { PlanCarousel } from "./PlanCarousel";
-import { HeroSplit } from "../public/HeroVisual";
+import { HeroSplit } from "../public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -263,21 +263,15 @@ export function PricingHeading(props: PublicHeadingProps) {
   return <PublicHeading {...props} />;
 }
 
-// `visual`: a picture beside the words (the Pricing overview's); without one
-// the hero stays a single centred column.
+// `visual`: the picture beside the words; omitted, the Pricing section's.
 export function PricingHero({ heading, sub, visual }: { heading: string; sub: string; visual?: React.ReactNode }) {
-  const words = (
-    <>
-      <p style={{ color: ON_LIGHT.azure, ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>LAGDA ESIGNATURE</p>
-      <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(28px, 5vw, 52px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 20px" }}>{heading}</h1>
-      <p style={{ color: ON_LIGHT.slate, ...GF, fontSize: 17, lineHeight: 1.65, margin: visual ? 0 : "0 auto" }}>{sub}</p>
-    </>
-  );
   return (
-    <section data-public-hero="" style={{ padding: visual ? "72px 24px 60px" : "80px 24px 64px", textAlign: visual ? undefined : "center" }}>
-      {visual
-        ? <HeroSplit visual={visual}>{words}</HeroSplit>
-        : <div style={{ maxWidth: 720, margin: "0 auto" }}>{words}</div>}
+    <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+      <HeroSplit visual={visual}>
+        <p style={{ color: ON_LIGHT.azure, ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>LAGDA ESIGNATURE</p>
+        <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(32px, 3.4vw, 52px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.03em", margin: "0 0 18px" }}>{heading}</h1>
+        <p style={{ color: "#3D4A63", ...GF, fontSize: 17, lineHeight: 1.65, margin: 0, maxWidth: 620 }}>{sub}</p>
+      </HeroSplit>
     </section>
   );
 }

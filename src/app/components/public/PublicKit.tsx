@@ -65,7 +65,9 @@ export function PublicSection({
       }}
     >
       {/* Content max-width is a token concern, not a per-section one. */}
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: d.padding }}>
+      {/* .pub-wrap: the public content width and gutter, shared with the
+          heroes so every section starts at the same left edge. */}
+      <div className="pub-wrap" style={{ maxWidth: 1200, margin: "0 auto", padding: d.padding }}>
         {children}
       </div>
     </section>

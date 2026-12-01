@@ -3,6 +3,7 @@ import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -29,8 +30,8 @@ const TEMPLATE_USES = [
 export function TemplatesByPlan() {
   return (
     <PricingPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>TEMPLATES BY PLAN</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
             Template access by plan.
@@ -38,11 +39,11 @@ export function TemplatesByPlan() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             A LAGDA template is a reusable document workflow that may retain document files, fields, participant roles, routing, authentication rules, and branding.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="what-is-template" light bordered>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <div style={{ maxWidth: 720, margin: 0 }}>
           <PricingHeading eyebrow="What is a template?" id="def-h2" heading="A template is a reusable workflow, not just a file." sub="Unlike a stored document, a LAGDA template preserves the full workflow configuration — participant roles, routing order, authentication requirements, field placement, and branding." />
           <p style={{ color: "#64748B", ...GF, fontSize: 14, lineHeight: 1.65 }}>
             When you use a template to start a new transaction, a new copy of the document is prepared with the template's configuration pre-applied. You can adjust participant details without changing the underlying template.
@@ -93,7 +94,7 @@ export function TemplatesByPlan() {
 
       <PricingSection id="examples" light bordered>
         <PricingHeading eyebrow="Example uses" id="ex-h2" heading="Common template scenarios." center />
-        <div style={{ display: "grid", gap: 12, maxWidth: 900, margin: "0 auto" }} className="ex-grid">
+        <div style={{ display: "grid", gap: 12, maxWidth: 900, margin: 0 }} className="ex-grid">
           {TEMPLATE_USES.map(({ title, desc }) => (
             <div key={title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "14px 18px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
               <p style={{ color: "#07111F", ...GF, fontSize: 13, fontWeight: 700, margin: "0 0 4px" }}>{title}</p>

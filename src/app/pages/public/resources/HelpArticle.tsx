@@ -7,6 +7,7 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { ResourcesPageShell, ResourcesSection } from "../../../components/resources/ResourceComponents";
 import { HELP_ARTICLES, findHelpArticle, helpArticlePath } from "../../../content/help-articles";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -38,8 +39,8 @@ export function HelpArticle() {
 
   return (
     <ResourcesPageShell>
-      <section style={{ padding: "48px 24px 32px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
-        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <nav aria-label="Breadcrumb" style={{ marginBottom: 18 }}>
             <Link to="/help" style={{ color: AZURE, ...GF, fontSize: 13, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
               <ArrowLeft size={14} aria-hidden /> Help Center
@@ -48,7 +49,7 @@ export function HelpArticle() {
           <p style={{ color: AZURE, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10 }}>{article.category}</p>
           <h1 style={{ color: NAVY, ...GF, fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 900, lineHeight: 1.15, letterSpacing: "-0.02em", margin: "0 0 12px" }}>{article.title}</h1>
           <p style={{ color: INK, ...GF, fontSize: 16, lineHeight: 1.65, margin: 0, maxWidth: 640 }}>{article.summary}</p>
-        </div>
+        </HeroSplit>
       </section>
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "8px 24px 72px" }}>

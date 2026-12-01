@@ -5,7 +5,7 @@ import {
   ResourcesPageShell, ResourcesSection,
 } from "../../../components/resources/ResourceComponents";
 import { HELP_ARTICLES, HELP_CATEGORIES, helpArticlePath } from "../../../content/help-articles";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { HelpHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };

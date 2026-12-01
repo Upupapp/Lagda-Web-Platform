@@ -4,7 +4,7 @@ import {
   EnotarySection, EnotaryHeading, AccreditationTimeline,
 } from "../../../components/enotary/EnotaryComponents";
 import { ROADMAP_STAGES } from "./content";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
@@ -45,7 +45,7 @@ export function AccreditationRoadmap() {
 
       {/* Why accreditation */}
       <EnotarySection id="why">
-        <div style={{ maxWidth: 920, margin: "0 auto" }}>
+        <div style={{ maxWidth: 920, margin: 0 }}>
           <EnotaryHeading sub="Understanding why Supreme Court accreditation is required — not optional — for LAGDA eNotary to operate.">Why accreditation is required</EnotaryHeading>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
             {WHY_ACCREDITATION.map(({ heading, body }) => (
@@ -60,7 +60,7 @@ export function AccreditationRoadmap() {
 
       {/* Timeline */}
       <EnotarySection id="timeline" light bordered>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+        <div style={{ maxWidth: 820, margin: 0 }}>
           <EnotaryHeading sub="Our current stage and the stages ahead — subject to regulatory timelines outside our control.">Accreditation stages</EnotaryHeading>
 
           {/* Legend */}
@@ -79,7 +79,7 @@ export function AccreditationRoadmap() {
 
       {/* Regulatory note */}
       <EnotarySection id="regulatory-note" bordered>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+        <div style={{ maxWidth: 820, margin: 0 }}>
           <EnotaryHeading>Important notes on this roadmap</EnotaryHeading>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {[

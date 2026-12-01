@@ -1,12 +1,15 @@
-// The right-hand picture in a section overview's hero: a landing-page photo in
-// a 22px-rounded card, with three or four white pills floating round its edges,
-// each naming one thing the section is about (Prepare, Sign, Verify ...). It
-// carries over the floating badges of the old eSignature hero, with line icons.
+// The right-hand picture in a public page's hero: a landing-page photo in a
+// 22px-rounded card, with white pills floating round its edges, each naming one
+// thing the section is about (Prepare, Sign, Verify ...). It carries over the
+// floating badges of the old eSignature hero, with line icons.
 //
 // Decorative: the words repeat what the page says, so the whole picture is
 // hidden from assistive technology and the photo has an empty alt. On narrow
 // screens it stacks under the hero's words, the pills tucked inside the card's
 // edges so nothing reaches past the screen (styles/public-shell.css, .pub-hv).
+//
+// `size`: "lg" (470px, up to four pills) on the section overviews, "sm" (420px)
+// on the pages inside a section.
 
 import type { LucideIcon } from "lucide-react";
 
@@ -16,7 +19,7 @@ export interface HeroChip {
 }
 
 export function HeroVisual({
-  photo, chips, tone = "navy", position,
+  photo, chips, tone = "navy", position, size = "lg",
 }: {
   /** An image from src/assets/landing. */
   photo: string;
@@ -25,9 +28,10 @@ export function HeroVisual({
   tone?: "navy" | "purple";
   /** CSS object-position for the photo, when its subject is off centre. */
   position?: string;
+  size?: "lg" | "sm";
 }) {
   return (
-    <div className="pub-hv" data-tone={tone} aria-hidden="true">
+    <div className="pub-hv" data-tone={tone} data-size={size} aria-hidden="true">
       <div className="pub-hv-card">
         <img src={photo} alt="" decoding="async" style={position ? { objectPosition: position } : undefined} />
       </div>
@@ -39,19 +43,6 @@ export function HeroVisual({
           {label}
         </span>
       ))}
-    </div>
-  );
-}
-
-/**
- * Two columns for a hero that was a single centred column: its words on the
- * left, `visual` on the right; stacked on narrow screens.
- */
-export function HeroSplit({ children, visual }: { children: React.ReactNode; visual: React.ReactNode }) {
-  return (
-    <div className="pub-hero-split">
-      <div className="pub-hero-split-text">{children}</div>
-      <div className="pub-hero-split-visual">{visual}</div>
     </div>
   );
 }

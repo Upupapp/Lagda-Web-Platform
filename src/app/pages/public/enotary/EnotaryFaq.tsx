@@ -4,7 +4,7 @@ import {
   EnotarySection, EnotaryHeading, EnotaryFaqGroup,
 } from "../../../components/enotary/EnotaryComponents";
 import { ENOTARY_FAQ_GROUPS } from "./content";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
@@ -31,7 +31,7 @@ export function EnotaryFaq() {
 
       {/* FAQ groups */}
       <EnotarySection id="faq">
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+        <div style={{ maxWidth: 820, margin: 0 }}>
           {ENOTARY_FAQ_GROUPS.map((group) => (
             <EnotaryFaqGroup key={group.id} group={group} />
           ))}
@@ -40,7 +40,7 @@ export function EnotaryFaq() {
 
       {/* Responsible use note */}
       <EnotarySection id="responsible-use" light bordered>
-        <div style={{ maxWidth: 820, margin: "0 auto" }}>
+        <div style={{ maxWidth: 820, margin: 0 }}>
           <EnotaryHeading>Legal formalities reminder</EnotaryHeading>
           <div style={{ background: "rgba(91,42,134,0.06)", border: "1px solid rgba(122,68,168,0.2)", borderRadius: 10, padding: "16px 20px", marginBottom: 20 }}>
             <p style={{ color: "#5B2A86", ...GF, fontSize: 14, lineHeight: 1.7, margin: 0 }}>

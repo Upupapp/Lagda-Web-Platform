@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -23,16 +24,18 @@ function UL({ items }: { items: string[] }) {
 export function Accessibility() {
   return (
     <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
-      <section style={{ padding: "72px 24px 48px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
-        <div style={{ maxWidth: 780, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>LEGAL</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em", margin: "0 0 14px" }}>Accessibility Statement</h1>
           <p style={{ color: "#64748B", ...GF, fontSize: 15, margin: "0 0 10px" }}>UpUp Technologies — LAGDA Platform</p>
-          <span style={{ color: "#94A3B8", ...GM, fontSize: 10 }}>Updated: July 2026</span>
-        </div>
+          <span style={{ color: "#5B6776", ...GM, fontSize: 10 }}>Updated: July 2026</span>
+        </HeroSplit>
       </section>
 
-      <div style={{ maxWidth: 780, margin: "0 auto", padding: "0 24px 80px" }}>
+      {/* The reading column starts at the hero's left edge (.pub-wrap). */}
+      <div className="pub-wrap" style={{ paddingBottom: 80 }}>
+      <div style={{ maxWidth: 780 }}>
 
         <LegalSection id="commitment" title="Our commitment">
           <P>UpUp Technologies is committed to making the LAGDA platform accessible to all users, including people with disabilities. We aim to align the LAGDA public website and product interfaces with recognized accessibility practices.</P>
@@ -91,6 +94,7 @@ export function Accessibility() {
             LAGDA aims to align its public website and product interfaces with recognized accessibility practices. This statement describes our current approach and does not claim formal conformance to any standard unless a completed audit confirms it.
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

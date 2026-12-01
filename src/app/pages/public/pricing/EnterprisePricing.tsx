@@ -4,6 +4,7 @@ import {
 } from "../../../components/pricing/PricingComponents";
 import { ENTERPRISE_NEEDS } from "./content";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -11,8 +12,8 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 export function EnterprisePricing() {
   return (
     <PricingPageShell>
-      <section style={{ padding: "80px 24px 64px", background: "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0,120,212,0.1) 0%, transparent 70%)" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>ENTERPRISE · COMING SOON</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(28px, 5vw, 50px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 20px" }}>
             Built for organizations with complex requirements.
@@ -24,12 +25,12 @@ export function EnterprisePricing() {
             <Link to="/contact" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 15, fontWeight: 700, padding: "13px 32px", borderRadius: 8, textDecoration: "none", minHeight: 48, display: "flex", alignItems: "center" }}>Ask About Enterprise</Link>
             <Link to="/pricing/compare" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 15, fontWeight: 600, padding: "13px 32px", borderRadius: 8, textDecoration: "none", minHeight: 48, display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.14)" }}>See Business</Link>
           </div>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="needs">
         <PricingHeading eyebrow="Enterprise requirements" id="needs-h2" heading="When organizations consider Enterprise." center />
-        <div style={{ display: "grid", gap: 16, maxWidth: 900, margin: "0 auto" }} className="needs-grid">
+        <div style={{ display: "grid", gap: 16, maxWidth: 900, margin: 0 }} className="needs-grid">
           {ENTERPRISE_NEEDS.map(({ icon, title, desc }) => (
             <div key={title} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 12, padding: "18px 20px", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
               <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -46,7 +47,7 @@ export function EnterprisePricing() {
       </PricingSection>
 
       <PricingSection id="capabilities" light bordered>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <div style={{ maxWidth: 720, margin: 0 }}>
           <PricingHeading eyebrow="Enterprise capabilities" id="cap-h2" heading="What Enterprise will include." sub="Enterprise builds on Business. Everything listed as Included works in Business today." />
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {[
@@ -72,7 +73,7 @@ export function EnterprisePricing() {
 
       <PricingSection id="process">
         <PricingHeading eyebrow="Process" id="proc-h2" heading="How Enterprise arrangements work." center />
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 600, margin: "0 auto" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 600, margin: 0 }}>
           {[
             { num: "01", title: "Contact sales",           desc: "Tell us about your organization's requirements, volume, and workflow." },
             { num: "02", title: "Start on Business",       desc: "Business has your team, branding and administration today, while Enterprise is prepared." },

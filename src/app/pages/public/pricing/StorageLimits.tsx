@@ -4,6 +4,7 @@ import {
 } from "../../../components/pricing/PricingComponents";
 import { STORAGE_CATEGORIES } from "./content";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -45,8 +46,8 @@ function StorageMockup() {
 export function StorageLimits() {
   return (
     <PricingPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>STORAGE</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
             Document storage in your LAGDA workspace.
@@ -54,7 +55,7 @@ export function StorageLimits() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             Storage covers the documents, records, templates, and workspace assets associated with your account. Free has 500 MB, Personal 5 GB and Business 50 GB shared by the team.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="categories">

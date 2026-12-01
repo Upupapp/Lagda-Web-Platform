@@ -5,6 +5,7 @@ import {
   PricingPageShell, PricingSection, PricingHeading,
   CompareTable, EnotarySeparationNote, PlanCards,
 } from "../../../components/pricing/PricingComponents";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -19,8 +20,8 @@ export function ComparePlans() {
   const signedIn = useSignedIn();
   return (
     <PricingPageShell>
-      <section style={{ padding: "64px 24px 48px", background: "radial-gradient(ellipse 70% 40% at 50% 0%, rgba(0,120,212,0.1) 0%, transparent 70%)" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", textAlign: "center" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>PLAN COMPARISON</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
             Compare LAGDA eSignature Plans
@@ -28,7 +29,7 @@ export function ComparePlans() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65, maxWidth: 640, margin: "0 auto" }}>
             What each plan includes today. Free is free, always; Personal is {monthly("personal")} a month and Business {monthly("business")} per user a month (test-mode prices, final prices confirmed at launch); Enterprise is coming soon.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="plan-cards">

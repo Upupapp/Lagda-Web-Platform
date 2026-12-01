@@ -3,6 +3,7 @@ import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -59,8 +60,8 @@ const SELECTION_FACTORS = [
 export function AuthByPlan() {
   return (
     <PricingPageShell>
-      <section style={{ padding: "64px 24px 48px" }}>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+        <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>AUTHENTICATION BY PLAN</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
             Signer authentication methods and plan availability.
@@ -68,7 +69,7 @@ export function AuthByPlan() {
           <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
             Authentication helps increase confidence that the intended participant is acting. Every plan, Free included, has the same methods today.
           </p>
-        </div>
+        </HeroSplit>
       </section>
 
       <PricingSection id="methods">

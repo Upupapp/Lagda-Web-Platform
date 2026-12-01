@@ -4,7 +4,7 @@ import {
 } from "../../../components/resources/ResourceComponents";
 import { RESOURCE_CARDS, GUIDE_CATEGORIES } from "./content";
 import { IconTile } from "@/app/components/public/LineIcon";
-import { HeroSplit } from "@/app/components/public/HeroVisual";
+import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { ResourcesHeroVisual } from "@/app/components/public/SectionHeroVisuals";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
@@ -85,7 +85,7 @@ export function ResourcesOverview() {
 
       {/* Legal context */}
       <ResourcesSection id="legal-context" light bordered>
-        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+        <div style={{ maxWidth: 720, margin: 0 }}>
           <ResourcesHeading eyebrow="Legal and policy" id="legal-h2" heading="Privacy, terms, and legal information." />
           <div style={{ display: "grid", gap: 10 }}>
             {[
