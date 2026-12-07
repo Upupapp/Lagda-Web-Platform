@@ -693,13 +693,13 @@ function buildSettingsResults(query: string): GlobalSearchResult[] {
 
 // Help and resource fixtures — public/approved routes only
 const HELP_FIXTURES = [
-  { id: "h_faq",          label: "Frequently Asked Questions",      path: "/resources/faq",               desc: "Answers to common questions" },
-  { id: "h_guides",       label: "Guides",                           path: "/resources/guides",             desc: "Step-by-step product guides" },
+  { id: "h_faq",          label: "Frequently Asked Questions",      path: "/help#faq",               desc: "Answers to common questions" },
+  { id: "h_guides",       label: "Guides",                           path: "/help",             desc: "Step-by-step product guides" },
   { id: "h_legal",        label: "Legal Framework",                  path: "/resources/legal-framework",    desc: "Philippine laws governing eSignature" },
-  { id: "h_docverify",    label: "Document Verification Guide",      path: "/resources/document-verification-guide", desc: "How to verify LAGDA documents" },
-  { id: "h_authguide",    label: "Authentication Guide",             path: "/resources/authentication-guide", desc: "Signer authentication methods" },
-  { id: "h_templates",    label: "Templates Guide",                  path: "/resources/templates-guide",   desc: "How to create and use templates" },
-  { id: "h_security",     label: "Security Guide",                   path: "/resources/security-guide",    desc: "Security and privacy practices" },
+  { id: "h_docverify",    label: "Document Verification Guide",      path: "/verify#verification-guide", desc: "How to verify LAGDA documents" },
+  { id: "h_authguide",    label: "Authentication Guide",             path: "/security#authentication-guide", desc: "Signer authentication methods" },
+  { id: "h_templates",    label: "Templates Guide",                  path: "/help#templates-guide",   desc: "How to create and use templates" },
+  { id: "h_security",     label: "Security Guide",                   path: "/security#security-guide",    desc: "Security and privacy practices" },
   { id: "h_help",         label: "Help Center",                      path: "/help",                         desc: "All help articles and support" },
   { id: "h_contact",      label: "Contact Support",                  path: "/contact",                      desc: "Get in touch with the LAGDA team" },
   { id: "h_privacy",      label: "Privacy Policy",                   path: "/legal/privacy",                desc: "How LAGDA handles your data" },
@@ -994,9 +994,9 @@ const ALL_COMMANDS: CommandPaletteCommand[] = [
 
   // Help group
   { id: "cmd_help"          as CommandPaletteCommandId, label: "Open Help Center",           group: "Help",     type: "help",        icon: "HelpCircle",      isPinnable: false, destination: { type: "internal-route", path: "/help" } },
-  { id: "cmd_guides"        as CommandPaletteCommandId, label: "Open Guides",                group: "Help",     type: "help",        icon: "BookOpen",        isPinnable: false, destination: { type: "internal-route", path: "/resources/guides" } },
+  { id: "cmd_guides"        as CommandPaletteCommandId, label: "Open Guides",                group: "Help",     type: "help",        icon: "BookOpen",        isPinnable: false, destination: { type: "internal-route", path: "/help" } },
   { id: "cmd_legalframework"as CommandPaletteCommandId, label: "Legal Framework",            group: "Help",     type: "help",        icon: "Scale",           isPinnable: false, destination: { type: "internal-route", path: "/resources/legal-framework" } },
-  { id: "cmd_verifyguide"   as CommandPaletteCommandId, label: "Document Verification Guide",group: "Help",     type: "help",        icon: "FileSearch",      isPinnable: false, destination: { type: "internal-route", path: "/resources/document-verification-guide" } },
+  { id: "cmd_verifyguide"   as CommandPaletteCommandId, label: "Document Verification Guide",group: "Help",     type: "help",        icon: "FileSearch",      isPinnable: false, destination: { type: "internal-route", path: "/verify#verification-guide" } },
   { id: "cmd_support"       as CommandPaletteCommandId, label: "Contact Support",            group: "Help",     type: "help",        icon: "MessageCircle",   isPinnable: false, destination: { type: "internal-route", path: "/contact" } },
 ];
 

@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote, AvailBadge,
@@ -41,7 +42,7 @@ export function SecuritySignerAuth() {
                   <td style={{ padding: "10px 12px", color: "#07111F", ...GF, fontSize: 12, fontWeight: 600 }}>{row.method}</td>
                   <td style={{ padding: "10px 12px", color: "#334155", ...GF, fontSize: 12 }}>{row.experience}</td>
                   <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                    <span style={{ color: row.independentChannel ? "#16A34A" : "#94A3B8", fontSize: 14 }}>{row.independentChannel ? "✓" : "—"}</span>
+                    <span style={{ color: row.independentChannel ? ON_LIGHT.success : ON_LIGHT.muted, fontSize: 14 }}>{row.independentChannel ? "✓" : "—"}</span>
                   </td>
                   <td style={{ padding: "10px 12px" }}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
@@ -109,18 +110,18 @@ export function SecuritySignerAuth() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Signer Authentication (Features)", desc: "Feature-level explanation of each method", path: "/features/signer-authentication" },
-        { label: "Identity Verification",            desc: "How LAGDA layers identity evidence", path: "/security/identity-verification" },
-        { label: "Audit Trail",                      desc: "Evidence recorded for each authentication event", path: "/security/audit-trail" },
+        { label: "Signer Authentication (Features)", desc: "Feature-level explanation of each method", path: "/features#signer-authentication" },
+        { label: "Identity Verification",            desc: "How LAGDA layers identity evidence", path: "/security#identity-verification" },
+        { label: "Audit Trail",                      desc: "Evidence recorded for each authentication event", path: "/security#audit-trail" },
       ]} />
 
       <PageCTA
         heading="Explore Identity Verification next."
         sub="Authentication is one layer. Identity-aware signing layers access, intent, and authentication evidence together."
         primaryLabel="Identity Verification"
-        primaryPath="/security/identity-verification"
+        primaryPath="/security#identity-verification"
         secondaryLabel="View Auth Methods"
-        secondaryPath="/features/signer-authentication"
+        secondaryPath="/features#signer-authentication"
       />
       <LegalNote />
     </SecurityPageShell>

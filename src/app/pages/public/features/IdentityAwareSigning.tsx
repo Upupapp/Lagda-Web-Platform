@@ -96,30 +96,30 @@ export function IdentityAwareSigning() {
             { label: "Authenticator app (Planned)", strength: 3, note: "Planned as a signer step, not available yet. Would be a time-based code from an enrolled app — independent of email." },
             { label: "Enterprise SSO (Planned)", strength: 4, note: "Planned, not available yet. The organization would control the identity claim and authentication standards." },
           ].map((a) => (
-            <div key={a.label} style={{ display: "flex", gap: 14, alignItems: "center", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "10px 14px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
+            <div key={a.label} style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 10, padding: "10px 14px", boxShadow: "0 1px 4px rgba(7,17,31,0.06)" }}>
               <span style={{ color: "#334155", ...GF, fontSize: 12, fontWeight: 600, minWidth: 160, flexShrink: 0 }}>{a.label}</span>
               <div style={{ display: "flex", gap: 3 }}>
                 {[1,2,3,4].map((n) => (
                   <div key={n} style={{ width: 14, height: 14, borderRadius: 3, background: n <= a.strength ? "#0078D4" : "rgba(0,0,0,0.08)" }} />
                 ))}
               </div>
-              <span style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.4 }}>{a.note}</span>
+              <span style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.4, flex: "1 1 220px", minWidth: 0 }}>{a.note}</span>
             </div>
           ))}
         </div>
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Audit Trail",            desc: "The complete event record for each transaction", path: "/features/audit-trail" },
-        { label: "Signer Authentication",  desc: "Configuring authentication for transactions", path: "/features/signer-authentication" },
-        { label: "Security: Identity",     desc: "Identity verification, privacy, and limitations", path: "/security/identity-verification" },
+        { label: "Audit Trail",            desc: "The complete event record for each transaction", path: "/esignature/verification-and-audit#audit-trail" },
+        { label: "Signer Authentication",  desc: "Configuring authentication for transactions", path: "/features#signer-authentication" },
+        { label: "Security: Identity",     desc: "Identity verification, privacy, and limitations", path: "/security#identity-verification" },
       ]} />
 
       <PageCTA
         heading="Explore the Audit Trail."
         sub="See every event recorded during a transaction — delivery, authentication, signing, and more."
         primaryLabel="Audit Trail"
-        primaryPath="/features/audit-trail"
+        primaryPath="/esignature/verification-and-audit#audit-trail"
         secondaryLabel="Security Overview"
         secondaryPath="/security"
       />

@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
@@ -39,7 +40,7 @@ export function SecurityAuditTrail() {
           {[
             {
               level: "Public",
-              color: "#22C55E",
+              color: ON_LIGHT.success,
               desc: "Accessible to anyone via the verification tool.",
               items: ["Verification ID", "Transaction status", "Completion date", "Document description", "File match result"],
             },
@@ -51,7 +52,7 @@ export function SecurityAuditTrail() {
             },
             {
               level: "Legal process",
-              color: "#a78bfa",
+              color: "#6D28D9",
               desc: "Full evidence package may be requested for legal or dispute resolution purposes.",
               items: ["Complete raw audit log", "Session identifiers", "Authentication event details", "Evidence bundle export"],
             },
@@ -90,8 +91,8 @@ export function SecurityAuditTrail() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Audit Trail (Features)",  desc: "Interactive event timeline and event types", path: "/features/audit-trail" },
-        { label: "Document Verification",   desc: "How the audit record supports verification", path: "/security/document-verification" },
+        { label: "Audit Trail (Features)",  desc: "Interactive event timeline and event types", path: "/esignature/verification-and-audit#audit-trail" },
+        { label: "Document Verification",   desc: "How the audit record supports verification", path: "/security#document-verification" },
         { label: "Privacy and Data",        desc: "Who can access what — and under what conditions", path: "/security/privacy-and-data-protection" },
       ]} />
 
@@ -99,9 +100,9 @@ export function SecurityAuditTrail() {
         heading="Verify a document using the audit record."
         sub="The Verification ID generated at completion is the link between the public verification record and the full audit trail."
         primaryLabel="Document Verification"
-        primaryPath="/security/document-verification"
+        primaryPath="/security#document-verification"
         secondaryLabel="Audit Trail Features"
-        secondaryPath="/features/audit-trail"
+        secondaryPath="/esignature/verification-and-audit#audit-trail"
       />
       <LegalNote />
     </SecurityPageShell>

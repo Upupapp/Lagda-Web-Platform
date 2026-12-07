@@ -79,12 +79,12 @@ const DOCS = [
 ];
 
 const CAPABILITIES = [
-  { icon: "↕️", title: "Sequential signing",    desc: "Route from office to office in order. Each step unlocks only after the previous is complete.", path: "/features/sequential-signing" },
-  { icon: "📑", title: "Templates",             desc: "Build once per form type; each department uses the same approved starting point.", path: "/features/templates" },
-  { icon: "🗂️", title: "Team workspaces",       desc: "Separate workspaces per department or unit with shared templates.", path: "/features/team-workspaces" },
-  { icon: "🔑", title: "Signer authentication", desc: "Configure authentication to match internal security policies.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Full record of who acted and when — accessible to Auditor-role members.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Document Verification", desc: "Verify any completed document against its LAGDA record.", path: "/features/document-verification" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Route from office to office in order. Each step unlocks only after the previous is complete.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📑", title: "Templates",             desc: "Build once per form type; each department uses the same approved starting point.", path: "/features#templates" },
+  { icon: "🗂️", title: "Team workspaces",       desc: "Separate workspaces per department or unit with shared templates.", path: "/features#team-workspaces" },
+  { icon: "🔑", title: "Signer authentication", desc: "Configure authentication to match internal security policies.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Full record of who acted and when — accessible to Auditor-role members.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Document Verification", desc: "Verify any completed document against its LAGDA record.", path: "/esignature/verification-and-audit#document-verification" },
 ];
 
 export function GovernmentLGU() {
@@ -156,8 +156,8 @@ export function GovernmentLGU() {
       <PageSection id="related-solutions">
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for institutional teams." center />
         <RelatedSolutions paths={[
-          { label: "Procurement",  desc: "Vendor and supplier agreements with approval routing", path: "/solutions/procurement" },
-          { label: "Business Teams", desc: "Corporate approvals and multi-department routing",  path: "/solutions/business-teams" },
+          { label: "Procurement",  desc: "Vendor and supplier agreements with approval routing", path: "/solutions/business#procurement" },
+          { label: "Business Teams", desc: "Corporate approvals and multi-department routing",  path: "/solutions/business" },
         ]} />
       </PageSection>
 

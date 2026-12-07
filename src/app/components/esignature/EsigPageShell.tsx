@@ -11,6 +11,9 @@ import type {
 } from "../public/PublicKit";
 import { IconTile } from "../public/LineIcon";
 import { useSectionHeroVisual } from "../public/useSectionHeroVisual";
+import {
+  MergedJumpNav, MergedSectionHeader, useMergedSection, useShowClosing, useMergedId, useLeadHero,
+} from "../public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -36,6 +39,9 @@ export function RelatedPages({
 }: {
   links: { label: string; desc: string; path: string }[];
 }) {
+  // A merged page's sections are the related pages; the grid would only
+  // point back at them (components/public/MergedPage.tsx).
+  if (useMergedSection()) return null;
   return (
     <section
       style={{ borderTop: "1px solid rgba(27,58,102,0.08)", background: "rgba(255,255,255,0.6)" }}
@@ -145,6 +151,8 @@ export function PageCTA({
   secondaryLabel?: string;
   secondaryPath?: string;
 }) {
+  // On a merged page, only the last section closes the page.
+  if (!useShowClosing()) return null;
   return (
     <section
       style={{
@@ -262,6 +270,8 @@ export function PageCTA({
 
 // ── Legal responsibility notice ───────────────────────────────────────────────
 export function LegalNote({ showEnotary }: { showEnotary?: boolean }) {
+  // Once per merged page, at its end.
+  if (!useShowClosing()) return null;
   return (
     <div
       style={{
@@ -372,7 +382,21 @@ export function PageHero({
   // No picture passed: the page's own section picture, if it has one.
   const auto = useSectionHeroVisual();
   const picture = visual === undefined ? auto : visual;
+  const merged = useMergedSection();
+  const sectionHeadingId = useMergedId(headingId);
+  // The lead of a merged page may carry words for the whole page.
+  const words = useLeadHero() ?? { eyebrow, heading, sub };
+  // A later section of a merged page: a section header, not a second hero.
+  if (merged?.role === "section") {
+    return (
+      <>
+        <MergedSectionHeader eyebrow={words.eyebrow} heading={words.heading} sub={words.sub} id={sectionHeadingId} />
+        {children ? <div className="pub-wrap" style={{ maxWidth: 1200, margin: "0 auto", padding: "16px 24px 0" }}>{children}</div> : null}
+      </>
+    );
+  }
   return (
+    <>
     <section
       aria-labelledby={headingId}
       data-public-hero=""
@@ -410,7 +434,7 @@ export function PageHero({
               marginBottom: 16,
             }}
           >
-            {eyebrow}
+            {words.eyebrow}
           </p>
           <h1
             id={headingId}
@@ -425,7 +449,7 @@ export function PageHero({
               letterSpacing: "-0.015em",
             }}
           >
-            {heading}
+            {words.heading}
           </h1>
           <p
             style={{
@@ -438,13 +462,16 @@ export function PageHero({
               maxWidth: 620,
             }}
           >
-            {sub}
+            {words.sub}
           </p>
           {children}
         </div>
         {picture ? <div className="pub-hero-split-visual">{picture}</div> : null}
       </div>
     </section>
+    {/* The lead of a merged page: its "On this page" links. */}
+    <MergedJumpNav />
+    </>
   );
 }
 
@@ -458,7 +485,7 @@ export function AvailBadge({
     Core: {
       bg: "rgba(34,197,94,0.1)",
       border: "rgba(34,197,94,0.3)",
-      color: "#178A4C",
+      color: ON_LIGHT.success,
       label: "Available",
     },
     Advanced: {
@@ -470,7 +497,7 @@ export function AvailBadge({
     Enterprise: {
       bg: "rgba(201,150,12,0.1)",
       border: "rgba(201,150,12,0.3)",
-      color: "#9A7208",
+      color: ON_LIGHT.gold,
       label: "Enterprise",
     },
     Planned: {

@@ -7,6 +7,7 @@ import {
 import { HELP_ARTICLES, HELP_CATEGORIES, helpArticlePath } from "../../../content/help-articles";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { HelpHeroVisual } from "@/app/components/public/SectionHeroVisuals";
+import { MergedJumpNav } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -15,19 +16,19 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 // numbered steps. The entries below are the related guide and product pages,
 // each naming the page it opens so a visitor knows where the link leads.
 const RELATED_PAGES = [
-  { id: "getting-started-1", category: "Getting Started", title: "Guides for preparing and sending a document", page: "Guides", tags: ["document", "prepare", "upload", "start", "send", "signing", "workflow"], path: "/resources/guides" },
-  { id: "getting-started-2", category: "Getting Started", title: "How participant roles work", page: "Participant Roles", tags: ["participants", "signer", "add", "recipient"], path: "/features/participant-roles" },
-  { id: "getting-started-3", category: "Getting Started", title: "Frequently asked questions", page: "FAQ", tags: ["faq", "questions", "start"], path: "/resources/faq" },
-  { id: "auth-1", category: "Authentication", title: "Choosing a signer authentication method", page: "Authentication Guide", tags: ["authentication", "otp", "verify", "security"], path: "/resources/authentication-guide" },
-  { id: "auth-2", category: "Authentication", title: "Signer authentication options, including email codes", page: "Signer Authentication", tags: ["email", "otp", "code", "authentication"], path: "/features/signer-authentication" },
-  { id: "templates-1", category: "Templates", title: "Creating and using templates", page: "Templates Guide", tags: ["template", "reuse", "workflow", "save"], path: "/resources/templates-guide" },
-  { id: "templates-2", category: "Templates", title: "Which template features each plan includes", page: "Templates by Plan", tags: ["shared", "template", "team", "workspace"], path: "/pricing/templates-by-plan" },
-  { id: "verification-1", category: "Verification", title: "Verifying a completed document and reading the result", page: "Document Verification Guide", tags: ["verify", "verification id", "qr", "check", "document", "verified", "mismatch", "result", "status"], path: "/resources/document-verification-guide" },
+  { id: "getting-started-1", category: "Getting Started", title: "Guides for preparing and sending a document", page: "Guides", tags: ["document", "prepare", "upload", "start", "send", "signing", "workflow"], path: "/help" },
+  { id: "getting-started-2", category: "Getting Started", title: "How participant roles work", page: "Participant Roles", tags: ["participants", "signer", "add", "recipient"], path: "/esignature/core-workflow#participant-roles" },
+  { id: "getting-started-3", category: "Getting Started", title: "Frequently asked questions", page: "FAQ", tags: ["faq", "questions", "start"], path: "/help#faq" },
+  { id: "auth-1", category: "Authentication", title: "Choosing a signer authentication method", page: "Authentication Guide", tags: ["authentication", "otp", "verify", "security"], path: "/security#authentication-guide" },
+  { id: "auth-2", category: "Authentication", title: "Signer authentication options, including email codes", page: "Signer Authentication", tags: ["email", "otp", "code", "authentication"], path: "/features#signer-authentication" },
+  { id: "templates-1", category: "Templates", title: "Creating and using templates", page: "Templates Guide", tags: ["template", "reuse", "workflow", "save"], path: "/help#templates-guide" },
+  { id: "templates-2", category: "Templates", title: "Which template features each plan includes", page: "Templates by Plan", tags: ["shared", "template", "team", "workspace"], path: "/pricing#templates-by-plan" },
+  { id: "verification-1", category: "Verification", title: "Verifying a completed document and reading the result", page: "Document Verification Guide", tags: ["verify", "verification id", "qr", "check", "document", "verified", "mismatch", "result", "status"], path: "/verify#verification-guide" },
   { id: "verification-2", category: "Verification", title: "Check a Verification ID", page: "Verify a Document", tags: ["verify", "verification id", "check"], path: "/verify" },
-  { id: "account-1", category: "Account", title: "Account security: passwords, two-step verification and sessions", page: "Account Security", tags: ["account", "mfa", "password", "security", "login"], path: "/security/account-security" },
+  { id: "account-1", category: "Account", title: "Account security: passwords, two-step verification and sessions", page: "Account Security", tags: ["account", "mfa", "password", "security", "login"], path: "/security#account-security" },
   { id: "plans-1", category: "Plans and Billing", title: "Plans, prices and limits", page: "Pricing", tags: ["plan", "limit", "signing requests", "usage", "billing"], path: "/pricing" },
-  { id: "plans-2", category: "Plans and Billing", title: "Compare plans side by side", page: "Compare Plans", tags: ["compare", "plans", "features", "difference"], path: "/pricing/compare" },
-  { id: "workspace-1", category: "Teams and Workspace", title: "How team workspaces, members and roles work", page: "Team Workspaces", tags: ["team", "workspace", "invite", "member", "sender"], path: "/features/team-workspaces" },
+  { id: "plans-2", category: "Plans and Billing", title: "Compare plans side by side", page: "Compare Plans", tags: ["compare", "plans", "features", "difference"], path: "/pricing#compare" },
+  { id: "workspace-1", category: "Teams and Workspace", title: "How team workspaces, members and roles work", page: "Team Workspaces", tags: ["team", "workspace", "invite", "member", "sender"], path: "/features#team-workspaces" },
   { id: "legal-1", category: "Legal and Compliance", title: "Which documents suit electronic signing", page: "Legal Framework", tags: ["legal", "document", "appropriate", "notarization", "formality"], path: "/resources/legal-framework" },
   { id: "enotary-1", category: "LAGDA eNotary", title: "About LAGDA eNotary", page: "LAGDA eNotary", tags: ["enotary", "notary", "notarization", "coming soon", "accreditation"], path: "/enotary" },
 ];
@@ -82,6 +83,8 @@ export function HelpCenter() {
           </div>
         </HeroSplit>
       </section>
+      {/* On the merged Help Center: its "On this page" links. */}
+      <MergedJumpNav />
 
       <ResourcesSection id="results">
         {/* Category filters */}

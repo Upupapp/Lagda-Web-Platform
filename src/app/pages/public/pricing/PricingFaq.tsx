@@ -3,24 +3,30 @@ import {
 } from "../../../components/pricing/PricingComponents";
 import { PRICING_FAQ_GROUPS } from "./content";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
 
 export function PricingFaq() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <PricingPageShell>
-      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
-        <HeroSplit>
-          <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>FAQ</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Pricing frequently asked questions.
-          </h1>
-          <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
-            Common questions about plans, usage, features, and billing. Answers reflect available information and will be updated as plan terms are confirmed.
-          </p>
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+          <HeroSplit>
+            <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>FAQ</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
+              Pricing frequently asked questions.
+            </h1>
+            <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
+              Common questions about plans, usage, features, and billing. Answers reflect available information and will be updated as plan terms are confirmed.
+            </p>
+          </HeroSplit>
+        </section>
+      )}
 
       {PRICING_FAQ_GROUPS.map(group => (
         <PricingSection key={group.id} id={group.id} light={group.id === "enotary"} bordered={group.id === "enotary"}>

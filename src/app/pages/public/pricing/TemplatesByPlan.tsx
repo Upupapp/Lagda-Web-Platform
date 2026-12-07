@@ -1,9 +1,11 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
 import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
 import { IconTile } from "@/app/components/public/LineIcon";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -28,19 +30,24 @@ const TEMPLATE_USES = [
 ];
 
 export function TemplatesByPlan() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <PricingPageShell>
-      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
-        <HeroSplit>
-          <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>TEMPLATES BY PLAN</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Template access by plan.
-          </h1>
-          <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
-            A LAGDA template is a reusable document workflow that may retain document files, fields, participant roles, routing, authentication rules, and branding.
-          </p>
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+          <HeroSplit>
+            <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>TEMPLATES BY PLAN</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
+              Template access by plan.
+            </h1>
+            <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
+              A LAGDA template is a reusable document workflow that may retain document files, fields, participant roles, routing, authentication rules, and branding.
+            </p>
+          </HeroSplit>
+        </section>
+      )}
 
       <PricingSection id="what-is-template" light bordered>
         <div style={{ maxWidth: 720, margin: 0 }}>
@@ -71,23 +78,23 @@ export function TemplatesByPlan() {
                     <IconTile icon={icon} size={26} style={{ marginRight: 10, verticalAlign: "middle" }} />{title}
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 12px" }}>
-                    {free ? <span style={{ color: "#16A34A" }}>✓</span> : <span style={{ color: "#94A3B8" }}>—</span>}
+                    {free ? <span style={{ color: ON_LIGHT.success }}>✓</span> : <span style={{ color: ON_LIGHT.muted }}>—</span>}
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 12px" }}>
-                    {personal ? <span style={{ color: "#16A34A" }}>✓</span> : <span style={{ color: "#94A3B8" }}>—</span>}
+                    {personal ? <span style={{ color: ON_LIGHT.success }}>✓</span> : <span style={{ color: ON_LIGHT.muted }}>—</span>}
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 12px", background: "rgba(0,120,212,0.04)" }}>
-                    {business ? <span style={{ color: "#16A34A" }}>✓</span> : <span style={{ color: "#94A3B8" }}>—</span>}
+                    {business ? <span style={{ color: ON_LIGHT.success }}>✓</span> : <span style={{ color: ON_LIGHT.muted }}>—</span>}
                   </td>
                   <td style={{ textAlign: "center", padding: "10px 12px" }}>
-                    {enterprise ? <span style={{ color: "#16A34A" }}>✓</span> : <span style={{ color: "#94A3B8" }}>—</span>}
+                    {enterprise ? <span style={{ color: ON_LIGHT.success }}>✓</span> : <span style={{ color: ON_LIGHT.muted }}>—</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p style={{ color: "#94A3B8", ...GF, fontSize: 12, marginTop: 12 }}>
+        <p style={{ color: ON_LIGHT.muted, ...GF, fontSize: 12, marginTop: 12 }}>
           Free holds 3 blank templates; Personal 25; Business unlimited, shared with the team.
         </p>
       </PricingSection>
@@ -112,8 +119,8 @@ export function TemplatesByPlan() {
             <p style={{ color: "#64748B", ...GF, fontSize: 14, margin: 0 }}>See how templates are built, shared, and managed across your workspace.</p>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <Link to="/features/templates" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center" }}>Explore Templates</Link>
-            <Link to="/pricing/compare" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 14, fontWeight: 600, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.14)" }}>Compare Plans</Link>
+            <Link to="/features#templates" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center" }}>Explore Templates</Link>
+            <Link to="/pricing#compare" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 14, fontWeight: 600, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.14)" }}>Compare Plans</Link>
           </div>
         </div>
       </PricingSection>

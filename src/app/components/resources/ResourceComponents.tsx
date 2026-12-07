@@ -9,6 +9,7 @@ import { PublicSection, PublicHeading } from "../public/PublicKit";
 import type { PublicSectionProps, PublicHeadingProps } from "../public/PublicKit";
 import { IconTile } from "@/app/components/public/LineIcon";
 import { HeroSplit } from "../public/HeroSplit";
+import { MergedJumpNav, MergedSectionHeader, useMergedId, useMergedSection, useShowClosing } from "../public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -42,8 +43,10 @@ export function ResourcesSubNav() {
 }
 
 export function ResourcesPageShell({ children }: { children: React.ReactNode }) {
+  // A section of a merged page is as tall as its content.
+  const merged = useMergedSection();
   return (
-    <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
+    <div style={{ background: "#ffffff", minHeight: merged ? undefined : "100vh", color: "#07111F", ...GF }}>
       {children}
     </div>
   );
@@ -65,7 +68,14 @@ export function GuideLayout({ hero, children }: { hero: React.ReactNode; childre
 }
 
 export function GuideHero({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) {
+  const merged = useMergedSection();
+  const headingId = useMergedId("guide-h");
+  // A later section of a merged page: a section header, not a second hero.
+  if (merged?.role === "section") {
+    return <MergedSectionHeader eyebrow={eyebrow} heading={title} sub={sub} id={headingId} />;
+  }
   return (
+    <>
     <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
       <HeroSplit>
         <p style={{ color: "#0B3981", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>{eyebrow}</p>
@@ -73,13 +83,17 @@ export function GuideHero({ eyebrow, title, sub }: { eyebrow: string; title: str
         <p style={{ color: "#3D4A63", ...GF, fontSize: 17, lineHeight: 1.65, margin: 0, maxWidth: 620 }}>{sub}</p>
       </HeroSplit>
     </section>
+    <MergedJumpNav />
+    </>
   );
 }
 
 export function GuideSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  // Unique when the guide is a section of a merged page.
+  const sectionId = useMergedId(id);
   return (
-    <section id={id} style={{ paddingTop: 40, paddingBottom: 16, borderTop: "1px solid rgba(0,0,0,0.06)", marginTop: 32 }}>
-      <h2 id={`${id}-h`} style={{ color: "#07111F", ...GF, fontSize: "clamp(18px, 3vw, 24px)", fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.01em" }}>{title}</h2>
+    <section id={sectionId} style={{ paddingTop: 40, paddingBottom: 16, borderTop: "1px solid rgba(0,0,0,0.06)", marginTop: 32 }}>
+      <h2 id={`${sectionId}-h`} style={{ color: "#07111F", ...GF, fontSize: "clamp(18px, 3vw, 24px)", fontWeight: 800, margin: "0 0 16px", letterSpacing: "-0.01em" }}>{title}</h2>
       {children}
     </section>
   );
@@ -109,6 +123,8 @@ export function GuideList({ items }: { items: string[] }) {
 }
 
 export function EduDisclaimer() {
+  // Once per merged page, at its end.
+  if (!useShowClosing()) return null;
   return (
     <div style={{ background: "#f8fafb", border: "1px solid rgba(0,0,0,0.07)", borderRadius: 10, padding: "14px 18px", marginTop: 32 }}>
       <p style={{ color: "#64748B", ...GF, fontSize: 12, lineHeight: 1.65, margin: 0 }}>

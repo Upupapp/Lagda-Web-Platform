@@ -310,3 +310,82 @@
 :root[data-motion] .pub-hv-chip--4 { animation-delay: -3.9s; animation-duration: 6.1s; }
 @media (prefers-reduced-motion: reduce) { .pub-hv-chip { animation: none !important; } }
 @media (forced-colors: active) { .pub-hv-chip { border-color: CanvasText; } }
+
+/* ── Merged pages (components/public/MergedPage.tsx) ───────────────────────
+   Several former pages shown as sections of one page, each after a section
+   header (an h2) that stands in for its hero. */
+.lg-merged-section {
+  border-top: 1px solid rgba(27, 58, 102, 0.1);
+  scroll-margin-top: 56px;
+}
+.lg-merged-lead { scroll-margin-top: 56px; }
+
+/* "On this page": under the lead's hero; fixed to the top of the window once
+   scrolled past (MergedJumpNav), below the site header's menus (Z.shell). */
+.lg-jump-nav {
+  position: relative;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(27, 58, 102, 0.08);
+  border-bottom: 1px solid rgba(27, 58, 102, 0.1);
+  backdrop-filter: blur(6px);
+}
+.lg-jump-nav-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-shadow: 0 6px 18px -12px rgba(11, 23, 48, 0.35);
+}
+.lg-jump-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+}
+.lg-jump-nav-title {
+  flex: none;
+  color: #5b6776;
+  font-family: 'Geist', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lg-jump-nav ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lg-jump-nav ul::-webkit-scrollbar { display: none; }
+.lg-jump-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #33405a;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.lg-jump-nav a:hover { color: #14294d; background: #f3f6fa; }
+.lg-jump-nav a:focus-visible { outline: 2px solid #1b3a66; outline-offset: 2px; }
+.lg-jump-nav a[aria-current="true"] { color: #14294d; font-weight: 600; box-shadow: inset 0 -2px 0 #1b3a66; border-radius: 0; }
+@media (max-width: 640px) {
+  .lg-jump-nav-title { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-jump-nav a { transition: none; }
+}
+/* A solution page's "Related solutions" band: on a merged page its links are
+   the page's own sections or the Solutions menu, so it is not repeated. */
+.lg-merged-lead [id$="--related-solutions"],
+.lg-merged-section [id$="--related-solutions"] { display: none; }

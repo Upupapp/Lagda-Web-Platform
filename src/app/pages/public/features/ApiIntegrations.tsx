@@ -125,8 +125,8 @@ export function ApiIntegrations() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Storage & Plan Limits",   desc: "What each plan includes today", path: "/features/storage-and-plan-limits" },
-        { label: "Team & Enterprise",       desc: "Enterprise workspace and admin features", path: "/esignature/team-and-enterprise" },
+        { label: "Storage & Plan Limits",   desc: "What each plan includes today", path: "/features#storage-and-plan-limits" },
+        { label: "Team & Enterprise",       desc: "Enterprise workspace and admin features", path: "/features#team-and-enterprise" },
         { label: "View Pricing",            desc: "Enterprise plan inquiry", path: "/pricing" },
       ]} />
 

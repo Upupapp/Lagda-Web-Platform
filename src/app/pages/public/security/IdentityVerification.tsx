@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
@@ -10,7 +11,7 @@ const LAYERS = [
   { num: "01", label: "Signing-request access",    color: "#0078D4", desc: "Control how a participant reaches the transaction — via a secure link, account login, or enterprise session." },
   { num: "02", label: "Signer authentication",     color: "#0078D4", desc: "Verify the participant's identity before they can act — via an email code or account sign-in. SMS codes and enterprise SSO are planned." },
   { num: "03", label: "Declared signature intent", color: "#7c3aed", desc: "Confirmation that the participant understands and intends to apply their signature." },
-  { num: "04", label: "Audit evidence",            color: "#a78bfa", desc: "Timestamped record of every action — delivery, viewing, authentication, field completion, and signature adoption." },
+  { num: "04", label: "Audit evidence",            color: "#6D28D9", desc: "Timestamped record of every action — delivery, viewing, authentication, field completion, and signature adoption." },
 ];
 
 export function IdentityVerification() {
@@ -48,7 +49,7 @@ export function IdentityVerification() {
         <SectionHeading eyebrow="Scope and limitations" id="scl-h2" heading="What identity-aware signing is — and is not." center />
         <div style={{ display: "grid", gap: 12 }} className="iv-cmp-grid">
           <div style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.2)", borderRadius: 12, padding: "16px" }}>
-            <p style={{ color: "#22C55E", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>LAGDA PROVIDES</p>
+            <p style={{ color: ON_LIGHT.success, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>LAGDA PROVIDES</p>
             {[
               "Evidence-based audit trail per participant",
               "Authentication by secure link, email code or account sign-in (SMS and SSO are planned)",
@@ -57,13 +58,13 @@ export function IdentityVerification() {
               "Access-controlled evidence visibility",
             ].map((t) => (
               <div key={t} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: "#22C55E", flexShrink: 0 }}>✓</span>
+                <span style={{ color: ON_LIGHT.success, flexShrink: 0 }}>✓</span>
                 <span style={{ color: "#334155", ...GF, fontSize: 13 }}>{t}</span>
               </div>
             ))}
           </div>
           <div style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", borderRadius: 12, padding: "16px" }}>
-            <p style={{ color: "#ef4444", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>LAGDA DOES NOT</p>
+            <p style={{ color: "#B91C1C", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>LAGDA DOES NOT</p>
             {[
               "Perform live biometric identity verification",
               "Issue government-recognized digital certificates",
@@ -72,7 +73,7 @@ export function IdentityVerification() {
               "Guarantee legal validity under any jurisdiction",
             ].map((t) => (
               <div key={t} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: "#ef4444", flexShrink: 0 }}>✕</span>
+                <span style={{ color: "#B91C1C", flexShrink: 0 }}>✕</span>
                 <span style={{ color: "#334155", ...GF, fontSize: 13 }}>{t}</span>
               </div>
             ))}
@@ -91,17 +92,17 @@ export function IdentityVerification() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Identity-Aware Signing (Features)", desc: "Feature-level layer explanation", path: "/features/identity-aware-signing" },
-        { label: "Signer Authentication",              desc: "Authentication methods in detail", path: "/security/signer-authentication" },
-        { label: "Audit Trail",                        desc: "How identity evidence is recorded", path: "/security/audit-trail" },
+        { label: "Identity-Aware Signing (Features)", desc: "Feature-level layer explanation", path: "/features#identity-aware-signing" },
+        { label: "Signer Authentication",              desc: "Authentication methods in detail", path: "/security#signer-authentication" },
+        { label: "Audit Trail",                        desc: "How identity evidence is recorded", path: "/security#audit-trail" },
       ]} />
 
       <PageCTA
         heading="See how identity evidence is recorded in the Audit Trail."
         primaryLabel="Security: Audit Trail"
-        primaryPath="/security/audit-trail"
+        primaryPath="/security#audit-trail"
         secondaryLabel="Signer Authentication"
-        secondaryPath="/security/signer-authentication"
+        secondaryPath="/security#signer-authentication"
       />
       <LegalNote showEnotary />
     </SecurityPageShell>

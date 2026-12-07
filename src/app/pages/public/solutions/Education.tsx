@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SolPageShell } from "../../../components/solutions/SolutionsSubNav";
 import { PageHero, PageSection, SectionHeading } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
@@ -26,9 +27,9 @@ function EnrollmentMockup() {
         <span style={{ background: "rgba(0,120,212,0.1)", color: "#0078D4", ...GM, fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 999, border: "1px solid rgba(0,120,212,0.25)" }}>ACTIVE</span>
       </div>
       {[
-        { label: "Student — Ana Reyes",     role: "Student acknowledgment",     status: "DONE",    color: "#16A34A" },
+        { label: "Student — Ana Reyes",     role: "Student acknowledgment",     status: "DONE",    color: ON_LIGHT.success },
         { label: "Parent — Marco Reyes",    role: "Guardian acknowledgment",    status: "ACTIVE",  color: "#0078D4" },
-        { label: "Registrar",               role: "Institutional confirmation",  status: "PENDING", color: "#94A3B8" },
+        { label: "Registrar",               role: "Institutional confirmation",  status: "PENDING", color: ON_LIGHT.muted },
       ].map((p, i) => (
         <div key={i} style={{ padding: "9px 16px", borderBottom: i < 2 ? "1px solid rgba(0,0,0,0.06)" : "none", display: "flex", gap: 10, alignItems: "center" }}>
           <div style={{
@@ -40,15 +41,15 @@ function EnrollmentMockup() {
             {p.status === "DONE" ? "✓" : String(i + 1).padStart(2, "0")}
           </div>
           <div style={{ flex: 1 }}>
-            <p style={{ color: p.status === "PENDING" ? "#94A3B8" : "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0 }}>{p.label}</p>
+            <p style={{ color: p.status === "PENDING" ? ON_LIGHT.muted : "#07111F", ...GF, fontSize: 12, fontWeight: 600, margin: 0 }}>{p.label}</p>
             <p style={{ color: "#64748B", ...GM, fontSize: 10, margin: "1px 0 0" }}>{p.role}</p>
           </div>
           <span style={{ color: p.color, ...GM, fontSize: 9, fontWeight: 700 }}>{p.status}</span>
         </div>
       ))}
       <div style={{ padding: "10px 16px", background: "#f8fafb", display: "flex", justifyContent: "space-between" }}>
-        <span style={{ color: "#94A3B8", ...GM, fontSize: 9 }}>LAGDA-VER-2026-Ed2vP5hJn7</span>
-        <span style={{ color: "#16A34A", ...GM, fontSize: 9, fontWeight: 700 }}>Audit trail active</span>
+        <span style={{ color: ON_LIGHT.muted, ...GM, fontSize: 9 }}>LAGDA-VER-2026-Ed2vP5hJn7</span>
+        <span style={{ color: ON_LIGHT.success, ...GM, fontSize: 9, fontWeight: 700 }}>Audit trail active</span>
       </div>
     </div>
   );
@@ -86,12 +87,12 @@ const EDU_ROLES = [
 ];
 
 const CAPABILITIES = [
-  { icon: "↕️", title: "Sequential signing",    desc: "Student signs first, then guardian — controlled order per document.", path: "/features/sequential-signing" },
-  { icon: "📑", title: "Templates",             desc: "Build once per form type — reuse for every intake cycle.", path: "/features/templates" },
-  { icon: "📇", title: "Saved contacts",        desc: "Store students, guardians, and staff for recurring workflows.", path: "/features/contacts" },
-  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication to confirm participant identity.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Timestamped record of delivery, viewing, and completion per participant.", path: "/features/audit-trail" },
-  { icon: "🔔", title: "Automatic reminders",   desc: "Families are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features/notifications" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Student signs first, then guardian — controlled order per document.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📑", title: "Templates",             desc: "Build once per form type — reuse for every intake cycle.", path: "/features#templates" },
+  { icon: "📇", title: "Saved contacts",        desc: "Store students, guardians, and staff for recurring workflows.", path: "/features#contacts" },
+  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication to confirm participant identity.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Timestamped record of delivery, viewing, and completion per participant.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔔", title: "Automatic reminders",   desc: "Families are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features#notifications" },
 ];
 
 export function Education() {
@@ -155,7 +156,7 @@ export function Education() {
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for institutional teams." center />
         <RelatedSolutions paths={[
           { label: "Government & LGU", desc: "Institutional and public-sector workflows", path: "/solutions/government-and-lgu" },
-          { label: "HR & Recruitment", desc: "Employee onboarding and policy acknowledgments", path: "/solutions/hr-and-recruitment" },
+          { label: "HR & Recruitment", desc: "Employee onboarding and policy acknowledgments", path: "/solutions/business#hr-and-recruitment" },
         ]} />
       </PageSection>
 

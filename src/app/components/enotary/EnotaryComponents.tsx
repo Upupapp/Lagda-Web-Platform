@@ -9,6 +9,7 @@ import { SectionTabs } from "../public/SectionTabs";
 import { ENOTARY_DIRECTORY_PATH } from "../../config/enotary-directory";
 import { PublicSection } from "../public/PublicKit";
 import type { PublicSectionProps } from "../public/PublicKit";
+import { useMergedSection } from "../public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -45,8 +46,10 @@ export function EnotarySubNav() {
 // ── EnotaryPageShell ─────────────────────────────────────────────────────────
 
 export function EnotaryPageShell({ children }: { children: React.ReactNode }) {
+  // A section of a merged page is as tall as its content.
+  const merged = useMergedSection();
   return (
-    <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
+    <div style={{ background: "#ffffff", minHeight: merged ? undefined : "100vh", color: "#07111F", ...GF }}>
       {children}
     </div>
   );

@@ -82,12 +82,12 @@ const DOCS = [
 ];
 
 const CAPABILITIES = [
-  { icon: "↕️", title: "Sequential signing",    desc: "Lock each step in order — one department acts, then the next.", path: "/features/sequential-signing" },
-  { icon: "⚡", title: "Parallel signing",      desc: "Multiple parties sign simultaneously when order does not matter.", path: "/features/parallel-signing" },
-  { icon: "📑", title: "Templates",             desc: "Standardize contract formats across business units.", path: "/features/templates" },
-  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts across departments.", path: "/features/team-workspaces" },
-  { icon: "📋", title: "Audit trail",            desc: "Every action per participant, timestamped.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Document Verification", desc: "Confirm any completed document against its LAGDA record.", path: "/features/document-verification" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Lock each step in order — one department acts, then the next.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "⚡", title: "Parallel signing",      desc: "Multiple parties sign simultaneously when order does not matter.", path: "/esignature/core-workflow#parallel-signing" },
+  { icon: "📑", title: "Templates",             desc: "Standardize contract formats across business units.", path: "/features#templates" },
+  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts across departments.", path: "/features#team-workspaces" },
+  { icon: "📋", title: "Audit trail",            desc: "Every action per participant, timestamped.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Document Verification", desc: "Confirm any completed document against its LAGDA record.", path: "/esignature/verification-and-audit#document-verification" },
 ];
 
 export function BusinessTeams() {
@@ -146,8 +146,8 @@ export function BusinessTeams() {
       <PageSection id="related-solutions" light bordered>
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Related departments and workflows." center />
         <RelatedSolutions paths={[
-          { label: "Procurement", desc: "Vendor agreements and sequential approvals", path: "/solutions/procurement" },
-          { label: "Finance",     desc: "Budget approvals and financial authorizations", path: "/solutions/finance" },
+          { label: "Procurement", desc: "Vendor agreements and sequential approvals", path: "/solutions/business#procurement" },
+          { label: "Finance",     desc: "Budget approvals and financial authorizations", path: "/solutions/business#finance" },
         ]} />
       </PageSection>
 

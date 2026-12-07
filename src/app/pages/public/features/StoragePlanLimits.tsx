@@ -79,8 +79,8 @@ export function StoragePlanLimits() {
 
       <RelatedPages links={[
         { label: "Pricing",           desc: "Documents and storage by plan", path: "/pricing" },
-        { label: "Team Workspaces",   desc: "Seat and role structure", path: "/features/team-workspaces" },
-        { label: "API & Integrations", desc: "Planned — not built yet", path: "/features/api-and-integrations" },
+        { label: "Team Workspaces",   desc: "Seat and role structure", path: "/features#team-workspaces" },
+        { label: "API & Integrations", desc: "Planned — not built yet", path: "/features#api-and-integrations" },
       ]} />
 
       <AccountPageCTA

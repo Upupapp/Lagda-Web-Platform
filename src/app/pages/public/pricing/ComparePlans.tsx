@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
 import { useSignedIn } from "../../../hooks/useSignedIn";
 import { SAMPLE_PLANS, formatPeso } from "../../../config/pricing.config";
@@ -6,6 +7,7 @@ import {
   CompareTable, EnotarySeparationNote, PlanCards,
 } from "../../../components/pricing/PricingComponents";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -17,27 +19,35 @@ function monthly(id: "personal" | "business"): string {
 }
 
 export function ComparePlans() {
+  const asSection = useMergedSection()?.role === "section";
   const signedIn = useSignedIn();
   return (
     <PricingPageShell>
-      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
-        <HeroSplit>
-          <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>PLAN COMPARISON</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Compare LAGDA eSignature Plans
-          </h1>
-          <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65, maxWidth: 640, margin: "0 auto" }}>
-            What each plan includes today. Free is free, always; Personal is {monthly("personal")} a month and Business {monthly("business")} per user a month (test-mode prices, final prices confirmed at launch); Enterprise is coming soon.
-          </p>
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+          <HeroSplit>
+            <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>PLAN COMPARISON</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 46px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
+              Compare LAGDA eSignature Plans
+            </h1>
+            <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65, maxWidth: 640, margin: "0 auto" }}>
+              What each plan includes today. Free is free, always; Personal is {monthly("personal")} a month and Business {monthly("business")} per user a month (test-mode prices, final prices confirmed at launch); Enterprise is coming soon.
+            </p>
+          </HeroSplit>
+        </section>
+      )}
 
-      <PricingSection id="plan-cards">
-        <PlanCards />
-        <div style={{ marginTop: 24 }}>
-          <EnotarySeparationNote />
-        </div>
-      </PricingSection>
+      {/* On the merged Pricing page the plan cards are already above. */}
+      {!asSection && (
+        <PricingSection id="plan-cards">
+          <PlanCards />
+          <div style={{ marginTop: 24 }}>
+            <EnotarySeparationNote />
+          </div>
+        </PricingSection>
+      )}
 
       <PricingSection id="compare-table" light bordered>
         <PricingHeading eyebrow="Full comparison" id="compare-h2" heading="Feature-by-feature breakdown." />
@@ -45,8 +55,8 @@ export function ComparePlans() {
         {/* Legend */}
         <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginBottom: 28 }}>
           {[
-            { sym: "✓ Included",       col: "#16A34A" },
-            { sym: "— Not included",   col: "#94A3B8" },
+            { sym: "✓ Included",       col: ON_LIGHT.success },
+            { sym: "— Not included",   col: ON_LIGHT.muted },
             { sym: "Coming soon",      col: "#7D5C06" },
           ].map(({ sym, col }) => (
             <span key={sym} style={{ color: col, ...GM, fontSize: 10, display: "flex", alignItems: "center", gap: 4 }}>{sym}</span>
@@ -55,7 +65,7 @@ export function ComparePlans() {
 
         <CompareTable />
 
-        <p style={{ color: "#94A3B8", ...GF, fontSize: 12, lineHeight: 1.65, marginTop: 20 }}>
+        <p style={{ color: ON_LIGHT.muted, ...GF, fontSize: 12, lineHeight: 1.65, marginTop: 20 }}>
           This comparison lists only what works in LAGDA today. Enterprise is coming soon and will include everything in Business. A workspace has its owner's plan.
         </p>
       </PricingSection>
@@ -78,7 +88,7 @@ export function ComparePlans() {
         </div>
         <style>{`.auth-grid { grid-template-columns: 1fr; max-width: 720px; }`}</style>
         <div style={{ marginTop: 16 }}>
-          <Link to="/pricing/authentication-by-plan" style={{ color: "#0078D4", ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>
+          <Link to="/pricing#authentication-by-plan" style={{ color: "#0078D4", ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>
             Full authentication by plan guide →
           </Link>
         </div>

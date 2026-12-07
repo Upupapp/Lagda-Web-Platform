@@ -130,8 +130,8 @@ export function AuditTrail() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Document Verification",   desc: "Public verification using the Verification ID", path: "/features/document-verification" },
-        { label: "Security: Audit Trail",   desc: "Evidence integrity, access levels, and retention", path: "/security/audit-trail" },
+        { label: "Document Verification",   desc: "Public verification using the Verification ID", path: "/esignature/verification-and-audit#document-verification" },
+        { label: "Security: Audit Trail",   desc: "Evidence integrity, access levels, and retention", path: "/security#audit-trail" },
         { label: "Verification & Audit",    desc: "The eSignature section Verification & Audit page", path: "/esignature/verification-and-audit" },
       ]} />
 
@@ -139,7 +139,7 @@ export function AuditTrail() {
         heading="Explore Document Verification."
         sub="See how the audit trail supports document verification using a Verification ID or QR code."
         primaryLabel="Document Verification"
-        primaryPath="/features/document-verification"
+        primaryPath="/esignature/verification-and-audit#document-verification"
         secondaryLabel="Verification & Audit"
         secondaryPath="/esignature/verification-and-audit"
       />

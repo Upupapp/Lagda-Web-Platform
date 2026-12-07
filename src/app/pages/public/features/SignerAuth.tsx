@@ -127,16 +127,16 @@ export function SignerAuth() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Identity-Aware Signing", desc: "How authentication fits into identity layers", path: "/features/identity-aware-signing" },
-        { label: "Security: Signer Auth",  desc: "Authentication assurance, evidence, and limitations", path: "/security/signer-authentication" },
-        { label: "Account Security",       desc: "Protecting your LAGDA account", path: "/security/account-security" },
+        { label: "Identity-Aware Signing", desc: "How authentication fits into identity layers", path: "/features#identity-aware-signing" },
+        { label: "Security: Signer Auth",  desc: "Authentication assurance, evidence, and limitations", path: "/security#signer-authentication" },
+        { label: "Account Security",       desc: "Protecting your LAGDA account", path: "/security#account-security" },
       ]} />
 
       <PageCTA
         heading="Explore identity-aware signing."
         sub="See how authentication evidence is layered with access, intent, and document integrity."
         primaryLabel="Identity-Aware Signing"
-        primaryPath="/features/identity-aware-signing"
+        primaryPath="/features#identity-aware-signing"
         secondaryLabel="Security Overview"
         secondaryPath="/security"
       />

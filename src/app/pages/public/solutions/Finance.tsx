@@ -77,12 +77,12 @@ const DOCS = [
 ];
 
 const CAPABILITIES = [
-  { icon: "↕️", title: "Sequential signing",    desc: "Multi-level approvals — each authority acts in the required order.", path: "/features/sequential-signing" },
-  { icon: "📑", title: "Templates",             desc: "Standardize every approval form type with a saved template.", path: "/features/templates" },
-  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts for the finance team.", path: "/features/team-workspaces" },
-  { icon: "🔑", title: "Signer authentication", desc: "Require stronger authentication for high-authority signatories.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Full timestamped record of every action per participant.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Document Verification", desc: "Confirm any completed authorization form against its LAGDA record.", path: "/features/document-verification" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Multi-level approvals — each authority acts in the required order.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📑", title: "Templates",             desc: "Standardize every approval form type with a saved template.", path: "/features#templates" },
+  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts for the finance team.", path: "/features#team-workspaces" },
+  { icon: "🔑", title: "Signer authentication", desc: "Require stronger authentication for high-authority signatories.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Full timestamped record of every action per participant.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Document Verification", desc: "Confirm any completed authorization form against its LAGDA record.", path: "/esignature/verification-and-audit#document-verification" },
 ];
 
 export function Finance() {
@@ -147,8 +147,8 @@ export function Finance() {
       <PageSection id="related-solutions">
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for your organization." center />
         <RelatedSolutions paths={[
-          { label: "Business Teams", desc: "Contracts and multi-department approvals",  path: "/solutions/business-teams" },
-          { label: "Procurement",    desc: "Vendor agreements and payment terms",        path: "/solutions/procurement" },
+          { label: "Business Teams", desc: "Contracts and multi-department approvals",  path: "/solutions/business" },
+          { label: "Procurement",    desc: "Vendor agreements and payment terms",        path: "/solutions/business#procurement" },
         ]} />
       </PageSection>
 

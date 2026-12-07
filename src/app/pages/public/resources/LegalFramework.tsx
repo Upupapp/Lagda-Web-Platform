@@ -141,8 +141,8 @@ export function LegalFramework() {
           <EduDisclaimer />
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>
             <Link to="/security/trust-center" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Trust Center →</Link>
-            <Link to="/features/audit-trail" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Audit Trail →</Link>
-            <Link to="/features/document-verification" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Document Verification →</Link>
+            <Link to="/esignature/verification-and-audit#audit-trail" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Audit Trail →</Link>
+            <Link to="/esignature/verification-and-audit#document-verification" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Document Verification →</Link>
             <a href={ENOTARY_DIRECTORY_PATH} style={{ color: "#c084fc", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>LAGDA Notary Directory →</a>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { WorkflowStep } from "../../pages/public/solutions/content";
 import { LEGAL_NOTE, ENOTARY_NOTE } from "../../pages/public/solutions/content";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { useShowClosing } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -144,6 +145,8 @@ export function EnotaryNotice() {
 
 // ── Legal footer note ──────────────────────────────────────────────────────────
 export function SolLegalNote({ extra }: { extra?: string }) {
+  // Once per merged page, at its end (components/public/MergedPage.tsx).
+  if (!useShowClosing()) return null;
   return (
     <div style={{
       background: "#f8fafb", borderTop: "1px solid rgba(0,0,0,0.07)",

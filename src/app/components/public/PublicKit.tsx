@@ -17,6 +17,7 @@
 // to change. What that buys is that the next spacing decision is made once.
 
 import { useState } from "react";
+import { useMergedId, useMergedSection } from "./MergedPage";
 import type { ReactNode } from "react";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
@@ -55,9 +56,11 @@ export function PublicSection({
   id, children, light, bordered, density = "default",
 }: PublicSectionProps) {
   const d = DENSITY[density];
+  // Unique when this page is a section of a merged page (MergedPage.tsx).
+  const sectionId = useMergedId(id);
   return (
     <section
-      id={id}
+      id={sectionId}
       style={{
         background: light ? d.tint : "transparent",
         borderTop: bordered ? `1px solid ${d.border}` : undefined,
@@ -85,6 +88,7 @@ export interface PublicHeadingProps {
 }
 
 export function PublicHeading({ eyebrow, id, heading, sub, center }: PublicHeadingProps) {
+  const headingId = useMergedId(id);
   return (
     <div style={{ marginBottom: 40, textAlign: center ? "center" : undefined }}>
       <p style={{
@@ -94,7 +98,7 @@ export function PublicHeading({ eyebrow, id, heading, sub, center }: PublicHeadi
       }}>
         {eyebrow}
       </p>
-      <h2 id={id} style={{
+      <h2 id={headingId} style={{
         color: "#14294d", ...SERIF, fontSize: "clamp(27px, 3.8vw, 42px)", fontWeight: 400,
         margin: 0, marginBottom: sub ? 14 : 0, letterSpacing: "-0.01em", lineHeight: 1.12,
       }}>
@@ -124,13 +128,16 @@ export interface FaqItem { id: string; q: string; a: string }
  */
 export function FaqAccordion({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<string | null>(null);
+  // On a merged page two FAQs can share a question; keep their ids apart.
+  const prefix = useMergedSection()?.key;
+  const domId = (id: string) => (prefix ? `${prefix}--${id}` : id);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       {items.map(({ id, q, a }) => {
         const isOpen = open === id;
         return (
-          <div key={id} id={id} style={{
+          <div key={id} id={domId(id)} style={{
             background: "#ffffff",
             border: "1px solid rgba(0,0,0,0.08)",
             borderRadius: 10,
@@ -140,7 +147,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
             <button
               type="button"
               aria-expanded={isOpen}
-              aria-controls={`${id}-answer`}
+              aria-controls={`${domId(id)}-answer`}
               onClick={() => setOpen(isOpen ? null : id)}
               style={{
                 width: "100%", textAlign: "left", background: "none", border: "none",
@@ -159,7 +166,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                 ▾
               </span>
             </button>
-            <div id={`${id}-answer`} hidden={!isOpen} style={{ padding: isOpen ? "0 20px 16px" : "0 20px 0" }}>
+            <div id={`${domId(id)}-answer`} hidden={!isOpen} style={{ padding: isOpen ? "0 20px 16px" : "0 20px 0" }}>
               <p style={{ color: "#475569", ...GF, fontSize: 15, lineHeight: 1.7, margin: 0 }}>{a}</p>
             </div>
           </div>

@@ -89,12 +89,12 @@ const PROCUREMENT_ROLES = [
 ];
 
 const CAPABILITIES = [
-  { icon: "↕️", title: "Sequential signing",    desc: "Each internal step is locked until the previous is complete.", path: "/features/sequential-signing" },
-  { icon: "📑", title: "Templates",             desc: "Standardize supplier agreements so every vendor gets the same controlled workflow.", path: "/features/templates" },
-  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts across the procurement function.", path: "/features/team-workspaces" },
-  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication for both internal and external signatories.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Complete record of every action from preparation through vendor signature.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Document Verification", desc: "Confirm the final agreement matches its LAGDA record.", path: "/features/document-verification" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Each internal step is locked until the previous is complete.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📑", title: "Templates",             desc: "Standardize supplier agreements so every vendor gets the same controlled workflow.", path: "/features#templates" },
+  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates and contacts across the procurement function.", path: "/features#team-workspaces" },
+  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication for both internal and external signatories.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Complete record of every action from preparation through vendor signature.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Document Verification", desc: "Confirm the final agreement matches its LAGDA record.", path: "/esignature/verification-and-audit#document-verification" },
 ];
 
 export function Procurement() {
@@ -157,8 +157,8 @@ export function Procurement() {
       <PageSection id="related-solutions" light bordered>
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for your team." center />
         <RelatedSolutions paths={[
-          { label: "Business Teams", desc: "Corporate approvals and multi-department routing", path: "/solutions/business-teams" },
-          { label: "Finance",        desc: "Budget approvals and payment authorizations",       path: "/solutions/finance" },
+          { label: "Business Teams", desc: "Corporate approvals and multi-department routing", path: "/solutions/business" },
+          { label: "Finance",        desc: "Budget approvals and payment authorizations",       path: "/solutions/business#finance" },
         ]} />
       </PageSection>
 

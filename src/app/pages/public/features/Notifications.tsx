@@ -135,16 +135,16 @@ export function Notifications() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Audit Trail",       desc: "Full timeline of all transaction events", path: "/features/audit-trail" },
-        { label: "Templates",         desc: "Reuse a signing workflow", path: "/features/templates" },
-        { label: "Team Workspaces",   desc: "Workspace-level notification visibility", path: "/features/team-workspaces" },
+        { label: "Audit Trail",       desc: "Full timeline of all transaction events", path: "/esignature/verification-and-audit#audit-trail" },
+        { label: "Templates",         desc: "Reuse a signing workflow", path: "/features#templates" },
+        { label: "Team Workspaces",   desc: "Workspace-level notification visibility", path: "/features#team-workspaces" },
       ]} />
 
       <AccountPageCTA
         heading="Review every event with the Audit Trail."
         sub="When you need more than a notification, the full audit trail records every event with timestamps."
         primaryLabel="Audit Trail"
-        primaryPath="/features/audit-trail"
+        primaryPath="/esignature/verification-and-audit#audit-trail"
         secondaryLabel="Create Free Account"
         secondaryPath="/create-account"
       />

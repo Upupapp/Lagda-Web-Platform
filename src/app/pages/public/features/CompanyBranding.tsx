@@ -130,15 +130,15 @@ export function CompanyBranding() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Templates & Branding", desc: "How branding integrates with templates", path: "/esignature/templates-and-branding" },
-        { label: "Team Workspaces",      desc: "Workspace-level branding controls", path: "/features/team-workspaces" },
+        { label: "Templates & Branding", desc: "How branding integrates with templates", path: "/features#templates-and-branding" },
+        { label: "Team Workspaces",      desc: "Workspace-level branding controls", path: "/features#team-workspaces" },
         { label: "View Plans",           desc: "Branding availability by plan", path: "/pricing" },
       ]} />
 
       <PageCTA
         heading="Explore Templates and Branding."
         primaryLabel="Templates & Branding"
-        primaryPath="/esignature/templates-and-branding"
+        primaryPath="/features#templates-and-branding"
         secondaryLabel="View Plans"
         secondaryPath="/pricing"
       />

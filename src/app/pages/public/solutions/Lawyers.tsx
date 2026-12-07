@@ -75,12 +75,12 @@ const DOCS = [
 ];
 
 const CAPABILITIES = [
-  { icon: "📑", title: "Templates",             desc: "Save your standard engagement workflow. Reuse for every new client.", path: "/features/templates" },
-  { icon: "📇", title: "Saved contacts",        desc: "Store recurring clients and send invitations without re-entering details.", path: "/features/contacts" },
-  { icon: "🔑", title: "Signer authentication", desc: "Secure link, email code, or account login — match authentication to transaction risk.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Every event — delivery, viewing, signing — timestamped and preserved.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Document Verification", desc: "Confirm any document matches its LAGDA record using a Verification ID.", path: "/features/document-verification" },
-  { icon: "🔔", title: "Automatic reminders",   desc: "Clients are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features/notifications" },
+  { icon: "📑", title: "Templates",             desc: "Save your standard engagement workflow. Reuse for every new client.", path: "/features#templates" },
+  { icon: "📇", title: "Saved contacts",        desc: "Store recurring clients and send invitations without re-entering details.", path: "/features#contacts" },
+  { icon: "🔑", title: "Signer authentication", desc: "Secure link, email code, or account login — match authentication to transaction risk.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Every event — delivery, viewing, signing — timestamped and preserved.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Document Verification", desc: "Confirm any document matches its LAGDA record using a Verification ID.", path: "/esignature/verification-and-audit#document-verification" },
+  { icon: "🔔", title: "Automatic reminders",   desc: "Clients are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features#notifications" },
 ];
 
 export function Lawyers() {
@@ -147,8 +147,8 @@ export function Lawyers() {
       <PageSection id="related-solutions" light bordered>
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for your practice." center />
         <RelatedSolutions paths={[
-          { label: "Law Firms",      desc: "Workspace, templates, and firm governance", path: "/solutions/law-firms" },
-          { label: "Business Teams", desc: "Multi-department approvals and contracts",   path: "/solutions/business-teams" },
+          { label: "Law Firms",      desc: "Workspace, templates, and firm governance", path: "/solutions/legal#law-firms" },
+          { label: "Business Teams", desc: "Multi-department approvals and contracts",   path: "/solutions/business" },
         ]} />
       </PageSection>
 
@@ -158,7 +158,7 @@ export function Lawyers() {
         primaryLabel="Create Free Account"
         primaryPath="/create-account"
         secondaryLabel="Explore Law Firms"
-        secondaryPath="/solutions/law-firms"
+        secondaryPath="/solutions/legal#law-firms"
         signedInHeading="Set up your first signing workflow."
         signedInSub="Build a template and invite a client from your dashboard."
       />

@@ -97,16 +97,16 @@ export function Contacts() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Templates",         desc: "Reuse contacts across saved workflow templates", path: "/features/templates" },
-        { label: "Team Workspaces",   desc: "Share contacts across workspace members", path: "/features/team-workspaces" },
-        { label: "Notifications",     desc: "Stay informed about participant actions", path: "/features/notifications" },
+        { label: "Templates",         desc: "Reuse contacts across saved workflow templates", path: "/features#templates" },
+        { label: "Team Workspaces",   desc: "Share contacts across workspace members", path: "/features#team-workspaces" },
+        { label: "Notifications",     desc: "Stay informed about participant actions", path: "/features#notifications" },
       ]} />
 
       <AccountPageCTA
         heading="Explore Team Workspaces."
         sub="Share contacts and templates across your team — with role-based access control."
         primaryLabel="Team Workspaces"
-        primaryPath="/features/team-workspaces"
+        primaryPath="/features#team-workspaces"
         secondaryLabel="Create Free Account"
         secondaryPath="/create-account"
       />

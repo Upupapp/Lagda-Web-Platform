@@ -149,7 +149,7 @@ export function DocVerification() {
       <RelatedPages links={[
         { label: "Verify a Document",       desc: "Use the public verification tool", path: "/verify" },
         { label: "Verification & Audit",    desc: "The eSignature Verification & Audit page", path: "/esignature/verification-and-audit" },
-        { label: "Security: Verification",  desc: "File comparison, integrity, and privacy", path: "/security/document-verification" },
+        { label: "Security: Verification",  desc: "File comparison, integrity, and privacy", path: "/security#document-verification" },
       ]} />
 
       <PageCTA
@@ -158,7 +158,7 @@ export function DocVerification() {
         primaryLabel="Verify a Document"
         primaryPath="/verify"
         secondaryLabel="Read Security Guide"
-        secondaryPath="/security/document-verification"
+        secondaryPath="/security#document-verification"
       />
       <LegalNote />
     </FeaturesPageShell>

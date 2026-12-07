@@ -28,7 +28,7 @@ export function PricingOverview() {
         />
         <PlanCards />
         <div style={{ textAlign: "center", marginTop: 28 }}>
-          <Link to="/pricing/compare" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>
+          <Link to="/pricing#compare" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>
             Compare all features in detail →
           </Link>
         </div>
@@ -73,7 +73,7 @@ export function PricingOverview() {
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
           <FaqAccordion items={topFaq} />
           <div style={{ textAlign: "center", marginTop: 20 }}>
-            <Link to="/pricing/faq" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>View all pricing questions →</Link>
+            <Link to="/pricing#faq" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 14, textDecoration: "none", fontWeight: 600 }}>View all pricing questions →</Link>
           </div>
         </div>
       </PricingSection>

@@ -6,28 +6,34 @@ import {
 import { ENOTARY_FAQ_GROUPS } from "./content";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
 const BURGUNDY = "#5B2A86";
 
 export function EnotaryFaq() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <EnotaryPageShell>
 
       {/* Hero */}
-      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
-        <HeroSplit visual={<EnotaryHeroVisual />}>
-          <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / FAQ</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
-            eNotary Frequently Asked Questions
-          </h1>
-          <p style={{ color: "#334155", ...GF, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
-            Common questions about LAGDA eNotary — a future regulated product, not a currently available service.
-          </p>
-          <EnotaryDisclaimer />
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+          <HeroSplit visual={<EnotaryHeroVisual />}>
+            <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / FAQ</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
+              eNotary Frequently Asked Questions
+            </h1>
+            <p style={{ color: "#334155", ...GF, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
+              Common questions about LAGDA eNotary — a future regulated product, not a currently available service.
+            </p>
+            <EnotaryDisclaimer />
+          </HeroSplit>
+        </section>
+      )}
 
       {/* FAQ groups */}
       <EnotarySection id="faq">

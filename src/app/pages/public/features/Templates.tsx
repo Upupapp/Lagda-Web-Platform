@@ -118,9 +118,9 @@ export function Templates() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Templates & Branding",  desc: "Templates in the eSignature product section", path: "/esignature/templates-and-branding" },
-        { label: "Company Branding",      desc: "Apply workspace branding to templates", path: "/features/company-branding" },
-        { label: "Contacts",              desc: "Reuse participant data across templates", path: "/features/contacts" },
+        { label: "Templates & Branding",  desc: "Templates in the eSignature product section", path: "/features#templates-and-branding" },
+        { label: "Company Branding",      desc: "Apply workspace branding to templates", path: "/features#company-branding" },
+        { label: "Contacts",              desc: "Reuse participant data across templates", path: "/features#contacts" },
       ]} />
 
       <AccountPageCTA
@@ -129,7 +129,7 @@ export function Templates() {
         primaryLabel="Create Free Account"
         primaryPath="/create-account"
         secondaryLabel="Templates & Branding"
-        secondaryPath="/esignature/templates-and-branding"
+        secondaryPath="/features#templates-and-branding"
         signedInSub="Build your first reusable signing workflow from Templates in the app."
       />
       <LegalNote />

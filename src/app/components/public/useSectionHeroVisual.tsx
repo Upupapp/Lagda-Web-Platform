@@ -61,7 +61,7 @@ const FEATURES: Chip[] = [
 /** First match wins: exact pages before their section. */
 const RULES: { test: RegExp; photo?: string; chips?: Chip[]; tone?: "navy" | "purple" }[] = [
   { test: /^\/(legal|status|404)(\/|$)/ },
-  { test: /^\/solutions\/(lawyers|law-firms)/, photo: imgLawyer, chips: WORKFLOW },
+  { test: /^\/solutions\/(legal|lawyers|law-firms)/, photo: imgLawyer, chips: WORKFLOW },
   { test: /^\/solutions\/real-estate/, photo: imgKeys, chips: WORKFLOW },
   { test: /^\/solutions\/hr-and-recruitment/, photo: imgHr, chips: WORKFLOW },
   { test: /^\/solutions\/finance/, photo: imgFinance, chips: WORKFLOW },

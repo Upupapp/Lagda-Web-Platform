@@ -226,8 +226,8 @@ export function EsigAdvancedCapabilities() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Templates & Branding", desc: "Reusable workflows and company branding", path: "/esignature/templates-and-branding" },
-        { label: "Team & Enterprise",    desc: "Shared workspaces and organization administration", path: "/esignature/team-and-enterprise" },
+        { label: "Templates & Branding", desc: "Reusable workflows and company branding", path: "/features#templates-and-branding" },
+        { label: "Team & Enterprise",    desc: "Shared workspaces and organization administration", path: "/features#team-and-enterprise" },
       ]} />
 
       <AccountPageCTA

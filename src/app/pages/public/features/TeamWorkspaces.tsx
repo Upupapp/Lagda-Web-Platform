@@ -110,15 +110,15 @@ export function TeamWorkspaces() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Team & Enterprise",       desc: "Enterprise workspace features in eSignature", path: "/esignature/team-and-enterprise" },
-        { label: "Company Branding",        desc: "Workspace-level branding controls", path: "/features/company-branding" },
-        { label: "Storage & Plan Limits",   desc: "Seat limits and capacity by plan", path: "/features/storage-and-plan-limits" },
+        { label: "Team & Enterprise",       desc: "Enterprise workspace features in eSignature", path: "/features#team-and-enterprise" },
+        { label: "Company Branding",        desc: "Workspace-level branding controls", path: "/features#company-branding" },
+        { label: "Storage & Plan Limits",   desc: "Seat limits and capacity by plan", path: "/features#storage-and-plan-limits" },
       ]} />
 
       <PageCTA
         heading="Explore Team and Enterprise capabilities."
         primaryLabel="Team & Enterprise"
-        primaryPath="/esignature/team-and-enterprise"
+        primaryPath="/features#team-and-enterprise"
         secondaryLabel="View Plans"
         secondaryPath="/pricing"
       />

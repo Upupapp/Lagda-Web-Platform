@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote, AvailBadge,
@@ -9,8 +10,8 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 
 function AccountSecurityDiagram() {
   const controls = [
-    { label: "Password",         icon: "🔒", state: "Strong", color: "#22C55E" },
-    { label: "MFA",              icon: "📱", state: "Enabled", color: "#22C55E" },
+    { label: "Password",         icon: "🔒", state: "Strong", color: ON_LIGHT.success },
+    { label: "MFA",              icon: "📱", state: "Enabled", color: ON_LIGHT.success },
     { label: "Active sessions",  icon: "💻", state: "1 session", color: "#0078D4" },
     { label: "Sign-in history",  icon: "📋", state: "Planned", color: "#64748B" },
   ];
@@ -31,7 +32,7 @@ function AccountSecurityDiagram() {
       ))}
       <div style={{ padding: "10px 16px", background: "rgba(34,197,94,0.06)", display: "flex", alignItems: "center", gap: 8 }}>
         <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22C55E" }} />
-        <span style={{ color: "#22C55E", ...GM, fontSize: 10, fontWeight: 700 }}>Password and MFA on</span>
+        <span style={{ color: ON_LIGHT.success, ...GM, fontSize: 10, fontWeight: 700 }}>Password and MFA on</span>
       </div>
     </div>
   );
@@ -60,7 +61,7 @@ export function AccountSecurity() {
                 { item: "Suspicious-activity detection", planned: true },
               ].map(({ item, planned }) => (
                 <div key={item} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ color: planned ? "#94A3B8" : "#16A34A", fontWeight: 700, flexShrink: 0 }}>{planned ? "○" : "✓"}</span>
+                  <span style={{ color: planned ? ON_LIGHT.muted : ON_LIGHT.success, fontWeight: 700, flexShrink: 0 }}>{planned ? "○" : "✓"}</span>
                   <span style={{ color: planned ? "#64748B" : "#334155", ...GF, fontSize: 14, lineHeight: 1.5 }}>{item}</span>
                   {planned && <AvailBadge tier="Planned" />}
                 </div>
@@ -111,15 +112,15 @@ export function AccountSecurity() {
 
       <RelatedPages links={[
         { label: "Security Overview",       desc: "All security layers explained", path: "/security" },
-        { label: "Signer Authentication",   desc: "Authentication controls for document participants", path: "/security/signer-authentication" },
-        { label: "Team Workspaces",         desc: "Member roles and access control", path: "/features/team-workspaces" },
+        { label: "Signer Authentication",   desc: "Authentication controls for document participants", path: "/security#signer-authentication" },
+        { label: "Team Workspaces",         desc: "Member roles and access control", path: "/features#team-workspaces" },
       ]} />
 
       <PageCTA
         heading="Learn about signer authentication next."
         sub="Account security protects the sender. Signer authentication protects the participants in the transaction."
         primaryLabel="Signer Authentication"
-        primaryPath="/security/signer-authentication"
+        primaryPath="/security#signer-authentication"
         secondaryLabel="Security Overview"
         secondaryPath="/security"
       />

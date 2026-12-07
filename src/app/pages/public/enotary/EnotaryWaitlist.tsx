@@ -53,9 +53,9 @@ const NON_GUARANTEES = [
 
 const MORE_ENOTARY: { label: string; to: string; staticPage?: boolean }[] = [
   { label: "Notary Directory", to: ENOTARY_DIRECTORY_PATH, staticPage: true },
-  { label: "Future capabilities", to: "/enotary/future-capabilities" },
-  { label: "Accreditation roadmap", to: "/enotary/accreditation-roadmap" },
-  { label: "eNotary FAQ", to: "/enotary/faq" },
+  { label: "Future capabilities", to: "/enotary/about" },
+  { label: "Accreditation roadmap", to: "/enotary/about#accreditation-roadmap" },
+  { label: "eNotary FAQ", to: "/enotary/about#faq" },
 ];
 
 const WIDE: React.CSSProperties = { maxWidth: "1240px", margin: "0 auto", boxSizing: "border-box" };
@@ -211,7 +211,7 @@ export function EnotaryWaitlist() {
               </div>
               <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
                 <a href={ENOTARY_DIRECTORY_PATH} className="lgl-btn-light" style={{ display: "inline-flex", alignItems: "center", minHeight: "54px", padding: "0 28px", borderRadius: "12px", background: NAVY, color: "#ffffff", fontSize: "16px", fontWeight: 700 }}>Notary Directory</a>
-                <Link to="/enotary/faq" className="lgl-btn-ghost" style={{ display: "inline-flex", alignItems: "center", minHeight: "54px", padding: "0 24px", border: "1px solid #B9C3D3", borderRadius: "12px", background: "#ffffff", color: INK, fontSize: "16px", fontWeight: 600 }}>eNotary FAQ</Link>
+                <Link to="/enotary/about#faq" className="lgl-btn-ghost" style={{ display: "inline-flex", alignItems: "center", minHeight: "54px", padding: "0 24px", border: "1px solid #B9C3D3", borderRadius: "12px", background: "#ffffff", color: INK, fontSize: "16px", fontWeight: 600 }}>eNotary FAQ</Link>
               </div>
             </div>
           </div>

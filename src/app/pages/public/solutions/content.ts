@@ -36,8 +36,8 @@ export const AUDIENCE_GROUPS = [
     icon: "⚖️",
     desc: "Solo practitioners and law firms managing client agreements, engagement letters, and internal workflows.",
     solutions: [
-      { label: "Lawyers",   path: "/solutions/lawyers" },
-      { label: "Law Firms", path: "/solutions/law-firms" },
+      { label: "Lawyers",   path: "/solutions/legal" },
+      { label: "Law Firms", path: "/solutions/legal#law-firms" },
     ],
   },
   {
@@ -45,10 +45,10 @@ export const AUDIENCE_GROUPS = [
     icon: "🏢",
     desc: "Corporate teams, operations, HR, finance, and procurement managing contracts, approvals, and vendor documents.",
     solutions: [
-      { label: "Business Teams",   path: "/solutions/business-teams" },
-      { label: "HR & Recruitment", path: "/solutions/hr-and-recruitment" },
-      { label: "Finance",          path: "/solutions/finance" },
-      { label: "Procurement",      path: "/solutions/procurement" },
+      { label: "Business Teams",   path: "/solutions/business" },
+      { label: "HR & Recruitment", path: "/solutions/business#hr-and-recruitment" },
+      { label: "Finance",          path: "/solutions/business#finance" },
+      { label: "Procurement",      path: "/solutions/business#procurement" },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const AUDIENCE_GROUPS = [
     icon: "🏘️",
     desc: "Property managers, brokers, developers, and leasing teams handling tenant and transaction documentation.",
     solutions: [
-      { label: "Real Estate", path: "/solutions/real-estate" },
+      { label: "Real Estate", path: "/solutions#real-estate" },
     ],
   },
   {
@@ -65,22 +65,22 @@ export const AUDIENCE_GROUPS = [
     desc: "Government offices, schools, universities, and healthcare and wellness organizations managing institutional workflows.",
     solutions: [
       { label: "Government & LGU", path: "/solutions/government-and-lgu" },
-      { label: "Education",        path: "/solutions/education" },
-      { label: "Healthcare",       path: "/solutions/healthcare-and-wellness" },
+      { label: "Education",        path: "/solutions#education" },
+      { label: "Healthcare",       path: "/solutions#healthcare-and-wellness" },
     ],
   },
 ] as const;
 
 // ── Cross-solution capability highlights ──────────────────────────────────────
 export const SHARED_CAPABILITIES = [
-  { icon: "📑", title: "Templates",             desc: "Save any document workflow as a reusable template.", path: "/features/templates" },
-  { icon: "↕️", title: "Sequential signing",    desc: "Define who signs first — unlock each step in order.", path: "/features/sequential-signing" },
-  { icon: "⚡", title: "Parallel signing",      desc: "Multiple participants sign simultaneously.", path: "/features/parallel-signing" },
-  { icon: "🔑", title: "Signer authentication", desc: "Secure link, email code, or account login.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Every step — sent, opened, signed — timestamped.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Verification",           desc: "Confirm any document matches its LAGDA record.", path: "/features/document-verification" },
-  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates, contacts, and role-based access.", path: "/features/team-workspaces" },
-  { icon: "🔔", title: "Notifications",          desc: "Reminders, and notices when a document is completed, declined or expires.", path: "/features/notifications" },
+  { icon: "📑", title: "Templates",             desc: "Save any document workflow as a reusable template.", path: "/features#templates" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Define who signs first — unlock each step in order.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "⚡", title: "Parallel signing",      desc: "Multiple participants sign simultaneously.", path: "/esignature/core-workflow#parallel-signing" },
+  { icon: "🔑", title: "Signer authentication", desc: "Secure link, email code, or account login.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Every step — sent, opened, signed — timestamped.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Verification",           desc: "Confirm any document matches its LAGDA record.", path: "/esignature/verification-and-audit#document-verification" },
+  { icon: "🗂️", title: "Team workspaces",       desc: "Shared templates, contacts, and role-based access.", path: "/features#team-workspaces" },
+  { icon: "🔔", title: "Notifications",          desc: "Reminders, and notices when a document is completed, declined or expires.", path: "/features#notifications" },
 ] as const;
 
 // ── Legal notices (used across pages) ─────────────────────────────────────────

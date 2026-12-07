@@ -96,7 +96,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "Only signers, approvers, reviewers and acknowledgers are sent a signing link. Viewers and copy recipients are not.",
       "The Participants panel on a sent document shows each person's role and whether they have acted.",
     ],
-    related: [{ label: "Prepare and send a document", to: "/help/prepare-and-send-a-document" }, { label: "Participant roles in detail", to: "/features/participant-roles" }],
+    related: [{ label: "Prepare and send a document", to: "/help/prepare-and-send-a-document" }, { label: "Participant roles in detail", to: "/esignature/core-workflow#participant-roles" }],
     tags: ["roles", "signer", "approver", "reviewer", "viewer", "copy", "acknowledge"],
   },
   {
@@ -143,7 +143,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "The sender may have set an expiration date. The card and the email show it; after that day you can no longer sign.",
       "Until you act, the sender's reminders may email you about the document. If it is cancelled, declined by someone else or expires, you are emailed, and your signing link then says so.",
     ],
-    related: [{ label: "Documents you signed, and your copy", to: "/help/documents-you-signed" }, { label: "Signer authentication options", to: "/features/signer-authentication" }],
+    related: [{ label: "Documents you signed, and your copy", to: "/help/documents-you-signed" }, { label: "Signer authentication options", to: "/features#signer-authentication" }],
     tags: ["sign", "signature", "draw", "type", "upload", "consent", "decline", "link"],
   },
   {
@@ -181,7 +181,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "On a paid plan, Share lets you give another LAGDA user access to a completed document. See Share a completed document.",
       "Drafts you never sent are under Records › Draft; declined and expired requests are under Declined & Expired.",
     ],
-    related: [{ label: "Check a document by its Verification ID", to: "/help/check-a-document" }, { label: "Share a completed document", to: "/help/share-a-completed-document" }, { label: "Document Verification Guide", to: "/resources/document-verification-guide" }],
+    related: [{ label: "Check a document by its Verification ID", to: "/help/check-a-document" }, { label: "Share a completed document", to: "/help/share-a-completed-document" }, { label: "Document Verification Guide", to: "/verify#verification-guide" }],
     tags: ["completed", "audit trail", "verification id", "history", "sealed", "download"],
   },
   {
@@ -201,7 +201,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "The code expires after ten minutes. You can ask for another.",
       "Verification confirms what LAGDA sealed. It is not a statement about the document's legal validity.",
     ],
-    related: [{ label: "Document Verification Guide", to: "/resources/document-verification-guide" }, { label: "Find a completed document and its records", to: "/help/completed-documents-and-records" }],
+    related: [{ label: "Document Verification Guide", to: "/verify#verification-guide" }, { label: "Find a completed document and its records", to: "/help/completed-documents-and-records" }],
     tags: ["verify", "verification id", "qr", "check file", "digest", "authentic"],
   },
   {
@@ -221,7 +221,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "Duplicate makes a copy you can change without touching the original. Delete removes a template; documents already sent from it are not affected.",
       "On the Business plan, templates in the workspace can be used by every member who can send.",
     ],
-    related: [{ label: "Templates Guide", to: "/resources/templates-guide" }, { label: "Prepare and send a document", to: "/help/prepare-and-send-a-document" }],
+    related: [{ label: "Templates Guide", to: "/help#templates-guide" }, { label: "Prepare and send a document", to: "/help/prepare-and-send-a-document" }],
     tags: ["template", "reuse", "roles", "placeholder", "new template", "use template"],
   },
   {
@@ -280,7 +280,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "Invitations you have received from other workspaces are under Invitations in the sidebar.",
       "The workspace Activity log records every change to members, links, teams and settings, with who made it.",
     ],
-    related: [{ label: "Team workspaces explained", to: "/features/team-workspaces" }, { label: "Plans, prices and limits", to: "/pricing" }],
+    related: [{ label: "Team workspaces explained", to: "/features#team-workspaces" }, { label: "Plans, prices and limits", to: "/pricing" }],
     tags: ["invite", "members", "roles", "join link", "join request", "team", "administrator"],
   },
   {
@@ -301,7 +301,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "Security › Sessions lists every browser signed in to your account. Sign out other sessions removes all of them except the one you are using.",
       "To change your password, use Security › Password. To reset a forgotten one, use Forgot password? on the sign-in page; a reset link is emailed to you.",
     ],
-    related: [{ label: "Account security", to: "/security/account-security" }, { label: "Create your LAGDA account", to: "/help/create-your-account" }],
+    related: [{ label: "Account security", to: "/security#account-security" }, { label: "Create your LAGDA account", to: "/help/create-your-account" }],
     tags: ["mfa", "two-step", "authenticator", "recovery codes", "password", "sessions", "security"],
   },
   {
@@ -339,7 +339,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
       "The Free plan allows one document sent for signing and unlimited signing of documents sent to you. Personal and Business add a monthly allowance, branding, sharing, templates and the chatbot; Business adds people and teams.",
       "Prices shown are test-mode prices. When payments go live you will be told in advance, and the Terms of Service describe the billing rules that will apply.",
     ],
-    related: [{ label: "Pricing", to: "/pricing" }, { label: "Compare plans", to: "/pricing/compare" }, { label: "Terms of Service", to: "/legal/terms" }],
+    related: [{ label: "Pricing", to: "/pricing" }, { label: "Compare plans", to: "/pricing#compare" }, { label: "Terms of Service", to: "/legal/terms" }],
     tags: ["plan", "upgrade", "personal", "business", "invoice", "billing", "test mode", "free"],
   },
 ];

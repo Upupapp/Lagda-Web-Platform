@@ -63,16 +63,16 @@ export function GuidesOverview() {
         <ResourcesHeading eyebrow="Product documentation" id="prod-h2" heading="Feature pages." sub="Detailed product documentation for each LAGDA eSignature capability." />
         <div style={{ display: "grid", gap: 10, maxWidth: 720 }} className="prod-grid">
           {[
-            { label: "Document Preparation",    path: "/features/document-preparation" },
-            { label: "Participant Roles",        path: "/features/participant-roles" },
-            { label: "Parallel Signing",         path: "/features/parallel-signing" },
-            { label: "Sequential Signing",       path: "/features/sequential-signing" },
-            { label: "Signer Authentication",    path: "/features/signer-authentication" },
-            { label: "Audit Trail",              path: "/features/audit-trail" },
-            { label: "Document Verification",    path: "/features/document-verification" },
-            { label: "Templates",                path: "/features/templates" },
-            { label: "Team Workspaces",          path: "/features/team-workspaces" },
-            { label: "API and Integrations (Planned)", path: "/features/api-and-integrations" },
+            { label: "Document Preparation",    path: "/esignature/core-workflow#document-preparation" },
+            { label: "Participant Roles",        path: "/esignature/core-workflow#participant-roles" },
+            { label: "Parallel Signing",         path: "/esignature/core-workflow#parallel-signing" },
+            { label: "Sequential Signing",       path: "/esignature/core-workflow#sequential-signing" },
+            { label: "Signer Authentication",    path: "/features#signer-authentication" },
+            { label: "Audit Trail",              path: "/esignature/verification-and-audit#audit-trail" },
+            { label: "Document Verification",    path: "/esignature/verification-and-audit#document-verification" },
+            { label: "Templates",                path: "/features#templates" },
+            { label: "Team Workspaces",          path: "/features#team-workspaces" },
+            { label: "API and Integrations (Planned)", path: "/features#api-and-integrations" },
           ].map(({ label, path }) => (
             <Link key={path} to={path} style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",

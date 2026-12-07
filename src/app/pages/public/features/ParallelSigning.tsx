@@ -157,18 +157,18 @@ export function ParallelSigning() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Sequential Signing",  desc: "Participants acting in a defined order", path: "/features/sequential-signing" },
-        { label: "Advanced Capabilities", desc: "Mixed routing and reminders", path: "/esignature/advanced-capabilities" },
-        { label: "Participant Roles",   desc: "How roles work within parallel steps", path: "/features/participant-roles" },
+        { label: "Sequential Signing",  desc: "Participants acting in a defined order", path: "/esignature/core-workflow#sequential-signing" },
+        { label: "Advanced Capabilities", desc: "Mixed routing and reminders", path: "/features#advanced-capabilities" },
+        { label: "Participant Roles",   desc: "How roles work within parallel steps", path: "/esignature/core-workflow#participant-roles" },
       ]} />
 
       <PageCTA
         heading="Compare sequential signing."
         sub="See how sequential routing differs — and when to combine both in one workflow."
         primaryLabel="Sequential Signing"
-        primaryPath="/features/sequential-signing"
+        primaryPath="/esignature/core-workflow#sequential-signing"
         secondaryLabel="Advanced Capabilities"
-        secondaryPath="/esignature/advanced-capabilities"
+        secondaryPath="/features#advanced-capabilities"
       />
       <LegalNote />
     </FeaturesPageShell>

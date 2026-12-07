@@ -14,6 +14,7 @@ import { useSignedIn } from "../../../hooks/useSignedIn";
 import { PARTICIPANT_ROLES, AUTH_METHODS, FIELD_TYPES } from "./content";
 import lagdaLogoFull from "../../../assets/brand/LagdaLogoPrimaryHorizontalFullColor.png";
 import { IconTile } from "@/app/components/public/LineIcon";
+import { useMergedSection } from "../../../components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -254,6 +255,9 @@ const RECIPIENT_STEPS = [
 
 // ── Main export ───────────────────────────────────────────────────────────────
 export function EsigCoreWorkflow() {
+  // In-page links follow the section ids, which a merged page prefixes.
+  const merged = useMergedSection();
+  const jump = (id: string) => `#${merged ? `${merged.key}--${id}` : id}`;
   return (
     <EsigPageShell>
       <PageHero
@@ -264,11 +268,11 @@ export function EsigCoreWorkflow() {
         visual={<TryItNowPanel />}
       >
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-          <a href="#prepare" style={{ color: "#0078D4", ...GF, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Prepare ↓</a>
-          <a href="#participants" style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Participants ↓</a>
-          <a href="#routing" style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Routing ↓</a>
-          <a href="#authentication" style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Authentication ↓</a>
-          <a href="#recipient" style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Recipient journey ↓</a>
+          <a href={jump("prepare")} style={{ color: "#0078D4", ...GF, fontSize: 14, fontWeight: 600, textDecoration: "none" }}>Prepare ↓</a>
+          <a href={jump("participants")} style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Participants ↓</a>
+          <a href={jump("routing")} style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Routing ↓</a>
+          <a href={jump("authentication")} style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Authentication ↓</a>
+          <a href={jump("recipient")} style={{ color: "#64748B", ...GF, fontSize: 14, textDecoration: "none" }}>Recipient journey ↓</a>
         </div>
       </PageHero>
 
@@ -384,7 +388,7 @@ export function EsigCoreWorkflow() {
 
       <RelatedPages links={[
         { label: "Verification & Audit",   desc: "How evidence is recorded and documents are verified", path: "/esignature/verification-and-audit" },
-        { label: "Advanced Capabilities",  desc: "Reminders, expiration, and complex routing", path: "/esignature/advanced-capabilities" },
+        { label: "Advanced Capabilities",  desc: "Reminders, expiration, and complex routing", path: "/features#advanced-capabilities" },
       ]} />
 
       <AccountPageCTA

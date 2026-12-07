@@ -6,6 +6,7 @@ import {
 import { ROADMAP_STAGES } from "./content";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -26,22 +27,27 @@ const WHY_ACCREDITATION = [
 ];
 
 export function AccreditationRoadmap() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <EnotaryPageShell>
 
       {/* Hero */}
-      <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
-        <HeroSplit visual={<EnotaryHeroVisual />}>
-          <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / ACCREDITATION ROADMAP</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
-            Accreditation Roadmap
-          </h1>
-          <p style={{ color: "#334155", ...GF, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
-            LAGDA eNotary requires Supreme Court accreditation and applicable regulatory approvals before it can operate. This page describes our progress and the stages ahead.
-          </p>
-          <EnotaryDisclaimer />
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
+          <HeroSplit visual={<EnotaryHeroVisual />}>
+            <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / ACCREDITATION ROADMAP</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
+              Accreditation Roadmap
+            </h1>
+            <p style={{ color: "#334155", ...GF, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
+              LAGDA eNotary requires Supreme Court accreditation and applicable regulatory approvals before it can operate. This page describes our progress and the stages ahead.
+            </p>
+            <EnotaryDisclaimer />
+          </HeroSplit>
+        </section>
+      )}
 
       {/* Why accreditation */}
       <EnotarySection id="why">

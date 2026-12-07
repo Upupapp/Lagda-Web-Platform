@@ -136,215 +136,20 @@ const WorkflowPortalPage = lazy(() =>
     default: m.WorkflowPortalPage,
   })),
 );
-const EsigCoreWorkflow = lazy(() =>
-  import("./app/pages/public/esignature/EsigCoreWorkflow").then((m) => ({
-    default: m.EsigCoreWorkflow,
-  })),
-);
-const EsigVerificationAudit = lazy(() =>
-  import("./app/pages/public/esignature/EsigVerificationAudit").then((m) => ({
-    default: m.EsigVerificationAudit,
-  })),
-);
-const EsigAdvancedCapabilities = lazy(() =>
-  import("./app/pages/public/esignature/EsigAdvancedCapabilities").then(
-    (m) => ({ default: m.EsigAdvancedCapabilities }),
-  ),
-);
-const EsigTemplatesBranding = lazy(() =>
-  import("./app/pages/public/esignature/EsigTemplatesBranding").then((m) => ({
-    default: m.EsigTemplatesBranding,
-  })),
-);
-const EsigTeamEnterprise = lazy(() =>
-  import("./app/pages/public/esignature/EsigTeamEnterprise").then((m) => ({
-    default: m.EsigTeamEnterprise,
-  })),
-);
 
 // Features family
-const FeaturesOverview = lazy(() =>
-  import("./app/pages/public/features/FeaturesOverview").then((m) => ({
-    default: m.FeaturesOverview,
-  })),
-);
-const DocPrep = lazy(() =>
-  import("./app/pages/public/features/DocPrep").then((m) => ({
-    default: m.DocPrep,
-  })),
-);
-const ParticipantRoles = lazy(() =>
-  import("./app/pages/public/features/ParticipantRoles").then((m) => ({
-    default: m.ParticipantRoles,
-  })),
-);
-const ParallelSigning = lazy(() =>
-  import("./app/pages/public/features/ParallelSigning").then((m) => ({
-    default: m.ParallelSigning,
-  })),
-);
-const SequentialSigning = lazy(() =>
-  import("./app/pages/public/features/SequentialSigning").then((m) => ({
-    default: m.SequentialSigning,
-  })),
-);
-const SignerAuth = lazy(() =>
-  import("./app/pages/public/features/SignerAuth").then((m) => ({
-    default: m.SignerAuth,
-  })),
-);
-const IdentityAwareSigning = lazy(() =>
-  import("./app/pages/public/features/IdentityAwareSigning").then((m) => ({
-    default: m.IdentityAwareSigning,
-  })),
-);
-const AuditTrail = lazy(() =>
-  import("./app/pages/public/features/AuditTrail").then((m) => ({
-    default: m.AuditTrail,
-  })),
-);
-const DocVerification = lazy(() =>
-  import("./app/pages/public/features/DocVerification").then((m) => ({
-    default: m.DocVerification,
-  })),
-);
-const Templates = lazy(() =>
-  import("./app/pages/public/features/Templates").then((m) => ({
-    default: m.Templates,
-  })),
-);
-const Contacts = lazy(() =>
-  import("./app/pages/public/features/Contacts").then((m) => ({
-    default: m.Contacts,
-  })),
-);
-const CompanyBranding = lazy(() =>
-  import("./app/pages/public/features/CompanyBranding").then((m) => ({
-    default: m.CompanyBranding,
-  })),
-);
-const Notifications = lazy(() =>
-  import("./app/pages/public/features/Notifications").then((m) => ({
-    default: m.Notifications,
-  })),
-);
-const TeamWorkspaces = lazy(() =>
-  import("./app/pages/public/features/TeamWorkspaces").then((m) => ({
-    default: m.TeamWorkspaces,
-  })),
-);
-const StoragePlanLimits = lazy(() =>
-  import("./app/pages/public/features/StoragePlanLimits").then((m) => ({
-    default: m.StoragePlanLimits,
-  })),
-);
-const ApiIntegrations = lazy(() =>
-  import("./app/pages/public/features/ApiIntegrations").then((m) => ({
-    default: m.ApiIntegrations,
-  })),
-);
 
 // Solutions family
-const SolutionsOverview = lazy(() =>
-  import("./app/pages/public/solutions/SolutionsOverview").then((m) => ({
-    default: m.SolutionsOverview,
-  })),
-);
-const Lawyers = lazy(() =>
-  import("./app/pages/public/solutions/Lawyers").then((m) => ({
-    default: m.Lawyers,
-  })),
-);
-const LawFirms = lazy(() =>
-  import("./app/pages/public/solutions/LawFirms").then((m) => ({
-    default: m.LawFirms,
-  })),
-);
-const BusinessTeams = lazy(() =>
-  import("./app/pages/public/solutions/BusinessTeams").then((m) => ({
-    default: m.BusinessTeams,
-  })),
-);
 const GovernmentLGU = lazy(() =>
   import("./app/pages/public/solutions/GovernmentLGU").then((m) => ({
     default: m.GovernmentLGU,
   })),
 );
-const RealEstate = lazy(() =>
-  import("./app/pages/public/solutions/RealEstate").then((m) => ({
-    default: m.RealEstate,
-  })),
-);
-const HRRecruitment = lazy(() =>
-  import("./app/pages/public/solutions/HRRecruitment").then((m) => ({
-    default: m.HRRecruitment,
-  })),
-);
-const Finance = lazy(() =>
-  import("./app/pages/public/solutions/Finance").then((m) => ({
-    default: m.Finance,
-  })),
-);
-const Procurement = lazy(() =>
-  import("./app/pages/public/solutions/Procurement").then((m) => ({
-    default: m.Procurement,
-  })),
-);
-const Education = lazy(() =>
-  import("./app/pages/public/solutions/Education").then((m) => ({
-    default: m.Education,
-  })),
-);
-const HealthcareWellness = lazy(() =>
-  import("./app/pages/public/solutions/HealthcareWellness").then((m) => ({
-    default: m.HealthcareWellness,
-  })),
-);
 
 // Security family
-const SecurityOverview = lazy(() =>
-  import("./app/pages/public/security/SecurityOverview").then((m) => ({
-    default: m.SecurityOverview,
-  })),
-);
 const TrustCenter = lazy(() =>
   import("./app/pages/public/security/TrustCenter").then((m) => ({
     default: m.TrustCenter,
-  })),
-);
-const AccountSecurity = lazy(() =>
-  import("./app/pages/public/security/AccountSecurity").then((m) => ({
-    default: m.AccountSecurity,
-  })),
-);
-const SecuritySignerAuth = lazy(() =>
-  import("./app/pages/public/security/SecuritySignerAuth").then((m) => ({
-    default: m.SecuritySignerAuth,
-  })),
-);
-const IdentityVerification = lazy(() =>
-  import("./app/pages/public/security/IdentityVerification").then((m) => ({
-    default: m.IdentityVerification,
-  })),
-);
-const SecurityAuditTrail = lazy(() =>
-  import("./app/pages/public/security/SecurityAuditTrail").then((m) => ({
-    default: m.SecurityAuditTrail,
-  })),
-);
-const SecurityDocVerification = lazy(() =>
-  import("./app/pages/public/security/SecurityDocVerification").then((m) => ({
-    default: m.SecurityDocVerification,
-  })),
-);
-const DeviceLocationEvidence = lazy(() =>
-  import("./app/pages/public/security/DeviceLocationEvidence").then((m) => ({
-    default: m.DeviceLocationEvidence,
-  })),
-);
-const SecureStorage = lazy(() =>
-  import("./app/pages/public/security/SecureStorage").then((m) => ({
-    default: m.SecureStorage,
   })),
 );
 const PrivacyDataProtection = lazy(() =>
@@ -354,91 +159,16 @@ const PrivacyDataProtection = lazy(() =>
 );
 
 // Pricing family
-const PricingOverview = lazy(() =>
-  import("./app/pages/public/pricing/PricingOverview").then((m) => ({
-    default: m.PricingOverview,
-  })),
-);
-const ComparePlans = lazy(() =>
-  import("./app/pages/public/pricing/ComparePlans").then((m) => ({
-    default: m.ComparePlans,
-  })),
-);
-const SigningRequests = lazy(() =>
-  import("./app/pages/public/pricing/SigningRequests").then((m) => ({
-    default: m.SigningRequests,
-  })),
-);
-const StorageLimits = lazy(() =>
-  import("./app/pages/public/pricing/StorageLimits").then((m) => ({
-    default: m.StorageLimits,
-  })),
-);
-const TemplatesByPlan = lazy(() =>
-  import("./app/pages/public/pricing/TemplatesByPlan").then((m) => ({
-    default: m.TemplatesByPlan,
-  })),
-);
-const AuthByPlan = lazy(() =>
-  import("./app/pages/public/pricing/AuthByPlan").then((m) => ({
-    default: m.AuthByPlan,
-  })),
-);
 const EnterprisePricing = lazy(() =>
   import("./app/pages/public/pricing/EnterprisePricing").then((m) => ({
     default: m.EnterprisePricing,
   })),
 );
-const PricingFaq = lazy(() =>
-  import("./app/pages/public/pricing/PricingFaq").then((m) => ({
-    default: m.PricingFaq,
-  })),
-);
 
 // Resources family
-const ResourcesOverview = lazy(() =>
-  import("./app/pages/public/resources/ResourcesOverview").then((m) => ({
-    default: m.ResourcesOverview,
-  })),
-);
-const ResourcesFaq = lazy(() =>
-  import("./app/pages/public/resources/ResourcesFaq").then((m) => ({
-    default: m.ResourcesFaq,
-  })),
-);
-const GuidesOverview = lazy(() =>
-  import("./app/pages/public/resources/GuidesOverview").then((m) => ({
-    default: m.GuidesOverview,
-  })),
-);
 const LegalFramework = lazy(() =>
   import("./app/pages/public/resources/LegalFramework").then((m) => ({
     default: m.LegalFramework,
-  })),
-);
-const VerificationGuide = lazy(() =>
-  import("./app/pages/public/resources/VerificationGuide").then((m) => ({
-    default: m.VerificationGuide,
-  })),
-);
-const AuthGuide = lazy(() =>
-  import("./app/pages/public/resources/AuthGuide").then((m) => ({
-    default: m.AuthGuide,
-  })),
-);
-const TemplatesGuide = lazy(() =>
-  import("./app/pages/public/resources/TemplatesGuide").then((m) => ({
-    default: m.TemplatesGuide,
-  })),
-);
-const SecurityGuide = lazy(() =>
-  import("./app/pages/public/resources/SecurityGuide").then((m) => ({
-    default: m.SecurityGuide,
-  })),
-);
-const HelpCenter = lazy(() =>
-  import("./app/pages/public/resources/HelpCenter").then((m) => ({
-    default: m.HelpCenter,
   })),
 );
 const HelpArticle = lazy(() =>
@@ -474,26 +204,106 @@ const Accessibility = lazy(() =>
 
 // eNotary family (all pages labeled Coming Soon). /enotary itself hands over
 // to the static Notary Directory at /enotary-directory/ (a full page load).
-const FutureCapabilities = lazy(() =>
-  import("./app/pages/public/enotary/FutureCapabilities").then((m) => ({
-    default: m.FutureCapabilities,
-  })),
-);
-const AccreditationRoadmap = lazy(() =>
-  import("./app/pages/public/enotary/AccreditationRoadmap").then((m) => ({
-    default: m.AccreditationRoadmap,
-  })),
-);
 const EnotaryWaitlist = lazy(() =>
   import("./app/pages/public/enotary/EnotaryWaitlist").then((m) => ({
     default: m.EnotaryWaitlist,
   })),
 );
-const EnotaryFaq = lazy(() =>
-  import("./app/pages/public/enotary/EnotaryFaq").then((m) => ({
-    default: m.EnotaryFaq,
-  })),
+
+// Merged public pages: several former pages as sections of one page
+// (components/public/MergedPage.tsx). Their old addresses redirect to the
+// matching section; see MERGED_REDIRECTS below.
+const MergedHowItWorks = lazy(() =>
+  import("./app/pages/public/merged/HowItWorksPage").then((m) => ({ default: m.HowItWorksPage })),
 );
+const MergedAllFeatures = lazy(() =>
+  import("./app/pages/public/merged/AllFeaturesPage").then((m) => ({ default: m.AllFeaturesPage })),
+);
+const MergedVerificationAudit = lazy(() =>
+  import("./app/pages/public/merged/VerificationAuditPage").then((m) => ({ default: m.VerificationAuditPage })),
+);
+const MergedSolutions = lazy(() =>
+  import("./app/pages/public/merged/SolutionsPage").then((m) => ({ default: m.SolutionsPage })),
+);
+const MergedLegal = lazy(() =>
+  import("./app/pages/public/merged/LegalPage").then((m) => ({ default: m.LegalPage })),
+);
+const MergedBusiness = lazy(() =>
+  import("./app/pages/public/merged/BusinessPage").then((m) => ({ default: m.BusinessPage })),
+);
+const MergedPricing = lazy(() =>
+  import("./app/pages/public/merged/PricingPage").then((m) => ({ default: m.PricingPage })),
+);
+const MergedSecurity = lazy(() =>
+  import("./app/pages/public/merged/SecurityPage").then((m) => ({ default: m.SecurityPage })),
+);
+const MergedHelp = lazy(() =>
+  import("./app/pages/public/merged/HelpPage").then((m) => ({ default: m.HelpPage })),
+);
+const MergedVerify = lazy(() =>
+  import("./app/pages/public/merged/VerifyPage").then((m) => ({ default: m.VerifyPage })),
+);
+const MergedAboutEnotary = lazy(() =>
+  import("./app/pages/public/merged/AboutEnotaryPage").then((m) => ({ default: m.AboutEnotaryPage })),
+);
+
+/**
+ * Former public pages that are now a section of a merged page, and where each
+ * went. Kept as routes (client-side redirects) so old links, bookmarks and
+ * search results land on the right section.
+ */
+export const MERGED_REDIRECTS: Record<string, string> = {
+  "/features/document-preparation": "/esignature/core-workflow#document-preparation",
+  "/features/participant-roles": "/esignature/core-workflow#participant-roles",
+  "/features/parallel-signing": "/esignature/core-workflow#parallel-signing",
+  "/features/sequential-signing": "/esignature/core-workflow#sequential-signing",
+  "/esignature/advanced-capabilities": "/features#advanced-capabilities",
+  "/esignature/templates-and-branding": "/features#templates-and-branding",
+  "/esignature/team-and-enterprise": "/features#team-and-enterprise",
+  "/features/signer-authentication": "/features#signer-authentication",
+  "/features/identity-aware-signing": "/features#identity-aware-signing",
+  "/features/templates": "/features#templates",
+  "/features/contacts": "/features#contacts",
+  "/features/company-branding": "/features#company-branding",
+  "/features/notifications": "/features#notifications",
+  "/features/team-workspaces": "/features#team-workspaces",
+  "/features/storage-and-plan-limits": "/features#storage-and-plan-limits",
+  "/features/api-and-integrations": "/features#api-and-integrations",
+  "/features/audit-trail": "/esignature/verification-and-audit#audit-trail",
+  "/features/document-verification": "/esignature/verification-and-audit#document-verification",
+  "/solutions/real-estate": "/solutions#real-estate",
+  "/solutions/education": "/solutions#education",
+  "/solutions/healthcare-and-wellness": "/solutions#healthcare-and-wellness",
+  "/solutions/lawyers": "/solutions/legal",
+  "/solutions/law-firms": "/solutions/legal#law-firms",
+  "/solutions/business-teams": "/solutions/business",
+  "/solutions/hr-and-recruitment": "/solutions/business#hr-and-recruitment",
+  "/solutions/finance": "/solutions/business#finance",
+  "/solutions/procurement": "/solutions/business#procurement",
+  "/pricing/compare": "/pricing#compare",
+  "/pricing/signing-requests": "/pricing#signing-requests",
+  "/pricing/storage-limits": "/pricing#storage-limits",
+  "/pricing/templates-by-plan": "/pricing#templates-by-plan",
+  "/pricing/authentication-by-plan": "/pricing#authentication-by-plan",
+  "/pricing/faq": "/pricing#faq",
+  "/security/account-security": "/security#account-security",
+  "/security/signer-authentication": "/security#signer-authentication",
+  "/security/identity-verification": "/security#identity-verification",
+  "/security/audit-trail": "/security#audit-trail",
+  "/security/document-verification": "/security#document-verification",
+  "/security/device-and-location-evidence": "/security#device-and-location-evidence",
+  "/security/secure-storage": "/security#secure-storage",
+  "/resources": "/help",
+  "/resources/guides": "/help",
+  "/resources/faq": "/help#faq",
+  "/resources/templates-guide": "/help#templates-guide",
+  "/resources/document-verification-guide": "/verify#verification-guide",
+  "/resources/authentication-guide": "/security#authentication-guide",
+  "/resources/security-guide": "/security#security-guide",
+  "/enotary/future-capabilities": "/enotary/about",
+  "/enotary/accreditation-roadmap": "/enotary/about#accreditation-roadmap",
+  "/enotary/faq": "/enotary/about#faq",
+};
 
 // Conversion flows (Command 10)
 const BookADemo = lazy(() =>
@@ -504,11 +314,6 @@ const BookADemo = lazy(() =>
 const VerifyRecord = lazy(() =>
   import("./app/pages/public/verify/VerifyRecord").then((m) => ({
     default: m.VerifyRecord,
-  })),
-);
-const VerifyDocument = lazy(() =>
-  import("./app/pages/public/verify/VerifyDocument").then((m) => ({
-    default: m.VerifyDocument,
   })),
 );
 
@@ -3191,131 +2996,58 @@ export const router = createBrowserRouter([
       // ── eSignature product pages ──────────────────────────────────────────
       // Public marketing for the Workflow product area (/app/workflow).
       { path: "workflow", element: <WorkflowPortalPage /> },
-      { path: "esignature/core-workflow", element: <EsigCoreWorkflow /> },
-      {
-        path: "esignature/verification-and-audit",
-        element: <EsigVerificationAudit />,
-      },
-      {
-        path: "esignature/advanced-capabilities",
-        element: <EsigAdvancedCapabilities />,
-      },
-      {
-        path: "esignature/templates-and-branding",
-        element: <EsigTemplatesBranding />,
-      },
-      {
-        path: "esignature/team-and-enterprise",
-        element: <EsigTeamEnterprise />,
-      },
+      // How it works: Core Workflow with the preparation and routing features.
+      { path: "esignature/core-workflow", element: <MergedHowItWorks /> },
+      // Verification & audit, with the audit-trail and verification features.
+      { path: "esignature/verification-and-audit", element: <MergedVerificationAudit /> },
+      // Every other feature, on one page.
+      { path: "features", element: <MergedAllFeatures /> },
 
       // ── Security pages ────────────────────────────────────────────────────
-      { path: "security", element: <SecurityOverview /> },
+      // The overview holds every security topic and both security guides.
+      { path: "security", element: <MergedSecurity /> },
       { path: "security/trust-center", element: <TrustCenter /> },
-      { path: "security/account-security", element: <AccountSecurity /> },
-      {
-        path: "security/signer-authentication",
-        element: <SecuritySignerAuth />,
-      },
-      {
-        path: "security/identity-verification",
-        element: <IdentityVerification />,
-      },
-      { path: "security/audit-trail", element: <SecurityAuditTrail /> },
-      {
-        path: "security/document-verification",
-        element: <SecurityDocVerification />,
-      },
-      {
-        path: "security/device-and-location-evidence",
-        element: <DeviceLocationEvidence />,
-      },
-      { path: "security/secure-storage", element: <SecureStorage /> },
       {
         path: "security/privacy-and-data-protection",
         element: <PrivacyDataProtection />,
       },
 
       // ── Solutions pages ───────────────────────────────────────────────────
-      { path: "solutions", element: <SolutionsOverview /> },
-      { path: "solutions/lawyers", element: <Lawyers /> },
-      { path: "solutions/law-firms", element: <LawFirms /> },
-      { path: "solutions/business-teams", element: <BusinessTeams /> },
+      // The overview holds Real Estate, Education and Healthcare & Wellness.
+      { path: "solutions", element: <MergedSolutions /> },
+      { path: "solutions/legal", element: <MergedLegal /> },
+      { path: "solutions/business", element: <MergedBusiness /> },
       { path: "solutions/government-and-lgu", element: <GovernmentLGU /> },
-      { path: "solutions/real-estate", element: <RealEstate /> },
-      { path: "solutions/hr-and-recruitment", element: <HRRecruitment /> },
-      { path: "solutions/finance", element: <Finance /> },
-      { path: "solutions/procurement", element: <Procurement /> },
-      { path: "solutions/education", element: <Education /> },
-      {
-        path: "solutions/healthcare-and-wellness",
-        element: <HealthcareWellness />,
-      },
 
       // ── Pricing pages ─────────────────────────────────────────────────────
-      { path: "pricing", element: <PricingOverview /> },
-      { path: "pricing/compare", element: <ComparePlans /> },
-      { path: "pricing/signing-requests", element: <SigningRequests /> },
-      { path: "pricing/storage-limits", element: <StorageLimits /> },
-      { path: "pricing/templates-by-plan", element: <TemplatesByPlan /> },
-      { path: "pricing/authentication-by-plan", element: <AuthByPlan /> },
+      // The plans page holds the comparison, the limits and the FAQ.
+      { path: "pricing", element: <MergedPricing /> },
       { path: "pricing/enterprise", element: <EnterprisePricing /> },
-      { path: "pricing/faq", element: <PricingFaq /> },
 
       // ── Resources pages ───────────────────────────────────────────────────
-      { path: "resources", element: <ResourcesOverview /> },
-      { path: "resources/faq", element: <ResourcesFaq /> },
-      { path: "resources/guides", element: <GuidesOverview /> },
       { path: "resources/legal-framework", element: <LegalFramework /> },
-      {
-        path: "resources/document-verification-guide",
-        element: <VerificationGuide />,
-      },
-      { path: "resources/authentication-guide", element: <AuthGuide /> },
-      { path: "resources/templates-guide", element: <TemplatesGuide /> },
-      { path: "resources/security-guide", element: <SecurityGuide /> },
-      { path: "help", element: <HelpCenter /> },
+      // The Help Center holds the FAQ and the templates guide.
+      { path: "help", element: <MergedHelp /> },
       { path: "help/:slug", element: <HelpArticle /> },
       { path: "contact", element: <ContactPage /> },
       { path: "service-status", element: <ServiceStatus /> },
 
       // ── eNotary pages (Coming Soon — not accredited) ──────────────────────
       { path: "enotary", element: <FullPageRedirect to={ENOTARY_DIRECTORY_PATH} label="Go to the LAGDA Notary Directory" /> },
-      { path: "enotary/future-capabilities", element: <FutureCapabilities /> },
-      {
-        path: "enotary/accreditation-roadmap",
-        element: <AccreditationRoadmap />,
-      },
-      { path: "enotary/faq", element: <EnotaryFaq /> },
+      // Future capabilities, the accreditation roadmap and the FAQ.
+      { path: "enotary/about", element: <MergedAboutEnotary /> },
 
       // ── Conversion flows (Command 10) ─────────────────────────────────────
       { path: "book-a-demo", element: <BookADemo /> },
-      { path: "verify", element: <VerifyDocument /> },
+      // The verification form, with the guide to reading its result.
+      { path: "verify", element: <MergedVerify /> },
       { path: "verify/:verificationId", element: <VerifyRecord /> },
 
-      // ── Features pages ────────────────────────────────────────────────────
-      { path: "features", element: <FeaturesOverview /> },
-      { path: "features/document-preparation", element: <DocPrep /> },
-      { path: "features/participant-roles", element: <ParticipantRoles /> },
-      { path: "features/parallel-signing", element: <ParallelSigning /> },
-      { path: "features/sequential-signing", element: <SequentialSigning /> },
-      { path: "features/signer-authentication", element: <SignerAuth /> },
-      {
-        path: "features/identity-aware-signing",
-        element: <IdentityAwareSigning />,
-      },
-      { path: "features/audit-trail", element: <AuditTrail /> },
-      { path: "features/document-verification", element: <DocVerification /> },
-      { path: "features/templates", element: <Templates /> },
-      { path: "features/contacts", element: <Contacts /> },
-      { path: "features/company-branding", element: <CompanyBranding /> },
-      { path: "features/notifications", element: <Notifications /> },
-      { path: "features/team-workspaces", element: <TeamWorkspaces /> },
-      {
-        path: "features/storage-and-plan-limits",
-        element: <StoragePlanLimits />,
-      },
-      { path: "features/api-and-integrations", element: <ApiIntegrations /> },
+      // ── Former pages, now sections of a merged page ───────────────────────
+      ...Object.entries(MERGED_REDIRECTS).map(([from, to]) => ({
+        path: from.slice(1),
+        element: <Navigate to={to} replace />,
+      })),
 
       // ── Legal pages ───────────────────────────────────────────────────────
       { path: "legal/privacy", element: <Privacy /> },

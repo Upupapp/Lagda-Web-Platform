@@ -38,7 +38,7 @@ describe("sitemap", () => {
   it("is not empty", () => {
     // Guards the test: an unreadable or restructured sitemap would otherwise
     // make every assertion below pass against an empty set.
-    expect(paths.length).toBeGreaterThan(50);
+    expect(paths.length).toBeGreaterThan(15);
   });
 
   it("contains no duplicate entries", () => {

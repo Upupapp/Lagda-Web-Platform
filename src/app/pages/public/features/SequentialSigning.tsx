@@ -129,18 +129,18 @@ export function SequentialSigning() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Parallel Signing",     desc: "Multiple participants acting at the same time", path: "/features/parallel-signing" },
-        { label: "Participant Roles",    desc: "How roles determine routing and access", path: "/features/participant-roles" },
-        { label: "Signer Authentication", desc: "Adding authentication to each step", path: "/features/signer-authentication" },
+        { label: "Parallel Signing",     desc: "Multiple participants acting at the same time", path: "/esignature/core-workflow#parallel-signing" },
+        { label: "Participant Roles",    desc: "How roles determine routing and access", path: "/esignature/core-workflow#participant-roles" },
+        { label: "Signer Authentication", desc: "Adding authentication to each step", path: "/features#signer-authentication" },
       ]} />
 
       <PageCTA
         heading="Explore signer authentication."
         sub="Add authentication requirements at each routing step to increase confidence in each participant."
         primaryLabel="Signer Authentication"
-        primaryPath="/features/signer-authentication"
+        primaryPath="/features#signer-authentication"
         secondaryLabel="Parallel Signing"
-        secondaryPath="/features/parallel-signing"
+        secondaryPath="/esignature/core-workflow#parallel-signing"
       />
       <LegalNote />
     </FeaturesPageShell>

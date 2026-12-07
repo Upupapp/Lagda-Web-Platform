@@ -6,6 +6,7 @@ import { useProcessing } from "../../../services/processing.service";
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
 import { RealVerifyDocument } from "./RealVerifyDocument";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { MergedJumpNav, useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -86,7 +87,7 @@ function ResultPanel({ result, onReset }: { result: DemoVerificationResult; onRe
         <button onClick={onReset} style={{ background: AZURE, color: "white", ...GF, fontSize: 13, fontWeight: 700, padding: "10px 18px", borderRadius: 7, border: "none", cursor: "pointer", minHeight: 40 }}>
           Verify another document
         </button>
-        <Link to="/resources/document-verification-guide" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 13, fontWeight: 600, padding: "10px 18px", borderRadius: 7, textDecoration: "none", border: "1px solid rgba(0,0,0,0.14)", display: "inline-flex", alignItems: "center" }}>
+        <Link to="/verify#verification-guide" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 13, fontWeight: 600, padding: "10px 18px", borderRadius: 7, textDecoration: "none", border: "1px solid rgba(0,0,0,0.14)", display: "inline-flex", alignItems: "center" }}>
           Verification Guide
         </Link>
       </div>
@@ -110,6 +111,7 @@ export function VerifyDocument() {
 }
 
 function DemoVerifyDocument() {
+  const merged = useMergedSection();
   const [params] = useSearchParams();
   const idFromUrl = params.get("id") ?? "";
   const [inputType, setInputType] = useState<VerificationInputType>("id");
@@ -194,7 +196,8 @@ function DemoVerifyDocument() {
   }
 
   return (
-    <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
+    // On the merged Verify page the guide follows, so no full-window height.
+    <div style={{ background: "#ffffff", minHeight: merged ? undefined : "100vh", color: "#07111F", ...GF }}>
       <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
         <HeroSplit>
           <p style={{ color: "#0078D4", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>DOCUMENT VERIFICATION</p>
@@ -206,6 +209,7 @@ function DemoVerifyDocument() {
           </p>
         </HeroSplit>
       </section>
+      <MergedJumpNav />
 
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "48px 24px 80px" }}>
 
@@ -311,8 +315,8 @@ function DemoVerifyDocument() {
             </div>
 
             <div style={{ marginTop: 24, display: "flex", gap: 16, flexWrap: "wrap" }}>
-              <Link to="/resources/document-verification-guide" style={{ color: "#0078D4", ...GF, fontSize: 13, textDecoration: "none" }}>Read the Verification Guide →</Link>
-              <Link to="/features/document-verification" style={{ color: "#64748B", ...GF, fontSize: 13, textDecoration: "none" }}>About Document Verification</Link>
+              <Link to="/verify#verification-guide" style={{ color: "#0078D4", ...GF, fontSize: 13, textDecoration: "none" }}>Read the Verification Guide →</Link>
+              <Link to="/esignature/verification-and-audit#document-verification" style={{ color: "#64748B", ...GF, fontSize: 13, textDecoration: "none" }}>About Document Verification</Link>
               <Link to="/contact?category=verification" style={{ color: "#64748B", ...GF, fontSize: 13, textDecoration: "none" }}>Contact Support</Link>
             </div>
           </>

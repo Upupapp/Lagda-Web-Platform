@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
@@ -44,19 +45,19 @@ export function SecurityDocVerification() {
         <SectionHeading eyebrow="What is shared" id="ws-h2" heading="Public verification exposes only what's necessary." center />
         <div style={{ display: "grid", gap: 12 }} className="pv-grid">
           <div style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.2)", borderRadius: 12, padding: "16px" }}>
-            <p style={{ color: "#22C55E", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>SHOWN PUBLICLY</p>
+            <p style={{ color: ON_LIGHT.success, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>SHOWN PUBLICLY</p>
             {PUBLIC_EVIDENCE.map((t) => (
               <div key={t} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: "#22C55E", flexShrink: 0 }}>✓</span>
+                <span style={{ color: ON_LIGHT.success, flexShrink: 0 }}>✓</span>
                 <span style={{ color: "#334155", ...GF, fontSize: 13 }}>{t}</span>
               </div>
             ))}
           </div>
           <div style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)", borderRadius: 12, padding: "16px" }}>
-            <p style={{ color: "#ef4444", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>NOT SHOWN PUBLICLY</p>
+            <p style={{ color: "#B91C1C", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.07em", marginBottom: 10 }}>NOT SHOWN PUBLICLY</p>
             {PRIVATE_EVIDENCE.map((t) => (
               <div key={t} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: "#ef4444", flexShrink: 0 }}>✕</span>
+                <span style={{ color: "#B91C1C", flexShrink: 0 }}>✕</span>
                 <span style={{ color: "#334155", ...GF, fontSize: 13 }}>{t}</span>
               </div>
             ))}
@@ -77,7 +78,7 @@ export function SecurityDocVerification() {
             { claim: "Transaction is enforceable in your jurisdiction", confirmed: false },
           ].map((c) => (
             <div key={c.claim} style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 8, padding: "10px 14px", display: "flex", gap: 12, alignItems: "center", boxShadow: "0 1px 4px rgba(7,17,31,0.07)" }}>
-              <span style={{ color: c.confirmed ? "#16A34A" : "#DC2626", fontSize: 16, flexShrink: 0 }}>{c.confirmed ? "✓" : "✕"}</span>
+              <span style={{ color: c.confirmed ? ON_LIGHT.success : "#DC2626", fontSize: 16, flexShrink: 0 }}>{c.confirmed ? "✓" : "✕"}</span>
               <span style={{ color: "#334155", ...GF, fontSize: 13, lineHeight: 1.4 }}>{c.claim}</span>
             </div>
           ))}
@@ -85,8 +86,8 @@ export function SecurityDocVerification() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Document Verification (Features)", desc: "Interactive verification demo", path: "/features/document-verification" },
-        { label: "Audit Trail",                      desc: "Full evidence behind the verification record", path: "/security/audit-trail" },
+        { label: "Document Verification (Features)", desc: "Interactive verification demo", path: "/esignature/verification-and-audit#document-verification" },
+        { label: "Audit Trail",                      desc: "Full evidence behind the verification record", path: "/security#audit-trail" },
         { label: "Verify a Document",                desc: "Use the public verification tool", path: "/verify" },
       ]} />
 
@@ -96,7 +97,7 @@ export function SecurityDocVerification() {
         primaryLabel="Verify a Document"
         primaryPath="/verify"
         secondaryLabel="Security: Audit Trail"
-        secondaryPath="/security/audit-trail"
+        secondaryPath="/security#audit-trail"
       />
       <LegalNote />
     </SecurityPageShell>

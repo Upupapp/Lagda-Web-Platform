@@ -150,7 +150,7 @@ export function BookADemo() {
               </p>
             </div>
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              <Link to="/esignature/team-and-enterprise" style={{ background: AZURE, color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "12px 22px", borderRadius: 8, textDecoration: "none" }}>Explore Team and Enterprise</Link>
+              <Link to="/features#team-and-enterprise" style={{ background: AZURE, color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "12px 22px", borderRadius: 8, textDecoration: "none" }}>Explore Team and Enterprise</Link>
               <Link to="/security/trust-center" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 14, fontWeight: 600, padding: "12px 22px", borderRadius: 8, textDecoration: "none", border: "1px solid rgba(0,0,0,0.14)" }}>Visit Trust Center</Link>
             </div>
             <Link to="/" style={{ display: "block", color: "#64748B", ...GF, fontSize: 13, textDecoration: "none", marginTop: 20 }}>← Return to Home</Link>

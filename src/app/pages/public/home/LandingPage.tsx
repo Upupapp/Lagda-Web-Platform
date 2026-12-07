@@ -293,7 +293,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 340px" }}>
-              <Link style={{ display: "block", position: "relative", height: "420px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/law-firms">
+              <Link style={{ display: "block", position: "relative", height: "420px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/legal#law-firms">
                 <img src={imgP11Lawyer} alt="A lawyer smiling on a call at his desk" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "24px", right: "24px", bottom: "22px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px" }}>
@@ -312,7 +312,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 340px" }}>
-              <Link style={{ display: "block", position: "relative", height: "420px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/real-estate">
+              <Link style={{ display: "block", position: "relative", height: "420px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions#real-estate">
                 <img src={imgP14Keys} alt="House keys being handed over" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "24px", right: "24px", bottom: "22px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px" }}>
@@ -331,7 +331,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 240px" }}>
-              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/business-teams">
+              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/business">
                 <img src={imgP12Business} alt="A team reviewing documents together" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "60% 50%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "20px", right: "20px", bottom: "18px", fontSize: "18px", fontWeight: "600" }}>
@@ -340,7 +340,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 240px" }}>
-              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/hr-and-recruitment">
+              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/business#hr-and-recruitment">
                 <img src={imgP16Hr} alt="A job interview ending with a handshake" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "40% 35%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "20px", right: "20px", bottom: "18px", fontSize: "18px", fontWeight: "600" }}>
@@ -349,7 +349,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 240px" }}>
-              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/finance">
+              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/business#finance">
                 <img src={imgP17Finance} alt="An accountant working through figures by a window" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "40% 50%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "20px", right: "20px", bottom: "18px", fontSize: "18px", fontWeight: "600" }}>
@@ -358,7 +358,7 @@ export function LandingPage() {
               </Link>
             </li>
             <li style={{ flex: "1 1 240px" }}>
-              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions/education">
+              <Link style={{ display: "block", position: "relative", height: "300px", borderRadius: "22px", overflow: "hidden", background: "#0B1730", color: "#ffffff" }} to="/solutions#education">
                 <img src={imgP18Education} alt="A teacher and students working with a tablet" style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 55%" }} />
                 <span aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", bottom: "0", height: "55%", background: "linear-gradient(180deg, rgba(0,14,46,0) 0%, rgba(0,14,46,0.85) 100%)" }} />
                 <span style={{ position: "absolute", left: "20px", right: "20px", bottom: "18px", fontSize: "18px", fontWeight: "600" }}>
@@ -613,7 +613,7 @@ export function LandingPage() {
             <h2 id="cap-h" style={{ margin: "0", maxWidth: "600px", fontSize: "48px", fontWeight: "700", lineHeight: "1.05", letterSpacing: "-0.035em" }}>
               The small things that keep paperwork moving.
             </h2>
-            <Link style={{ color: "#0B3981", fontSize: "15px", fontWeight: "600" }} to="/pricing/compare">
+            <Link style={{ color: "#0B3981", fontSize: "15px", fontWeight: "600" }} to="/pricing#compare">
               Compare plans →
             </Link>
           </div>

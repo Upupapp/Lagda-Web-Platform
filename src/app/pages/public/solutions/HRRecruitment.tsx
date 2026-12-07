@@ -80,12 +80,12 @@ const DOCS = [
 ];
 
 const CAPABILITIES = [
-  { icon: "📑", title: "Templates",             desc: "Standard onboarding packet templates — reused for every new hire.", path: "/features/templates" },
-  { icon: "↕️", title: "Sequential signing",    desc: "Manager counter-sign after employee completion — controlled order.", path: "/features/sequential-signing" },
-  { icon: "📇", title: "Saved contacts",        desc: "Store candidates and managers for recurring workflows.", path: "/features/contacts" },
-  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication for identity assurance.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Record of every event — delivery, viewing, signing — per employee.", path: "/features/audit-trail" },
-  { icon: "🔔", title: "Automatic reminders",   desc: "New hires are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features/notifications" },
+  { icon: "📑", title: "Templates",             desc: "Standard onboarding packet templates — reused for every new hire.", path: "/features#templates" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Manager counter-sign after employee completion — controlled order.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📇", title: "Saved contacts",        desc: "Store candidates and managers for recurring workflows.", path: "/features#contacts" },
+  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based authentication for identity assurance.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Record of every event — delivery, viewing, signing — per employee.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔔", title: "Automatic reminders",   desc: "New hires are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features#notifications" },
 ];
 
 export function HRRecruitment() {
@@ -144,8 +144,8 @@ export function HRRecruitment() {
       <PageSection id="related-solutions" light bordered>
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for your team." center />
         <RelatedSolutions paths={[
-          { label: "Business Teams", desc: "Corporate contracts and multi-department approvals", path: "/solutions/business-teams" },
-          { label: "Procurement",    desc: "Contractor and vendor agreements",                   path: "/solutions/procurement" },
+          { label: "Business Teams", desc: "Corporate contracts and multi-department approvals", path: "/solutions/business" },
+          { label: "Procurement",    desc: "Contractor and vendor agreements",                   path: "/solutions/business#procurement" },
         ]} />
       </PageSection>
 

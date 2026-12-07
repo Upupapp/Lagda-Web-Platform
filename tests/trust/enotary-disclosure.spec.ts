@@ -18,14 +18,13 @@ import type { Page } from "@playwright/test";
 const ROUTES = [
   "/",
   "/enotary-directory/",
-  "/enotary/future-capabilities",
-  "/enotary/accreditation-roadmap",
+  // Future capabilities, the roadmap and the FAQ, merged into one page.
+  "/enotary/about",
   "/enotary/waitlist",
-  "/enotary/faq",
   "/pricing",
   "/security",
   "/solutions",
-  "/resources",
+  "/help",
   "/resources/legal-framework",
   "/verify",
   "/contact",
@@ -119,7 +118,14 @@ test.describe("eNotary is not purchasable", () => {
     const buyEnotary = page.getByRole("link", { name: /(buy|subscribe|purchase|get started).*eNotary|eNotary.*(buy|subscribe|purchase)/i });
     await expect(buyEnotary).toHaveCount(0);
 
-    const buyButton = page.getByRole("button", { name: /(buy|subscribe|purchase).*eNotary|eNotary.*(buy|subscribe|purchase)/i });
+    // The Pricing FAQ is on this page now, and its question "Can I purchase
+    // LAGDA eNotary now?" is an accordion toggle whose answer is "No". A
+    // question that expands its answer is not a purchase affordance, so
+    // toggles (aria-expanded) are left out; the answer itself is checked by
+    // the disclosure tests above.
+    const buyButton = page
+      .getByRole("button", { name: /(buy|subscribe|purchase).*eNotary|eNotary.*(buy|subscribe|purchase)/i })
+      .and(page.locator("button:not([aria-expanded])"));
     await expect(buyButton).toHaveCount(0);
   });
 });

@@ -74,15 +74,15 @@ export function SecureStorage() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Storage and Plan Limits",     desc: "Storage capacity by plan", path: "/features/storage-and-plan-limits" },
+        { label: "Storage and Plan Limits",     desc: "Storage capacity by plan", path: "/features#storage-and-plan-limits" },
         { label: "Privacy and Data Protection", desc: "Data categories and retention principles", path: "/security/privacy-and-data-protection" },
-        { label: "Audit Trail (Security)",      desc: "Evidence retention and access levels", path: "/security/audit-trail" },
+        { label: "Audit Trail (Security)",      desc: "Evidence retention and access levels", path: "/security#audit-trail" },
       ]} />
 
       <PageCTA
         heading="Review storage limits and plan capacity."
         primaryLabel="Storage & Plan Limits"
-        primaryPath="/features/storage-and-plan-limits"
+        primaryPath="/features#storage-and-plan-limits"
         secondaryLabel="Privacy and Data"
         secondaryPath="/security/privacy-and-data-protection"
       />

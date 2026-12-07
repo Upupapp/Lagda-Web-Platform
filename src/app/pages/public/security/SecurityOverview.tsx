@@ -40,13 +40,13 @@ export function SecurityOverview() {
         <SectionHeading eyebrow="What this section covers" id="sm-h2" heading="Each security topic — covered in its own page." center />
         <div style={{ display: "grid", gap: 10 }} className="sm-grid">
           {[
-            { path: "/security/account-security",           label: "Account Security",          desc: "Passwords, MFA, session controls, and access history." },
-            { path: "/security/signer-authentication",      label: "Signer Authentication",     desc: "Methods that increase confidence the right person is signing." },
-            { path: "/security/identity-verification",      label: "Identity Verification",     desc: "How LAGDA layers access, intent, and authentication evidence." },
-            { path: "/security/audit-trail",                label: "Audit Trail",               desc: "Evidence integrity, access levels, and event detail." },
-            { path: "/security/document-verification",      label: "Document Verification",     desc: "File comparison, integrity checks, and privacy boundaries." },
-            { path: "/security/device-and-location-evidence", label: "Device and Location",    desc: "What a signing record holds, and what is not recorded." },
-            { path: "/security/secure-storage",             label: "Secure Storage",            desc: "How documents are stored, retained, and deleted." },
+            { path: "/security#account-security",           label: "Account Security",          desc: "Passwords, MFA, session controls, and access history." },
+            { path: "/security#signer-authentication",      label: "Signer Authentication",     desc: "Methods that increase confidence the right person is signing." },
+            { path: "/security#identity-verification",      label: "Identity Verification",     desc: "How LAGDA layers access, intent, and authentication evidence." },
+            { path: "/security#audit-trail",                label: "Audit Trail",               desc: "Evidence integrity, access levels, and event detail." },
+            { path: "/security#document-verification",      label: "Document Verification",     desc: "File comparison, integrity checks, and privacy boundaries." },
+            { path: "/security#device-and-location-evidence", label: "Device and Location",    desc: "What a signing record holds, and what is not recorded." },
+            { path: "/security#secure-storage",             label: "Secure Storage",            desc: "How documents are stored, retained, and deleted." },
             { path: "/security/privacy-and-data-protection", label: "Privacy and Data Protection", desc: "Data categories, principles, and participant rights." },
             { path: "/security/trust-center",               label: "Trust Center",              desc: "Policies, legal documents, and security contacts." },
           ].map((item) => (
@@ -73,7 +73,7 @@ export function SecurityOverview() {
 
       <RelatedPages links={[
         { label: "Trust Center",        desc: "Policies, contacts, and service status", path: "/security/trust-center" },
-        { label: "Signer Authentication", desc: "Authentication methods in detail", path: "/security/signer-authentication" },
+        { label: "Signer Authentication", desc: "Authentication methods in detail", path: "/security#signer-authentication" },
         { label: "Features Overview",   desc: "Full product capability map", path: "/features" },
       ]} />
 
@@ -81,7 +81,7 @@ export function SecurityOverview() {
         heading="Start with Account Security."
         sub="See how LAGDA protects sender accounts — the first layer in every secure transaction."
         primaryLabel="Account Security"
-        primaryPath="/security/account-security"
+        primaryPath="/security#account-security"
         secondaryLabel="Create Free Account"
         secondaryPath="/create-account"
       />

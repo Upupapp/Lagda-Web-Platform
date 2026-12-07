@@ -30,9 +30,9 @@ const ROUTES: readonly PublicRoute[] = [
   { path: "/pricing",     name: "pricing",    proof: /plan|pricing/i },
   { path: "/security",    name: "security",   proof: /security/i },
   { path: "/solutions",   name: "solutions",  proof: /solution/i },
-  { path: "/resources",   name: "resources",  proof: /resource|guide/i },
+  { path: "/help",        name: "help",       proof: /help|guide/i },
   { path: "/verify",      name: "verify",     proof: /verif/i },
-  { path: "/enotary/faq", name: "eNotary",    proof: /eNotary/i },
+  { path: "/enotary/about", name: "eNotary",  proof: /eNotary/i },
   { path: "/contact",     name: "contact",    proof: /contact/i },
 ];
 

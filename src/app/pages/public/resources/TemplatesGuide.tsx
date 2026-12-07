@@ -51,7 +51,7 @@ export function TemplatesGuide() {
             Personal templates are available on all plans and are owned by the individual sender. Shared workspace templates — visible and usable by all authorized senders in a workspace — require Business or Enterprise.
           </GuidePara>
           <GuidePara>
-            Free includes up to 3 templates, started from a blank document. Personal includes up to 25 templates and the ready-made template library. Business includes unlimited shared templates. See the full list on <Link to="/pricing/compare" style={{ color: "#0078D4", textDecoration: "none", fontWeight: 600 }}>Compare Plans</Link>.
+            Free includes up to 3 templates, started from a blank document. Personal includes up to 25 templates and the ready-made template library. Business includes unlimited shared templates. See the full list on <Link to="/pricing#compare" style={{ color: "#0078D4", textDecoration: "none", fontWeight: 600 }}>Compare Plans</Link>.
           </GuidePara>
         </GuideSection>
 
@@ -95,8 +95,8 @@ export function TemplatesGuide() {
         </GuideSection>
 
         <div style={{ marginTop: 40, display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link to="/features/templates" style={{ display: "inline-flex", alignItems: "center", background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 22px", borderRadius: 8, textDecoration: "none", minHeight: 44 }}>Explore Templates →</Link>
-          <Link to="/pricing/templates-by-plan" style={{ display: "inline-flex", alignItems: "center", color: "#0078D4", ...GF, fontSize: 14, fontWeight: 600, padding: "11px 0", textDecoration: "none" }}>Templates by plan →</Link>
+          <Link to="/features#templates" style={{ display: "inline-flex", alignItems: "center", background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 22px", borderRadius: 8, textDecoration: "none", minHeight: 44 }}>Explore Templates →</Link>
+          <Link to="/pricing#templates-by-plan" style={{ display: "inline-flex", alignItems: "center", color: "#0078D4", ...GF, fontSize: 14, fontWeight: 600, padding: "11px 0", textDecoration: "none" }}>Templates by plan →</Link>
         </div>
 
         <EduDisclaimer />

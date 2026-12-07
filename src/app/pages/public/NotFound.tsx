@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { label: "eSignature", to: "/esignature" },
   { label: "Pricing", to: "/pricing" },
   { label: "Security", to: "/security" },
-  { label: "Resources", to: "/resources" },
+  { label: "Resources", to: "/help" },
 ];
 
 export function NotFound() {

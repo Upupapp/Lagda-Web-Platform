@@ -1,9 +1,11 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
 import {
   PricingPageShell, PricingSection, PricingHeading,
 } from "../../../components/pricing/PricingComponents";
 import { IconTile } from "@/app/components/public/LineIcon";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -58,19 +60,24 @@ const SELECTION_FACTORS = [
 ];
 
 export function AuthByPlan() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <PricingPageShell>
-      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
-        <HeroSplit>
-          <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>AUTHENTICATION BY PLAN</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Signer authentication methods and plan availability.
-          </h1>
-          <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
-            Authentication helps increase confidence that the intended participant is acting. Every plan, Free included, has the same methods today.
-          </p>
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+          <HeroSplit>
+            <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>AUTHENTICATION BY PLAN</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
+              Signer authentication methods and plan availability.
+            </h1>
+            <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
+              Authentication helps increase confidence that the intended participant is acting. Every plan, Free included, has the same methods today.
+            </p>
+          </HeroSplit>
+        </section>
+      )}
 
       <PricingSection id="methods">
         <PricingHeading eyebrow="Authentication methods" id="meth-h2" heading="Available methods by plan." />
@@ -82,12 +89,12 @@ export function AuthByPlan() {
                   <p style={{ color: "#07111F", ...GF, fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>{name}</p>
                   <p style={{ color: "#64748B", ...GF, fontSize: 13, margin: 0, lineHeight: 1.5 }}>{desc}</p>
                 </div>
-                <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {[{ label: "Free", incl: personal }, { label: "Personal", incl: personal }, { label: "Business", incl: business }, { label: "Enterprise · soon", incl: enterprise }].map(({ label, incl }) => (
                     <span key={label} style={{
                       ...GM, fontSize: 9, fontWeight: 700, padding: "3px 8px", borderRadius: 4,
                       background: incl ? "rgba(0,120,212,0.1)" : "rgba(0,0,0,0.04)",
-                      color: incl ? "#0078D4" : "#94A3B8",
+                      color: incl ? ON_LIGHT.azure : ON_LIGHT.muted,
                       border: incl ? "1px solid rgba(0,120,212,0.25)" : "1px solid rgba(0,0,0,0.07)",
                     }}>{label}</span>
                   ))}
@@ -102,7 +109,7 @@ export function AuthByPlan() {
             </div>
           ))}
         </div>
-        <p style={{ color: "#94A3B8", ...GF, fontSize: 12, marginTop: 16, lineHeight: 1.65 }}>
+        <p style={{ color: ON_LIGHT.muted, ...GF, fontSize: 12, marginTop: 16, lineHeight: 1.65 }}>
           Authentication helps increase confidence that the intended participant is acting, but it does not independently determine legal identity or legal sufficiency in every transaction. Users remain responsible for determining the requirements that apply to each transaction.
         </p>
       </PricingSection>
@@ -129,7 +136,7 @@ export function AuthByPlan() {
             <h2 style={{ color: "#07111F", ...GF, fontSize: 24, fontWeight: 800, margin: "0 0 8px" }}>Learn more about signer authentication.</h2>
             <p style={{ color: "#64748B", ...GF, fontSize: 14, margin: 0 }}>How LAGDA uses authentication to build confidence in the signing process.</p>
           </div>
-          <Link to="/features/signer-authentication" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center", flexShrink: 0 }}>Explore Authentication</Link>
+          <Link to="/features#signer-authentication" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "11px 24px", borderRadius: 8, textDecoration: "none", minHeight: 44, display: "flex", alignItems: "center", flexShrink: 0 }}>Explore Authentication</Link>
         </div>
       </PricingSection>
     </PricingPageShell>

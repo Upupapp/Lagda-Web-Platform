@@ -87,11 +87,14 @@ export function LandingHeader() {
               const listId = `lgl-nav-${section.id}`;
               // The last two sections open their menus leftwards, inside the window.
               const atEnd = index >= TOP_NAV.length - 2;
+              // Pricing has no menu: the link alone.
+              const hasMenu = section.items.length > 0;
               return (
                 <div key={section.label} className={["lgl-nav-item", isActive && "lgl-nav-active", isOpen && "lgl-nav-expanded", atEnd && "lgl-nav-end"].filter(Boolean).join(" ")}>
                   <NavLink to={section.path} className="lgl-nav-top" current={isActive && pathname === section.path}>
                     {section.label}
                   </NavLink>
+                  {hasMenu && (<>
                   <button
                     type="button"
                     className="lgl-nav-more"
@@ -116,6 +119,7 @@ export function LandingHeader() {
                       ))}
                     </ul>
                   </div>
+                  </>)}
                 </div>
               );
             })}
@@ -187,17 +191,17 @@ export function LandingFooter() {
                 </li>
                 <li>
                   <Link style={{ color: "#E2E9F3" }} to="/esignature/core-workflow">
-                    Core workflow
+                    How it works
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/esignature/templates-and-branding">
-                    Templates &amp; branding
+                  <Link style={{ color: "#E2E9F3" }} to="/features">
+                    All features
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/esignature/team-and-enterprise">
-                    Team &amp; enterprise
+                  <Link style={{ color: "#E2E9F3" }} to="/esignature/verification-and-audit">
+                    Verification &amp; audit
                   </Link>
                 </li>
                 <li>
@@ -213,12 +217,12 @@ export function LandingFooter() {
               </p>
               <ul style={{ margin: "0", padding: "0", listStyle: "none", display: "flex", flexDirection: "column", gap: "6px", fontSize: "13px" }}>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/solutions/law-firms">
+                  <Link style={{ color: "#E2E9F3" }} to="/solutions/legal">
                     Lawyers &amp; law firms
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/solutions/business-teams">
+                  <Link style={{ color: "#E2E9F3" }} to="/solutions/business">
                     Business teams
                   </Link>
                 </li>
@@ -228,13 +232,8 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/solutions/real-estate">
-                    Real estate
-                  </Link>
-                </li>
-                <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/solutions/hr-and-recruitment">
-                    HR &amp; finance
+                  <Link style={{ color: "#E2E9F3" }} to="/solutions#real-estate">
+                    Other industries
                   </Link>
                 </li>
               </ul>
@@ -250,23 +249,13 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/security/trust-center">
-                    Trust center
-                  </Link>
-                </li>
-                <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/security/identity-verification">
-                    Identity verification
-                  </Link>
-                </li>
-                <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/security/audit-trail">
-                    Audit trail
-                  </Link>
-                </li>
-                <li>
                   <Link style={{ color: "#E2E9F3" }} to="/security/privacy-and-data-protection">
                     Privacy &amp; data
+                  </Link>
+                </li>
+                <li>
+                  <Link style={{ color: "#E2E9F3" }} to="/security/trust-center">
+                    Trust center
                   </Link>
                 </li>
               </ul>
@@ -282,13 +271,8 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/resources/guides">
-                    Guides
-                  </Link>
-                </li>
-                <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/resources/faq">
-                    FAQ
+                  <Link style={{ color: "#E2E9F3" }} to="/resources/legal-framework">
+                    Legal framework
                   </Link>
                 </li>
                 <li>
@@ -314,8 +298,8 @@ export function LandingFooter() {
                   </a>
                 </li>
                 <li>
-                  <Link style={{ color: "#E2E9F3" }} to="/enotary/accreditation-roadmap">
-                    Roadmap
+                  <Link style={{ color: "#E2E9F3" }} to="/enotary/about">
+                    About eNotary
                   </Link>
                 </li>
                 <li>

@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
 import {
   ResourcesPageShell, GuideLayout, GuideHero, GuideSection, GuidePara, GuideCallout, GuideList, EduDisclaimer,
@@ -34,7 +35,7 @@ export function SecurityGuide() {
             "Account access review",
           ]} />
           <GuidePara>
-            <Link to="/security/account-security" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 600 }}>Account Security →</Link>
+            <Link to="/security#account-security" style={{ color: ON_LIGHT.azure, textDecoration: "none", fontWeight: 600 }}>Account Security →</Link>
           </GuidePara>
         </GuideSection>
 
@@ -52,7 +53,7 @@ export function SecurityGuide() {
             Signer authentication methods add additional confirmation at the moment of signing. Available today: a secure invitation link, an email code, and signing in to a LAGDA account. SMS OTP and enterprise SSO are planned.
           </GuidePara>
           <GuidePara>
-            <Link to="/security/signer-authentication" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 600 }}>Signer Authentication →</Link>
+            <Link to="/security#signer-authentication" style={{ color: ON_LIGHT.azure, textDecoration: "none", fontWeight: 600 }}>Signer Authentication →</Link>
           </GuidePara>
         </GuideSection>
 
@@ -76,7 +77,7 @@ export function SecurityGuide() {
             "Signing sequence and participant completion status",
           ]} />
           <GuidePara>
-            <Link to="/security/audit-trail" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 600 }}>Audit Trail →</Link>
+            <Link to="/security#audit-trail" style={{ color: ON_LIGHT.azure, textDecoration: "none", fontWeight: 600 }}>Audit Trail →</Link>
           </GuidePara>
         </GuideSection>
 
@@ -85,7 +86,7 @@ export function SecurityGuide() {
             Completed transactions receive a Verification ID and QR code. Anyone with this identifier can check the status of the transaction at lagda.io/verify — confirming that the record exists and, where file comparison is performed, that a supplied document matches the original.
           </GuidePara>
           <GuidePara>
-            <Link to="/features/document-verification" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 600 }}>Document Verification →</Link>
+            <Link to="/esignature/verification-and-audit#document-verification" style={{ color: ON_LIGHT.azure, textDecoration: "none", fontWeight: 600 }}>Document Verification →</Link>
           </GuidePara>
         </GuideSection>
 
@@ -94,7 +95,7 @@ export function SecurityGuide() {
             Business and Enterprise plans include role-based access control, usage administration, and workspace settings that help organizations manage who can send, access templates, and administer the workspace.
           </GuidePara>
           <GuidePara>
-            <Link to="/security/account-security" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 600 }}>Account and Access Security →</Link>
+            <Link to="/security#account-security" style={{ color: ON_LIGHT.azure, textDecoration: "none", fontWeight: 600 }}>Account and Access Security →</Link>
           </GuidePara>
         </GuideSection>
 
@@ -126,10 +127,10 @@ export function SecurityGuide() {
         </GuideSection>
 
         <div style={{ marginTop: 32, display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link to="/security" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Security Overview →</Link>
-          <Link to="/security/trust-center" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Trust Center →</Link>
-          <Link to="/legal/privacy" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Privacy Policy →</Link>
-          <Link to="/contact" style={{ color: "#38bdf8", ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Contact →</Link>
+          <Link to="/security" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Security Overview →</Link>
+          <Link to="/security/trust-center" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Trust Center →</Link>
+          <Link to="/legal/privacy" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Privacy Policy →</Link>
+          <Link to="/contact" style={{ color: ON_LIGHT.azure, ...GF, fontSize: 13, textDecoration: "none", fontWeight: 600 }}>Contact →</Link>
         </div>
 
         <EduDisclaimer />

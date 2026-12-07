@@ -13,6 +13,7 @@ import type { PublicSectionProps, PublicHeadingProps } from "../public/PublicKit
 import { ON_LIGHT } from "../../utils/on-light";
 import { PlanCarousel } from "./PlanCarousel";
 import { HeroSplit } from "../public/HeroSplit";
+import { MergedJumpNav, useMergedSection } from "../public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -47,8 +48,10 @@ export function PricingSubNav() {
 
 // ── Shell that wraps subnav + content ─────────────────────────────────────────
 export function PricingPageShell({ children }: { children: React.ReactNode }) {
+  // A section of a merged page is as tall as its content.
+  const merged = useMergedSection();
   return (
-    <div style={{ background: "#ffffff", minHeight: "100vh", color: "#07111F", ...GF }}>
+    <div style={{ background: "#ffffff", minHeight: merged ? undefined : "100vh", color: "#07111F", ...GF }}>
       {children}
     </div>
   );
@@ -266,6 +269,7 @@ export function PricingHeading(props: PublicHeadingProps) {
 // `visual`: the picture beside the words; omitted, the Pricing section's.
 export function PricingHero({ heading, sub, visual }: { heading: string; sub: string; visual?: React.ReactNode }) {
   return (
+    <>
     <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
       <HeroSplit visual={visual}>
         <p style={{ color: ON_LIGHT.azure, ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 14 }}>LAGDA ESIGNATURE</p>
@@ -273,6 +277,9 @@ export function PricingHero({ heading, sub, visual }: { heading: string; sub: st
         <p style={{ color: "#3D4A63", ...GF, fontSize: 17, lineHeight: 1.65, margin: 0, maxWidth: 620 }}>{sub}</p>
       </HeroSplit>
     </section>
+    {/* On the merged Pricing page: its "On this page" links. */}
+    <MergedJumpNav />
+    </>
   );
 }
 

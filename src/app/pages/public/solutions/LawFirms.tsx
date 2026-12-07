@@ -81,12 +81,12 @@ const DOCS = [
 const FIRM_ROLES = WORKSPACE_ROLES.map(r => ({ role: r.role, desc: r.perms }));
 
 const CAPABILITIES = [
-  { icon: "🗂️", title: "Team Workspaces",       desc: "Multiple senders, shared templates, and centralized visibility.", path: "/features/team-workspaces" },
-  { icon: "📑", title: "Shared templates",        desc: "Firm-approved workflows locked and published by Template Administrators.", path: "/features/templates" },
-  { icon: "🏢", title: "Company branding",        desc: "Firm logo and colours across the workspace. Branded signing pages and invitation emails are planned.", path: "/features/company-branding" },
-  { icon: "🔑", title: "Authentication controls", desc: "A secure link and email code, or signing from a LAGDA account, for every participant.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",              desc: "Full event history per transaction. Auditor role for firm review.", path: "/features/audit-trail" },
-  { icon: "🔍", title: "Verification",             desc: "Every completed document gets a Verification ID.", path: "/features/document-verification" },
+  { icon: "🗂️", title: "Team Workspaces",       desc: "Multiple senders, shared templates, and centralized visibility.", path: "/features#team-workspaces" },
+  { icon: "📑", title: "Shared templates",        desc: "Firm-approved workflows locked and published by Template Administrators.", path: "/features#templates" },
+  { icon: "🏢", title: "Company branding",        desc: "Firm logo and colours across the workspace. Branded signing pages and invitation emails are planned.", path: "/features#company-branding" },
+  { icon: "🔑", title: "Authentication controls", desc: "A secure link and email code, or signing from a LAGDA account, for every participant.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",              desc: "Full event history per transaction. Auditor role for firm review.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔍", title: "Verification",             desc: "Every completed document gets a Verification ID.", path: "/esignature/verification-and-audit#document-verification" },
 ];
 
 export function LawFirms() {
@@ -173,8 +173,8 @@ export function LawFirms() {
       <PageSection id="related-solutions">
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for your practice." center />
         <RelatedSolutions paths={[
-          { label: "Lawyers",        desc: "Solo and independent practitioner workflows",  path: "/solutions/lawyers" },
-          { label: "Business Teams", desc: "Corporate contracts and approvals",            path: "/solutions/business-teams" },
+          { label: "Lawyers",        desc: "Solo and independent practitioner workflows",  path: "/solutions/legal" },
+          { label: "Business Teams", desc: "Corporate contracts and approvals",            path: "/solutions/business" },
         ]} />
       </PageSection>
 
@@ -184,7 +184,7 @@ export function LawFirms() {
         primaryLabel="Book a Demo"
         primaryPath="/book-a-demo?solution=law-firms"
         secondaryLabel="Compare Plans"
-        secondaryPath="/pricing/compare"
+        secondaryPath="/pricing#compare"
       />
       <SolLegalNote extra={FIRM_NOTICE} />
     </SolPageShell>

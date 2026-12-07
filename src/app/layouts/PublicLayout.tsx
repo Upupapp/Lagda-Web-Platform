@@ -41,7 +41,7 @@ function PageLoader() {
 const CHROME: React.CSSProperties = { fontFamily: "'Geist', sans-serif", color: "#0B1730" };
 
 export function PublicLayout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
 
   usePageMeta();
@@ -54,9 +54,30 @@ export function PublicLayout() {
   usePublicMotion();
   usePublicReveal(pathname);
 
+  // A new page opens at its top; an address with #section (a merged page's
+  // section, often reached through an old page's redirect) opens at that
+  // section once the page has loaded.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const id = decodeURIComponent(hash.slice(1));
+    let frame = 0;
+    let tries = 0;
+    const reach = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ block: "start" });
+        return;
+      }
+      // The page may still be loading (lazy route); give up after ~3s.
+      if (tries++ < 180) frame = requestAnimationFrame(reach);
+      else window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    reach();
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
 
   return (
     // .lgl-page: on wide, short laptop windows the whole page is drawn at 80%,

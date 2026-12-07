@@ -249,7 +249,7 @@ export function EsigTemplatesBranding() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Team & Enterprise",     desc: "Shared templates, workspace roles, and administration", path: "/esignature/team-and-enterprise" },
+        { label: "Team & Enterprise",     desc: "Shared templates, workspace roles, and administration", path: "/features#team-and-enterprise" },
         { label: "View Plans",            desc: "Template limits and availability by plan", path: "/pricing" },
       ]} />
 

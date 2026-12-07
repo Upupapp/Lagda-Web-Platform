@@ -46,12 +46,12 @@ const STAGES = [
 // Typed rather than a tuple array: destructuring `[label, path]` widens both to
 // `string | undefined`, which `Link`'s `to` rejects.
 const SOLUTION_LINKS: { label: string; path: string }[] = [
-  { label: "Law firms",        path: "/solutions/law-firms" },
-  { label: "Business teams",   path: "/solutions/business-teams" },
+  { label: "Law firms",        path: "/solutions/legal#law-firms" },
+  { label: "Business teams",   path: "/solutions/business" },
   { label: "Government / LGU", path: "/solutions/government-and-lgu" },
-  { label: "HR & recruitment", path: "/solutions/hr-and-recruitment" },
-  { label: "Finance",          path: "/solutions/finance" },
-  { label: "Procurement",      path: "/solutions/procurement" },
+  { label: "HR & recruitment", path: "/solutions/business#hr-and-recruitment" },
+  { label: "Finance",          path: "/solutions/business#finance" },
+  { label: "Procurement",      path: "/solutions/business#procurement" },
 ];
 
 const EXAMPLES = [
@@ -225,9 +225,9 @@ export function WorkflowPortalPage() {
 
       <RelatedPages
         links={[
-          { label: "Templates & Branding", desc: "Save a single document's setup for reuse", path: "/esignature/templates-and-branding" },
-          { label: "Audit Trail",          desc: "What is recorded as a document moves",     path: "/security/audit-trail" },
-          { label: "Document Verification",desc: "Confirm a completed document is genuine",  path: "/security/document-verification" },
+          { label: "Templates & Branding", desc: "Save a single document's setup for reuse", path: "/features#templates-and-branding" },
+          { label: "Audit Trail",          desc: "What is recorded as a document moves",     path: "/security#audit-trail" },
+          { label: "Document Verification",desc: "Confirm a completed document is genuine",  path: "/security#document-verification" },
         ]}
       />
 

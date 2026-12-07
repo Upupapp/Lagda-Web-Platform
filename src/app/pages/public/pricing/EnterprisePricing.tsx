@@ -23,7 +23,7 @@ export function EnterprisePricing() {
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link to="/contact" style={{ background: "#0078D4", color: "white", ...GF, fontSize: 15, fontWeight: 700, padding: "13px 32px", borderRadius: 8, textDecoration: "none", minHeight: 48, display: "flex", alignItems: "center" }}>Ask About Enterprise</Link>
-            <Link to="/pricing/compare" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 15, fontWeight: 600, padding: "13px 32px", borderRadius: 8, textDecoration: "none", minHeight: 48, display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.14)" }}>See Business</Link>
+            <Link to="/pricing#compare" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 15, fontWeight: 600, padding: "13px 32px", borderRadius: 8, textDecoration: "none", minHeight: 48, display: "flex", alignItems: "center", border: "1px solid rgba(0,0,0,0.14)" }}>See Business</Link>
           </div>
         </HeroSplit>
       </section>

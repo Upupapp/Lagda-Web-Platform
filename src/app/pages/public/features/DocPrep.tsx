@@ -145,9 +145,9 @@ export function DocPrep() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Participant Roles",  desc: "Who can be assigned to each field", path: "/features/participant-roles" },
+        { label: "Participant Roles",  desc: "Who can be assigned to each field", path: "/esignature/core-workflow#participant-roles" },
         { label: "Core Workflow",      desc: "The complete preparation-to-completion flow", path: "/esignature/core-workflow" },
-        { label: "Templates",          desc: "Save and reuse preparation setups", path: "/features/templates" },
+        { label: "Templates",          desc: "Save and reuse preparation setups", path: "/features#templates" },
       ]} />
 
       <AccountPageCTA

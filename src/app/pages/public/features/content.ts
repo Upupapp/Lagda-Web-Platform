@@ -55,24 +55,24 @@ export const FEATURES_GROUPS = [
 // ── Feature capability cards (for Overview) ───────────────────────────────────
 export const OVERVIEW_CAPABILITIES = [
   // Core Workflow
-  { icon: "📄", title: "Document Preparation", desc: "Upload PDFs, place fields, assign participants, and review before sending.", path: "/features/document-preparation", group: "Core Workflow" },
-  { icon: "👥", title: "Participant Roles", desc: "Assign Signers, Approvers, Reviewers, Viewers, and Copy Recipients.", path: "/features/participant-roles", group: "Core Workflow" },
-  { icon: "⚡", title: "Parallel Signing", desc: "Several participants act at the same time. Useful when order doesn't matter.", path: "/features/parallel-signing", group: "Core Workflow" },
-  { icon: "↕️", title: "Sequential Signing", desc: "Participants act in a defined order, one step unlocking the next.", path: "/features/sequential-signing", group: "Core Workflow" },
+  { icon: "📄", title: "Document Preparation", desc: "Upload PDFs, place fields, assign participants, and review before sending.", path: "/esignature/core-workflow#document-preparation", group: "Core Workflow" },
+  { icon: "👥", title: "Participant Roles", desc: "Assign Signers, Approvers, Reviewers, Viewers, and Copy Recipients.", path: "/esignature/core-workflow#participant-roles", group: "Core Workflow" },
+  { icon: "⚡", title: "Parallel Signing", desc: "Several participants act at the same time. Useful when order doesn't matter.", path: "/esignature/core-workflow#parallel-signing", group: "Core Workflow" },
+  { icon: "↕️", title: "Sequential Signing", desc: "Participants act in a defined order, one step unlocking the next.", path: "/esignature/core-workflow#sequential-signing", group: "Core Workflow" },
   // Trust & Evidence
-  { icon: "🔑", title: "Signer Authentication", desc: "Increase confidence with a secure link, an email code, or a LAGDA account sign-in. SMS codes and SSO are planned.", path: "/features/signer-authentication", group: "Trust & Evidence" },
-  { icon: "🪪", title: "Identity-Aware Signing", desc: "Layers access, authentication, intent, and document-integrity evidence.", path: "/features/identity-aware-signing", group: "Trust & Evidence" },
-  { icon: "📋", title: "Audit Trail", desc: "Every signing step — sent, opened, signed, completed — recorded with its time and who acted.", path: "/features/audit-trail", group: "Trust & Evidence" },
-  { icon: "🔍", title: "Document Verification", desc: "QR code, Verification ID, or link to confirm a document matches its record.", path: "/features/document-verification", group: "Trust & Evidence" },
+  { icon: "🔑", title: "Signer Authentication", desc: "Increase confidence with a secure link, an email code, or a LAGDA account sign-in. SMS codes and SSO are planned.", path: "/features#signer-authentication", group: "Trust & Evidence" },
+  { icon: "🪪", title: "Identity-Aware Signing", desc: "Layers access, authentication, intent, and document-integrity evidence.", path: "/features#identity-aware-signing", group: "Trust & Evidence" },
+  { icon: "📋", title: "Audit Trail", desc: "Every signing step — sent, opened, signed, completed — recorded with its time and who acted.", path: "/esignature/verification-and-audit#audit-trail", group: "Trust & Evidence" },
+  { icon: "🔍", title: "Document Verification", desc: "QR code, Verification ID, or link to confirm a document matches its record.", path: "/esignature/verification-and-audit#document-verification", group: "Trust & Evidence" },
   // Productivity
-  { icon: "📑", title: "Templates", desc: "Save any workflow as a reusable template. Build once. Use every time.", path: "/features/templates", group: "Productivity" },
-  { icon: "📇", title: "Contacts", desc: "Save participants for recurring document workflows. Reduce setup time.", path: "/features/contacts", group: "Productivity" },
-  { icon: "🏢", title: "Company Branding", desc: "Your logo and colours across the workspace. Branded signing pages and emails are planned.", path: "/features/company-branding", group: "Productivity" },
-  { icon: "🔔", title: "Notifications", desc: "Reminders for pending participants, and notices when a document is completed, declined, cancelled or expires.", path: "/features/notifications", group: "Productivity" },
+  { icon: "📑", title: "Templates", desc: "Save any workflow as a reusable template. Build once. Use every time.", path: "/features#templates", group: "Productivity" },
+  { icon: "📇", title: "Contacts", desc: "Save participants for recurring document workflows. Reduce setup time.", path: "/features#contacts", group: "Productivity" },
+  { icon: "🏢", title: "Company Branding", desc: "Your logo and colours across the workspace. Branded signing pages and emails are planned.", path: "/features#company-branding", group: "Productivity" },
+  { icon: "🔔", title: "Notifications", desc: "Reminders for pending participants, and notices when a document is completed, declined, cancelled or expires.", path: "/features#notifications", group: "Productivity" },
   // Team & Scale
-  { icon: "🗂️", title: "Team Workspaces", desc: "Multiple senders, shared templates, roles, and unified administration.", path: "/features/team-workspaces", group: "Team & Scale" },
-  { icon: "📊", title: "Storage & Plan Limits", desc: "Understand capacity, storage, and what to expect as volume grows.", path: "/features/storage-and-plan-limits", group: "Team & Scale" },
-  { icon: "🔌", title: "API & Integrations", desc: "Planned: an API and webhooks for embedded signing and system connections. Not built yet.", path: "/features/api-and-integrations", group: "Team & Scale" },
+  { icon: "🗂️", title: "Team Workspaces", desc: "Multiple senders, shared templates, roles, and unified administration.", path: "/features#team-workspaces", group: "Team & Scale" },
+  { icon: "📊", title: "Storage & Plan Limits", desc: "Understand capacity, storage, and what to expect as volume grows.", path: "/features#storage-and-plan-limits", group: "Team & Scale" },
+  { icon: "🔌", title: "API & Integrations", desc: "Planned: an API and webhooks for embedded signing and system connections. Not built yet.", path: "/features#api-and-integrations", group: "Team & Scale" },
 ];
 
 // ── Participant roles ─────────────────────────────────────────────────────────

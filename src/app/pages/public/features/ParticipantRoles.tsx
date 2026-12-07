@@ -115,17 +115,17 @@ export function ParticipantRoles() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Parallel Signing",   desc: "Multiple participants acting at the same time", path: "/features/parallel-signing" },
-        { label: "Sequential Signing", desc: "Participants acting in a defined order", path: "/features/sequential-signing" },
-        { label: "Document Preparation", desc: "Placing fields and assigning roles", path: "/features/document-preparation" },
+        { label: "Parallel Signing",   desc: "Multiple participants acting at the same time", path: "/esignature/core-workflow#parallel-signing" },
+        { label: "Sequential Signing", desc: "Participants acting in a defined order", path: "/esignature/core-workflow#sequential-signing" },
+        { label: "Document Preparation", desc: "Placing fields and assigning roles", path: "/esignature/core-workflow#document-preparation" },
       ]} />
 
       <PageCTA
         heading="Explore parallel and sequential signing."
         primaryLabel="Parallel Signing"
-        primaryPath="/features/parallel-signing"
+        primaryPath="/esignature/core-workflow#parallel-signing"
         secondaryLabel="Sequential Signing"
-        secondaryPath="/features/sequential-signing"
+        secondaryPath="/esignature/core-workflow#sequential-signing"
       />
       <LegalNote />
     </FeaturesPageShell>

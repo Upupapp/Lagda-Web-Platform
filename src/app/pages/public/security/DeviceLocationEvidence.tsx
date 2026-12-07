@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SecurityPageShell } from "../../../components/security/SecuritySubNav";
 import {
   PageHero, PageSection, SectionHeading, RelatedPages, PageCTA, LegalNote,
@@ -38,7 +39,7 @@ export function DeviceLocationEvidence() {
                 <tr key={e.type} style={{ borderBottom: "1px solid rgba(0,0,0,0.05)" }}>
                   <td style={{ padding: "10px 12px", color: "#07111F", ...GF, fontSize: 12, fontWeight: 600 }}>{e.type}</td>
                   <td style={{ padding: "10px 12px", textAlign: "center" }}>
-                    <span aria-label={e.recorded ? "Recorded" : "Not recorded"} style={{ color: e.recorded ? "#16A34A" : "#DC2626", fontSize: 14 }}>{e.recorded ? "✓" : "✕"}</span>
+                    <span aria-label={e.recorded ? "Recorded" : "Not recorded"} style={{ color: e.recorded ? ON_LIGHT.success : "#DC2626", fontSize: 14 }}>{e.recorded ? "✓" : "✕"}</span>
                   </td>
                   <td style={{ padding: "10px 12px", color: "#64748B", ...GF, fontSize: 12 }}>{e.desc}</td>
                 </tr>
@@ -76,15 +77,15 @@ export function DeviceLocationEvidence() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Audit Trail (Security)",  desc: "What each signing step records", path: "/security/audit-trail" },
+        { label: "Audit Trail (Security)",  desc: "What each signing step records", path: "/security#audit-trail" },
         { label: "Privacy and Data",        desc: "What LAGDA collects and how it is protected", path: "/security/privacy-and-data-protection" },
-        { label: "Document Verification",  desc: "What is and is not exposed publicly", path: "/security/document-verification" },
+        { label: "Document Verification",  desc: "What is and is not exposed publicly", path: "/security#document-verification" },
       ]} />
 
       <PageCTA
         heading="See what the Audit Trail records for each signing step."
         primaryLabel="Security: Audit Trail"
-        primaryPath="/security/audit-trail"
+        primaryPath="/security#audit-trail"
         secondaryLabel="Privacy and Data"
         secondaryPath="/security/privacy-and-data-protection"
       />

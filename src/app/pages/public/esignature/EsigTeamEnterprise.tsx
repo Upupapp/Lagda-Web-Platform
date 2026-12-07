@@ -240,8 +240,8 @@ export function EsigTeamEnterprise() {
       </PageSection>
 
       <RelatedPages links={[
-        { label: "Compare Plans",        desc: "Find the right plan for your team size", path: "/pricing/compare" },
-        { label: "Templates & Branding", desc: "Shared templates and company identity", path: "/esignature/templates-and-branding" },
+        { label: "Compare Plans",        desc: "Find the right plan for your team size", path: "/pricing#compare" },
+        { label: "Templates & Branding", desc: "Shared templates and company identity", path: "/features#templates-and-branding" },
       ]} />
 
       <AccountPageCTA
@@ -250,7 +250,7 @@ export function EsigTeamEnterprise() {
         primaryLabel="Create Free Account"
         primaryPath="/create-account"
         secondaryLabel="Compare Plans"
-        secondaryPath="/pricing/compare"
+        secondaryPath="/pricing#compare"
         signedInSub="Owners can choose Business in Plan & Billing when the team joins."
       />
 

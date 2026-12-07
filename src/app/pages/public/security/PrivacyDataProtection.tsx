@@ -73,8 +73,8 @@ export function PrivacyDataProtection() {
 
       <RelatedPages links={[
         { label: "Trust Center",        desc: "Privacy Policy, Terms, and contact links", path: "/security/trust-center" },
-        { label: "Secure Storage",      desc: "How data is stored and deleted", path: "/security/secure-storage" },
-        { label: "Audit Trail",         desc: "Evidence retention and access levels", path: "/security/audit-trail" },
+        { label: "Secure Storage",      desc: "How data is stored and deleted", path: "/security#secure-storage" },
+        { label: "Audit Trail",         desc: "Evidence retention and access levels", path: "/security#audit-trail" },
       ]} />
 
       <PageCTA

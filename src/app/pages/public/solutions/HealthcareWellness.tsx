@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { SolPageShell } from "../../../components/solutions/SolutionsSubNav";
 import { PageHero, PageSection, SectionHeading } from "../../../components/esignature/EsigPageShell";
 import { AccountPageCTA } from "../../../components/shell/AccountPageCTA";
@@ -36,7 +37,7 @@ function WellnessMockup() {
         <span style={{ background: "rgba(0,120,212,0.1)", color: "#0078D4", ...GM, fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 999, border: "1px solid rgba(0,120,212,0.25)" }}>ACTIVE</span>
       </div>
       {[
-        { label: "Sofia Navarro — Client",  role: "Client acknowledgment",      status: "DONE",    color: "#16A34A" },
+        { label: "Sofia Navarro — Client",  role: "Client acknowledgment",      status: "DONE",    color: ON_LIGHT.success },
         { label: "Lea Cruz — Practitioner", role: "Practitioner countersign",   status: "ACTIVE",  color: "#0078D4" },
       ].map((p, i) => (
         <div key={i} style={{ padding: "9px 16px", borderBottom: i < 1 ? "1px solid rgba(0,0,0,0.06)" : "none", display: "flex", gap: 10, alignItems: "center" }}>
@@ -56,8 +57,8 @@ function WellnessMockup() {
         </div>
       ))}
       <div style={{ padding: "10px 16px", background: "#f8fafb", display: "flex", justifyContent: "space-between" }}>
-        <span style={{ color: "#94A3B8", ...GM, fontSize: 9 }}>LAGDA-VER-2026-Wq9cF3zLx6</span>
-        <span style={{ color: "#16A34A", ...GM, fontSize: 9, fontWeight: 700 }}>Audit trail active</span>
+        <span style={{ color: ON_LIGHT.muted, ...GM, fontSize: 9 }}>LAGDA-VER-2026-Wq9cF3zLx6</span>
+        <span style={{ color: ON_LIGHT.success, ...GM, fontSize: 9, fontWeight: 700 }}>Audit trail active</span>
       </div>
     </div>
   );
@@ -93,12 +94,12 @@ const NOT_RECOMMENDED = [
 ];
 
 const CAPABILITIES = [
-  { icon: "📑", title: "Templates",             desc: "Build once per consent or service type. Reuse for every new client.", path: "/features/templates" },
-  { icon: "↕️", title: "Sequential signing",    desc: "Client acknowledges first, then practitioner countersigns.", path: "/features/sequential-signing" },
-  { icon: "📇", title: "Saved contacts",        desc: "Store client contacts for recurring session workflows.", path: "/features/contacts" },
-  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based identity confirmation.", path: "/features/signer-authentication" },
-  { icon: "📋", title: "Audit trail",            desc: "Timestamped record of delivery, viewing, and signature for each client.", path: "/features/audit-trail" },
-  { icon: "🔔", title: "Automatic reminders",   desc: "Clients are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features/notifications" },
+  { icon: "📑", title: "Templates",             desc: "Build once per consent or service type. Reuse for every new client.", path: "/features#templates" },
+  { icon: "↕️", title: "Sequential signing",    desc: "Client acknowledges first, then practitioner countersigns.", path: "/esignature/core-workflow#sequential-signing" },
+  { icon: "📇", title: "Saved contacts",        desc: "Store client contacts for recurring session workflows.", path: "/features#contacts" },
+  { icon: "🔑", title: "Signer authentication", desc: "OTP or account-based identity confirmation.", path: "/features#signer-authentication" },
+  { icon: "📋", title: "Audit trail",            desc: "Timestamped record of delivery, viewing, and signature for each client.", path: "/esignature/verification-and-audit#audit-trail" },
+  { icon: "🔔", title: "Automatic reminders",   desc: "Clients are reminded by email: first after 3 days, then every 3, up to 3 times.", path: "/features#notifications" },
 ];
 
 export function HealthcareWellness() {
@@ -117,12 +118,12 @@ export function HealthcareWellness() {
           <NoticeBox
             label="HEALTHCARE USE — READ CAREFULLY"
             text={HEALTHCARE_NOTICE}
-            color="#ef4444"
+            color={"#B91C1C"}
           />
           <NoticeBox
             label="MEDICAL PROCEDURES — NOT APPROPRIATE"
             text="LAGDA eSignature is not designed or appropriate for informed consent for medical procedures, regulated clinical treatment consent, or any document where healthcare law requires specific formalities. Do not use LAGDA for documents of this type."
-            color="#ef4444"
+            color={"#B91C1C"}
           />
         </div>
       </PageSection>
@@ -153,11 +154,11 @@ export function HealthcareWellness() {
               <DocExampleList docs={WELLNESS_DOCS} qualifier="WHERE ELECTRONIC SIGNING IS APPROPRIATE" />
             </div>
             <div>
-              <p style={{ color: "#ef4444", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>LIKELY NOT APPROPRIATE FOR LAGDA eSIGNATURE</p>
+              <p style={{ color: "#B91C1C", ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", marginBottom: 8 }}>LIKELY NOT APPROPRIATE FOR LAGDA eSIGNATURE</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {NOT_RECOMMENDED.map((d) => (
                   <div key={d} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                    <span style={{ color: "#ef4444", flexShrink: 0, fontSize: 12, marginTop: 2 }}>×</span>
+                    <span style={{ color: "#B91C1C", flexShrink: 0, fontSize: 12, marginTop: 2 }}>×</span>
                     <span style={{ color: "#64748B", ...GF, fontSize: 13, lineHeight: 1.45 }}>{d}</span>
                   </div>
                 ))}
@@ -182,8 +183,8 @@ export function HealthcareWellness() {
       <PageSection id="related-solutions">
         <SectionHeading eyebrow="Related solutions" id="rs-h2" heading="Also relevant for service-based teams." center />
         <RelatedSolutions paths={[
-          { label: "Business Teams", desc: "Service agreements and client acknowledgments",        path: "/solutions/business-teams" },
-          { label: "HR & Recruitment", desc: "Staff onboarding and policy acknowledgments",       path: "/solutions/hr-and-recruitment" },
+          { label: "Business Teams", desc: "Service agreements and client acknowledgments",        path: "/solutions/business" },
+          { label: "HR & Recruitment", desc: "Staff onboarding and policy acknowledgments",       path: "/solutions/business#hr-and-recruitment" },
         ]} />
       </PageSection>
 

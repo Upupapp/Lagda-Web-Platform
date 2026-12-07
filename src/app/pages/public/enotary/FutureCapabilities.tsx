@@ -6,6 +6,7 @@ import { FUTURE_CAPABILITY_CATEGORIES } from "./content";
 import { Link } from "react-router";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
 import { EnotaryHeroVisual } from "@/app/components/public/SectionHeroVisuals";
+import { MergedJumpNav, useLeadHero } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -20,22 +21,30 @@ const WHAT_NOTARY_DOES = [
 ];
 
 export function FutureCapabilities() {
+  // As the lead of About eNotary, the words describe that whole page.
+  const words = useLeadHero() ?? {
+    eyebrow: "ENOTARY / FUTURE CAPABILITIES",
+    heading: "Future Capabilities",
+    sub: "LAGDA is exploring electronic notarization capabilities for a future regulated product. All content on this page describes future concepts that are not currently available.",
+  };
   return (
     <EnotaryPageShell>
 
       {/* Hero */}
       <section data-public-hero="" style={{ padding: "64px 24px 48px" }}>
         <HeroSplit visual={<EnotaryHeroVisual />}>
-          <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>ENOTARY / FUTURE CAPABILITIES</p>
+          <p style={{ color: BURGUNDY, ...GM, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 14 }}>{words.eyebrow}</p>
           <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(24px, 4vw, 44px)", fontWeight: 900, lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 16px" }}>
-            Future Capabilities
+            {words.heading}
           </h1>
           <p style={{ color: "#334155", ...GF, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 24px" }}>
-            LAGDA is exploring electronic notarization capabilities for a future regulated product. All content on this page describes future concepts that are not currently available.
+            {words.sub}
           </p>
           <EnotaryDisclaimer />
         </HeroSplit>
       </section>
+      {/* On the merged About eNotary page: its "On this page" links. */}
+      <MergedJumpNav />
 
       {/* What notarization requires */}
       <EnotarySection id="what-notarization-requires">
@@ -137,7 +146,7 @@ export function FutureCapabilities() {
           </p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <Link to="/enotary/waitlist" style={{ background: BURGUNDY, color: "white", ...GF, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 8, textDecoration: "none" }}>Join the waitlist</Link>
-            <Link to="/enotary/accreditation-roadmap" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 14, fontWeight: 600, padding: "12px 24px", borderRadius: 8, textDecoration: "none", border: "1px solid rgba(0,0,0,0.14)" }}>Accreditation roadmap</Link>
+            <Link to="/enotary/about#accreditation-roadmap" style={{ background: "#ffffff", color: "#07111F", ...GF, fontSize: 14, fontWeight: 600, padding: "12px 24px", borderRadius: 8, textDecoration: "none", border: "1px solid rgba(0,0,0,0.14)" }}>Accreditation roadmap</Link>
           </div>
         </div>
       </EnotarySection>

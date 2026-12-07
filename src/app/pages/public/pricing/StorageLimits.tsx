@@ -1,3 +1,4 @@
+import { ON_LIGHT } from "../../../utils/on-light";
 import { Link } from "react-router";
 import {
   PricingPageShell, PricingSection, PricingHeading, PricingNotice,
@@ -5,6 +6,7 @@ import {
 import { STORAGE_CATEGORIES } from "./content";
 import { IconTile } from "@/app/components/public/LineIcon";
 import { HeroSplit } from "@/app/components/public/HeroSplit";
+import { useMergedSection } from "@/app/components/public/MergedPage";
 
 const GF = { fontFamily: "'Geist', sans-serif" };
 const GM = { fontFamily: "'Geist Mono', monospace" };
@@ -12,10 +14,10 @@ const GM = { fontFamily: "'Geist Mono', monospace" };
 function StorageMockup() {
   const items = [
     { label: "Completed records", pct: 52, color: "#0078D4",  size: "52%" },
-    { label: "Draft documents",   pct: 18, color: "#38BDF8",  size: "18%" },
-    { label: "Templates",         pct: 15, color: "#16A34A",  size: "15%" },
-    { label: "Branding assets",   pct: 8,  color: "#C9960C",  size: "8%"  },
-    { label: "Other",             pct: 7,  color: "#94A3B8",  size: "7%"  },
+    { label: "Draft documents",   pct: 18, color: ON_LIGHT.azure,  size: "18%" },
+    { label: "Templates",         pct: 15, color: ON_LIGHT.success,  size: "15%" },
+    { label: "Branding assets",   pct: 8,  color: ON_LIGHT.gold,  size: "8%"  },
+    { label: "Other",             pct: 7,  color: ON_LIGHT.muted,  size: "7%"  },
   ];
   return (
     <div aria-hidden style={{ background: "#ffffff", border: "1px solid rgba(0,0,0,0.08)", borderRadius: 14, overflow: "hidden", maxWidth: 360, width: "100%", boxShadow: "0 4px 16px rgba(7,17,31,0.10), 0 1px 4px rgba(7,17,31,0.05)" }}>
@@ -37,26 +39,31 @@ function StorageMockup() {
             <span style={{ color: "#64748B", ...GM, fontSize: 10 }}>{pct}%</span>
           </div>
         ))}
-        <p style={{ color: "#94A3B8", ...GM, fontSize: 9, marginTop: 12, textAlign: "center" }}>ILLUSTRATIVE VALUES — NOT OFFICIAL PLAN LIMITS</p>
+        <p style={{ color: ON_LIGHT.muted, ...GM, fontSize: 9, marginTop: 12, textAlign: "center" }}>ILLUSTRATIVE VALUES — NOT OFFICIAL PLAN LIMITS</p>
       </div>
     </div>
   );
 }
 
 export function StorageLimits() {
+  const asSection = useMergedSection()?.role === "section";
   return (
     <PricingPageShell>
-      <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
-        <HeroSplit>
-          <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>STORAGE</p>
-          <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
-            Document storage in your LAGDA workspace.
-          </h1>
-          <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
-            Storage covers the documents, records, templates, and workspace assets associated with your account. Free has 500 MB, Personal 5 GB and Business 50 GB shared by the team.
-          </p>
-        </HeroSplit>
-      </section>
+      {/* As a section of a merged page, MergedPage draws a section header in
+          place of this hero (components/public/MergedPage.tsx). */}
+      {!asSection && (
+        <section data-public-hero="" style={{ padding: "64px 0 48px" }}>
+          <HeroSplit>
+            <p style={{ color: "#0078D4", ...GM, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 12 }}>STORAGE</p>
+            <h1 style={{ color: "#07111F", ...GF, fontSize: "clamp(26px, 4.5vw, 44px)", fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
+              Document storage in your LAGDA workspace.
+            </h1>
+            <p style={{ color: "#64748B", ...GF, fontSize: 16, lineHeight: 1.65 }}>
+              Storage covers the documents, records, templates, and workspace assets associated with your account. Free has 500 MB, Personal 5 GB and Business 50 GB shared by the team.
+            </p>
+          </HeroSplit>
+        </section>
+      )}
 
       <PricingSection id="categories">
         <div style={{ display: "grid", gap: 32 }} className="sl-grid">

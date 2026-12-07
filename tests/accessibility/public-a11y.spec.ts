@@ -87,9 +87,14 @@ const ROUTES: readonly PublicRoute[] = [
   { path: "/workflow",   name: "workflow",   trackedDefects: [contrast(4)] },
   // Clean: any contrast failure here is now a plain violation, not a tracked one.
   { path: "/pricing",    name: "pricing" },
-  { path: "/security",   name: "security",   trackedDefects: [contrast(2)] },
-  { path: "/solutions",  name: "solutions",  trackedDefects: [contrast(13)] },
-  { path: "/resources",  name: "resources",  trackedDefects: [contrast(10)] },
+  // December 2026: the security topics merged into /security; their muted,
+  // green and sky text moved to utils/on-light.ts values. Measured 0.
+  { path: "/security",   name: "security" },
+  // December 2026: Real Estate, Education and Healthcare merged into
+  // /solutions with their text on utils/on-light.ts values: 13 -> 5.
+  { path: "/solutions",  name: "solutions",  trackedDefects: [contrast(5)] },
+  // The Help Center: /resources itself now redirects here.
+  { path: "/help",       name: "help" },
   { path: "/verify",     name: "verify",     trackedDefects: [contrast(1)] },
   // `/enotary` now hands the visitor to the static Notary Directory, which is
   // not a React page and is not measured here.

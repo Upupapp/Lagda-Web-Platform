@@ -20,7 +20,8 @@ describe("help articles", () => {
   it("links only to pages the router has", () => {
     for (const article of HELP_ARTICLES) {
       for (const link of article.related ?? []) {
-        expect(getRouteMeta(link.to), `${article.slug} -> ${link.to}`).toBeDefined();
+        // A link may point at a section of a merged page (/pricing#faq).
+        expect(getRouteMeta(link.to.split("#")[0]!), `${article.slug} -> ${link.to}`).toBeDefined();
         if (link.to.startsWith("/help/")) {
           expect(findHelpArticle(link.to.slice("/help/".length)), `${article.slug} -> ${link.to}`).toBeDefined();
         }
