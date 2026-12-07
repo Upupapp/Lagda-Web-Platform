@@ -151,3 +151,10 @@
 @media (max-width:560px){
   .lgl-hdr-open .lgl-hdr-nav .lgl-nav-signin{display:block;color:#0B3981;font-weight:600}
 }
+/* eNotary waitlist: one card, the notice panel beside the form; stacked when narrow. */
+.lgl-wl-card{display:grid;grid-template-columns:380px minmax(0,1fr)}
+.lgl-wl-side{border-right:1px solid #E2D6F3}
+@media (max-width:960px){
+  .lgl-wl-card{grid-template-columns:minmax(0,1fr)}
+  .lgl-wl-side{border-right:0;border-bottom:1px solid #E2D6F3}
+}
