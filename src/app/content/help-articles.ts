@@ -58,10 +58,10 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     category: "Sending documents",
     title: "Prepare and send a document for signing",
     summary: "Upload a file, name the people who sign, place the fields and send it. This is the main thing LAGDA does.",
-    before: ["A verified LAGDA account.", "The document as a PDF, DOC or DOCX file.", "The name and email address of each person who will sign, approve or receive a copy."],
+    before: ["A verified LAGDA account.", "The document as a PDF file of up to 20 MB and 500 pages. Save a Word file as a PDF first.", "The name and email address of each person who will sign, approve or receive a copy."],
     steps: [
       "Click Prepare Document, the dark button at the top of the sidebar.",
-      "Documents: drop your file onto the page or click to select it. You can add more than one file to the same request. Give the transaction a title if you want something other than the file name, then click Continue.",
+      "Documents: drop your PDF onto the page or click to select it. Each request holds one document; to send another, start a new request. Give the transaction a title if you want something other than the file name, then click Continue.",
       "Signers: add each participant with their full name, email address and role. Roles are Signer, Approver, Reviewer, Acknowledges, Viewer and Copy recipient. You can pick people from your Contacts instead of typing them.",
       "Order: choose whether everyone signs at the same time (parallel) or one after another (sequential). For sequential signing, arrange the participants into steps; a person is only emailed when their step is reached.",
       "Settings: reminders are on: a participant who has not acted is emailed first after 3 days, then every 3 days, up to 3 reminders. Change the days or switch them off. Optionally switch on Expiration and pick a date: signing closes at the end of that day, Philippine time, and you and the participants are emailed. Choose whether participants are emailed the completed document.",

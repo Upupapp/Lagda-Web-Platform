@@ -109,10 +109,13 @@ describe("computeSendReadiness", () => {
     expect(result.blockers[0]!.action).toEqual({ label: "Go to Upload", route: "/app/prepare/upload" });
   });
 
-  it("blocks on the multi-document signing gap", () => {
+  it("blocks a request with more than one document, in plain words", () => {
     const result = computeSendReadiness({ ...READY_INPUT(), multiDocumentSigningGap: true });
     expect(result.ready).toBe(false);
-    expect(result.blockers.some((b) => b.message.includes("MULTI-DOCUMENT SIGNING MODEL BACKEND GAP"))).toBe(true);
+    const blocker = result.blockers.find((b) => b.message.startsWith("This request has more than one document."));
+    expect(blocker?.message).toContain("Only one document can be sent per request");
+    expect(blocker?.action).toEqual({ label: "Go to Documents", route: "/app/prepare/upload" });
+    expect(result.blockers.some((b) => b.message.includes("BACKEND GAP"))).toBe(false);
   });
 
   it("blocks when there are no participants", () => {

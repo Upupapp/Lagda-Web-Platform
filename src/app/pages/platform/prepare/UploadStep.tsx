@@ -15,7 +15,10 @@ import { usePrepare } from "../../../context/PrepareContext";
 import { usePlatform } from "../../../context/PlatformContext";
 import type { PrepFile } from "../../../models/prepare";
 import { stepEyebrow, DEFAULT_TRANSACTION_DETAILS } from "../../../models/prepare";
-import { classifyFilesWithRefs, humanFileSize, fileStateLabel } from "../../../services/prepare/file-intake";
+import {
+  admitFiles, classifyFilesWithRefs, humanFileSize, fileStateLabel, refusalLines, uploadFailureMessage,
+  DEMO_INTAKE, LIVE_INTAKE, MAX_PAGES_PER_DOCUMENT, type ClassifiedFile, type RefusedFile,
+} from "../../../services/prepare/file-intake";
 import { setFileRef, getFileRef, clearFileRef } from "../../../services/prepare/file-registry";
 import { realDocumentService } from "../../../services/real/document.service";
 import { USE_REAL_BACKEND } from "../../../services/backend-flag";
@@ -54,6 +57,12 @@ const AZURE  = "#0078D4";
 const SILVER = ON_LIGHT.muted;
 const GOLD   = "#C9960C";
 const humanSize = humanFileSize;
+
+/**
+ * What this build accepts. The live site: one PDF per request (see
+ * file-intake.ts). The demonstration build keeps PDF, DOC and DOCX, ten files.
+ */
+const INTAKE = USE_REAL_BACKEND ? LIVE_INTAKE : DEMO_INTAKE;
 
 // ── File row ──────────────────────────────────────────────────────────────────
 
@@ -102,7 +111,7 @@ function UploadStatusLine({ file, onRetry, onReselect }: {
           <input
             ref={reselectRef}
             type="file"
-            accept=".pdf,.doc,.docx"
+            accept={INTAKE.accept}
             aria-label={`Re-select file for "${file.fileName}"`}
             style={{ display: "none" }}
             onChange={(e) => { if (e.target.files) onReselect(file.id, e.target.files); e.target.value = ""; }}
@@ -285,7 +294,9 @@ function DropZone({
       aria-disabled={disabled}
       aria-label={disabled
         ? "Uploads are currently unavailable. See the notice above."
-        : "Select files to add. Accepts PDF, DOC, or DOCX files."}
+        : USE_REAL_BACKEND
+          ? "Select a PDF to add. One document per request."
+          : "Select files to add. Accepts PDF, DOC, or DOCX files."}
       onKeyDown={disabled ? undefined : e => { if (e.key === "Enter" || e.key === " ") inputRef.current?.click(); }}
       style={{
         border: `2px dashed ${isDragOver && !disabled ? AZURE : "#C8D3DC"}`,
@@ -301,8 +312,8 @@ function DropZone({
       <input
         ref={inputRef}
         type="file"
-        accept=".pdf,.doc,.docx"
-        multiple
+        accept={INTAKE.accept}
+        multiple={INTAKE.maxFiles > 1}
         disabled={disabled}
         aria-label="File input"
         style={{ display: "none" }}
@@ -312,10 +323,14 @@ function DropZone({
         {disabled ? "🚫" : "📂"}
       </div>
       <div style={{ ...GF, fontSize: 15, fontWeight: 700, color: NAVY, marginBottom: 6 }}>
-        {disabled ? "Uploads temporarily unavailable" : "Drop files here, or click to select"}
+        {disabled
+          ? "Uploads temporarily unavailable"
+          : USE_REAL_BACKEND ? "Drop a PDF here, or click to select" : "Drop files here, or click to select"}
       </div>
       <div style={{ ...GF, fontSize: 13, color: SILVER }}>
-        PDF, DOC, or DOCX · Up to 20 MB per file · Up to 10 files
+        {USE_REAL_BACKEND
+          ? `PDF · up to 20 MB · up to ${String(MAX_PAGES_PER_DOCUMENT)} pages · one document`
+          : "PDF, DOC, or DOCX · Up to 20 MB per file · Up to 10 files"}
       </div>
     </div>
   );
@@ -448,6 +463,9 @@ export function UploadStep() {
   // the expected metadata — holds both candidates until the visitor picks
   // one (see ReselectMismatch below).
   const [mismatch, setMismatch] = useState<{ prepFileId: string; candidate: File } | null>(null);
+  // Live build: the files the last drop or selection could not add, and why.
+  // Said at once, rather than listed as files that can never be sent.
+  const [refused, setRefused] = useState<readonly RefusedFile[]>([]);
   // Proactive: checked once on mount so the drop zone can be disabled BEFORE
   // a visitor picks a file, rather than only ever finding out from a failed
   // upload. `null` while unchecked (or on a mock build) — never treated as
@@ -570,7 +588,7 @@ export function UploadStep() {
       patchFile(pf.id, {
         uploadStatus: "failed",
         uploadError: err instanceof ApiError
-          ? err.message
+          ? uploadFailureMessage(err.body?.code, err.message)
           : "Something went wrong uploading this file. Please try again.",
       });
     }
@@ -609,7 +627,16 @@ export function UploadStep() {
   // ── File operations ─────────────────────────────────────────────────────────
 
   const addFiles = useCallback((fileList: FileList) => {
-    const classified = classifyFilesWithRefs(Array.from(fileList), files);
+    const incoming = Array.from(fileList);
+    let classified: ClassifiedFile[];
+    if (USE_REAL_BACKEND) {
+      // One PDF per request: anything else is refused here, with its reason.
+      const admission = admitFiles(incoming, files, LIVE_INTAKE);
+      setRefused(admission.refused);
+      classified = admission.admitted;
+    } else {
+      classified = classifyFilesWithRefs(incoming, files, DEMO_INTAKE);
+    }
     if (classified.length === 0) return;
     for (const { prepFile, file } of classified) {
       if (prepFile.fileState === "ready") setFileRef(prepFile.id, file);
@@ -689,6 +716,7 @@ export function UploadStep() {
   const handleRemove = useCallback((id: string) => {
     clearFileRef(id); // drop any retained File — nothing left in this draft to upload it for
     updateFiles(files.filter(f => f.id !== id).map((f, i) => ({ ...f, order: i })));
+    setRefused([]);
   }, [files, updateFiles]);
 
   // ── Details ─────────────────────────────────────────────────────────────────
@@ -727,7 +755,8 @@ export function UploadStep() {
       ?? (titleHint !== null ? `"${titleHint.typed}" is already used in this workspace. It will be saved as "${titleHint.title}".` : null);
 
   const fileErrors = validation?.errors.filter(e => e.stepId === "upload") ?? [];
-  const atLimit  = files.length >= 10;
+  const atLimit  = files.length >= INTAKE.maxFiles;
+  const refusedLines = refusalLines(refused);
   const readyCount = files.filter(f => f.fileState === "ready").length;
   const totalBytes = files.reduce((sum, f) => sum + f.fileSizeBytes, 0);
   const folderName = FOLDERS.find(f => f.id === details.folderId)?.name ?? null;
@@ -774,7 +803,7 @@ export function UploadStep() {
         </div>
       )}
 
-      {atLimit && (
+      {atLimit && !USE_REAL_BACKEND && (
         <div
           style={{
             ...GF,
@@ -788,6 +817,65 @@ export function UploadStep() {
           }}
         >
           Maximum of 10 files per transaction reached.
+        </div>
+      )}
+
+      {/* Live build: one document per request. A draft from before this
+          rule may still hold more; it is told plainly what to do. */}
+      {atLimit && USE_REAL_BACKEND && (
+        <div
+          data-testid="one-document-note"
+          style={{
+            ...GF,
+            padding: "10px 14px",
+            borderRadius: 8,
+            fontSize: 13,
+            lineHeight: 1.5,
+            marginBottom: 20,
+            ...(files.length > 1
+              ? { background: "#FEF9EC", border: "1px solid #F0D07A", color: "#8A6A16" }
+              : { background: "#F5F7FA", border: "1px solid #E3E8EF", color: "#4B5E70" }),
+          }}
+        >
+          {files.length > 1
+            ? "Only one document can be sent per request. Remove the extra documents; each one can be sent in its own request."
+            : "One document per request. To use a different file, remove this one first."}
+        </div>
+      )}
+
+      {/* Live build: what the last drop or selection could not add. */}
+      {refusedLines.length > 0 && (
+        <div
+          role="alert"
+          style={{
+            ...GF,
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 10,
+            padding: "10px 8px 10px 14px",
+            borderRadius: 8,
+            background: "#FEF9EC",
+            border: "1px solid #F0D07A",
+            fontSize: 13,
+            lineHeight: 1.55,
+            color: "#8A6A16",
+            marginBottom: 20,
+          }}
+        >
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+            {refusedLines.map((line, i) => <li key={`${String(i)}:${line}`}>{line}</li>)}
+          </ul>
+          <button
+            type="button"
+            onClick={() => { setRefused([]); }}
+            aria-label="Dismiss this notice"
+            style={{
+              ...GF, flexShrink: 0, width: 32, height: 32, marginTop: -6, border: "none", borderRadius: 6,
+              background: "transparent", color: "#8A6A16", cursor: "pointer", fontSize: 18, lineHeight: 1,
+            }}
+          >
+            ×
+          </button>
         </div>
       )}
 

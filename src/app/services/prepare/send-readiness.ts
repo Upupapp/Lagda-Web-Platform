@@ -99,13 +99,15 @@ export function computeSendReadiness(input: SendReadinessInput): SendReadinessRe
       action: { label: "Go to Upload", route: "/app/prepare/upload" },
     });
   }
+  // A signing request is built for one document (see PrepareContext's
+  // hasMultiDocumentSigningGap). The Documents step now takes one PDF; a
+  // draft from before that rule can still hold more.
   if (multiDocumentSigningGap) {
     blockers.push({
       message:
-        "MULTI-DOCUMENT SIGNING MODEL BACKEND GAP — this preparation has more than one real document; " +
-        "the backend has no shared-participant abstraction across documents, so a single accurate signing " +
-        "request cannot yet be constructed for all of them together.",
-      action: { label: "Manage documents", route: "/app/prepare/upload" },
+        "This request has more than one document. Only one document can be sent per request: " +
+        "remove the extra documents, then send each one in its own request.",
+      action: { label: "Go to Documents", route: "/app/prepare/upload" },
     });
   }
 
